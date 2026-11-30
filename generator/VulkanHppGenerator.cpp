@@ -103,14 +103,6 @@ VulkanHppGenerator::VulkanHppGenerator( Vkxml && vkxml, std::string const & api 
       enumIt->second.values.push_back( std::move( enumValueData ) );
     }
   }
-  // for handles, we compile some more data than is read from the vk.xml
-  for ( auto const & handle : m_vkxml.types.handles )
-  {
-    auto [handleIt, inserted] = m_handles.insert( { handle.name, {} } );
-    assert( inserted );
-    handleIt->second.isDispatchable = ( handle.type.name == "VK_DEFINE_HANDLE" );
-    handleIt->second.xmlLine        = handle.xmlLine;
-  }
   for ( auto const & structure : m_vkxml.types.structs )
   {
     // check if multiple structure members use the very same (not empty) len attribute
@@ -325,9 +317,6 @@ VulkanHppGenerator::VulkanHppGenerator( Vkxml && vkxml, std::string const & api 
   assert( versionIt != m_vkxml.types.defines.end() );
   m_version = versionIt->possibleDefinition;
 
-  // insert the default "handle" without class (for createInstance, and such)
-  m_handles.insert( { "", {} } );
-
   if ( m_api != "vulkanbase" )
   {
     // for all api but vulkanbase, we merge the internal features into the normal ones
@@ -340,11 +329,11 @@ VulkanHppGenerator::VulkanHppGenerator( Vkxml && vkxml, std::string const & api 
   // add the commands to the respective handles
   for ( auto & feature : m_vkxml.features )
   {
-    forEachRequiredCommand( feature.require, [this]( std::string const & name, auto const & command ) { addCommandToHandle( name, command ); } );
+    forEachRequiredCommand( feature.require, [this]( std::string const & name, auto const & command ) { registerCommand( name, command ); } );
   }
   for ( auto & extension : m_vkxml.extensions.extensions )
   {
-    forEachRequiredCommand( extension.require, [this]( std::string const & name, auto const & command ) { addCommandToHandle( name, command ); } );
+    forEachRequiredCommand( extension.require, [this]( std::string const & name, auto const & command ) { registerCommand( name, command ); } );
   }
 
   m_definesPartition = partitionDefines( m_vkxml.types.defines );
@@ -353,41 +342,51 @@ VulkanHppGenerator::VulkanHppGenerator( Vkxml && vkxml, std::string const & api 
 void VulkanHppGenerator::distributeSecondLevelCommands()
 {
   // distribute commands from instance/device to second-level handles, like Queue, Event,... for RAII handles
-  assert( !m_handles.empty() && m_handles.begin()->first.empty() );  // the first "handle" is the empty one
-  for ( auto handleIt = std::next( m_handles.begin() ); handleIt != m_handles.end(); ++handleIt )
+  std::map<std::string, std::vector<std::pair<std::string, CommandLevel>>> commandsByHandle;
+  assert( m_commandsByHandle.begin()->first.empty() );  // the first "handle" is the empty one
+  commandsByHandle[""].insert( commandsByHandle[""].end(), m_commandsByHandle.begin()->second.begin(), m_commandsByHandle.begin()->second.end() );
+  for ( auto comandsByHandleIt = std::next( m_commandsByHandle.begin() ); comandsByHandleIt != m_commandsByHandle.end(); ++comandsByHandleIt )
   {
-    for ( auto command = handleIt->second.commands.begin(); command != handleIt->second.commands.end(); )
+    auto handleIt = findByName( m_vkxml.types.handles, comandsByHandleIt->first );
+    assert( handleIt != m_vkxml.types.handles.end() );
+    for ( auto const & command : comandsByHandleIt->second )
     {
-      bool foundCommand = false;
-      if ( ( handleIt->second.destructorIndex == INVALID_INDEX ) || ( m_vkxml.commands[handleIt->second.destructorIndex].name != *command ) )
+      bool distributed = false;
+      if ( handleIt->destructor != command.first )
       {
-        auto commandIt = findByNameOrAlias( m_vkxml.commands, *command );
-        assert( commandIt != m_vkxml.commands.end() );
-        assert( commandIt->params.front().type.name == handleIt->first );
-        if ( ( 1 < commandIt->params.size() ) && ( isHandleType( commandIt->params[1].type.name ) ) && !isOptional( commandIt->params[1].optional ) )
+        auto commandIt = findByNameOrAlias( m_vkxml.commands, command.first );
+        assert( commandIt != m_vkxml.commands.end() && !commandIt->params.empty() );
+        assert( commandIt->params.front().type.name == comandsByHandleIt->first );
+        if ( ( 1 < commandIt->params.size() ) && isHandleType( commandIt->params[1].type.name ) && !isOptional( commandIt->params[1].optional ) )
         {
-          auto secondLevelHandleIt = m_handles.find( commandIt->params[1].type.name );
-          assert( secondLevelHandleIt != m_handles.end() );
+          auto secondLevelHandleIt = findByName( m_vkxml.types.handles, commandIt->params[1].type.name );
+          assert( secondLevelHandleIt != m_vkxml.types.handles.end() );
           // filter out functions that seem to fit due to taking handles as first and second argument, but the first argument is not the
           // type to create the second one, and so it's unknown to the raii handle!
-          assert( !secondLevelHandleIt->second.constructorIndices.empty() );
-          if ( m_vkxml.commands[secondLevelHandleIt->second.constructorIndices.front()].params[0].type.name == handleIt->first )
+          assert( !secondLevelHandleIt->constructors.empty() );
+          auto constructorIt = findByName( m_vkxml.commands, secondLevelHandleIt->constructors.front() );
+          assert( constructorIt != m_vkxml.commands.end() && !constructorIt->params.empty() );
+          if ( constructorIt->params[0].type.name == comandsByHandleIt->first )
           {
-            assert( std::ranges::none_of( secondLevelHandleIt->second.constructorIndices,
-                                          [this, handleIt]( auto constructorIndex )
-                                          { return m_vkxml.commands[constructorIndex].params[0].type.name != handleIt->first; } ) );
-            secondLevelHandleIt->second.secondLevelCommands.insert( *command );
-            command      = handleIt->second.commands.erase( command );
-            foundCommand = true;
+            assert( std::ranges::none_of( secondLevelHandleIt->constructors,
+                                          [this, &comandsByHandleIt]( std::string const & constructor )
+                                          {
+                                            auto constructorIt = findByName( m_vkxml.commands, constructor );
+                                            assert( constructorIt != m_vkxml.commands.end() && !constructorIt->params.empty() );
+                                            return constructorIt->params[0].type.name != comandsByHandleIt->first;
+                                          } ) );
+            commandsByHandle[commandIt->params[1].type.name].push_back( { command.first, CommandLevel::second } );
+            distributed = true;
           }
         }
       }
-      if ( !foundCommand )
+      if ( !distributed )
       {
-        ++command;
+        commandsByHandle[comandsByHandleIt->first].push_back( command );
       }
     }
   }
+  m_commandsByHandle = std::move( commandsByHandle );
 }
 
 void VulkanHppGenerator::generateCppmFile() const
@@ -575,32 +574,9 @@ void VulkanHppGenerator::generateToStringHppFile() const
                               { "enumsToString", generateEnumsToString() } } );
 }
 
-void VulkanHppGenerator::prepareRAIIHandles()
-{
-  // filter out functions that are not useful on this level of abstraction (like vkGetInstanceProcAddr)
-  // and all the destruction functions, as they are used differently
-  assert( m_handles.begin()->first.empty() );
-  for ( auto handleIt = std::next( m_handles.begin() ); handleIt != m_handles.end(); ++handleIt )
-  {
-    handleIt->second.destructorIndex    = determineRAIIHandleDestructor( handleIt->first );
-    handleIt->second.constructorIndices = determineRAIIHandleConstructors( handleIt->first, handleIt->second.destructorIndex );
-  }
-}
-
 //
 // VulkanHppGenerator private interface
 //
-
-void VulkanHppGenerator::addCommandToHandle( std::string const & name, Command const & command )
-{
-  auto handleIt = m_handles.find( isHandleType( command.params[0].type.name ) ? command.params[0].type.name : "" );
-  assert( handleIt != m_handles.end() );
-  if ( !handleIt->second.commands.contains( name ) )
-  {
-    handleIt->second.commands.insert( name );
-    registerDeleter( command );
-  }
-}
 
 std::string VulkanHppGenerator::addTitleAndProtection( std::string const & title, std::string const & strIf, std::string const & strElse ) const
 {
@@ -786,35 +762,36 @@ void VulkanHppGenerator::checkEnumCorrectness() const
   }
 }
 
-bool VulkanHppGenerator::checkEquivalentSingularConstructor( std::vector<size_t> const &        constructorIndices,
+bool VulkanHppGenerator::checkEquivalentSingularConstructor( std::vector<std::string> const &   constructors,
                                                              Command const &                    singularConstructor,
                                                              std::vector<Param>::const_iterator lenIt ) const
 {
   // check, if there is no singular constructor with the very same arguments as this array constructor
   // (besides the size, of course)
-  auto isEquivalentSingularConstructor = [this, &singularConstructor, lenIt]( size_t constructorIndex )
+  auto isEquivalentSingularConstructor = [this, &singularConstructor, lenIt]( std::string const & constructorName )
   {
-    auto const & constructor = m_vkxml.commands[constructorIndex];
-    if ( constructor.params.size() + 1 != singularConstructor.params.size() )
+    auto constructorIt = findByName( m_vkxml.commands, constructorName );
+    assert( constructorIt != m_vkxml.commands.end() );
+    if ( constructorIt->params.size() + 1 != singularConstructor.params.size() )
     {
       return false;
     }
     size_t const lenIdx = std::distance( singularConstructor.params.begin(), lenIt );
-    for ( size_t i = 0, j = 0; i < constructor.params.size(); ++i, ++j )
+    for ( size_t i = 0, j = 0; i < constructorIt->params.size(); ++i, ++j )
     {
       assert( j < singularConstructor.params.size() );
       if ( j == lenIdx )
       {
         ++j;
       }
-      if ( constructor.params[i].type.name != singularConstructor.params[j].type.name )
+      if ( constructorIt->params[i].type.name != singularConstructor.params[j].type.name )
       {
         return false;
       }
     }
     return true;
   };
-  return ( std::ranges::any_of( constructorIndices, isEquivalentSingularConstructor ) );
+  return ( std::ranges::any_of( constructors, isEquivalentSingularConstructor ) );
 }
 
 void VulkanHppGenerator::checkExtensionCorrectness() const
@@ -1251,8 +1228,8 @@ std::vector<std::string> VulkanHppGenerator::determineDataTypes( std::vector<Par
     }
     else
     {
-      dataTypes.push_back(
-        trimEnd( stripPostfix( params[rp].type.compose( "Vk", ( raii && m_handles.contains( params[rp].type.name ) ) ? "VULKAN_HPP_NAMESPACE" : "" ), "*" ) ) );
+      dataTypes.push_back( trimEnd( stripPostfix(
+        params[rp].type.compose( "Vk", ( raii && containsByName( m_vkxml.types.handles, params[rp].type.name ) ) ? "VULKAN_HPP_NAMESPACE" : "" ), "*" ) ) );
     }
   }
   return dataTypes;
@@ -1289,18 +1266,25 @@ size_t VulkanHppGenerator::determineInitialSkipCount( std::string const & comman
   // -> 1: the command is bound to an instance or a device (the corresponding handle has a name)
   // -> 2: the command has been moved to a second handle
   auto commandIt = findByNameOrAlias( m_vkxml.commands, commandName );
-  assert( commandIt != m_vkxml.commands.end() );
-  auto handleIt = m_handles.find( isHandleType( commandIt->params[0].type.name ) ? commandIt->params[0].type.name : "" );
-  assert( handleIt != m_handles.end() );
-  if ( !handleIt->second.commands.contains( commandIt->name ) )
+  assert( commandIt != m_vkxml.commands.end() && !commandIt->params.empty() );
+  std::string handleName         = isHandleType( commandIt->params[0].type.name ) ? commandIt->params[0].type.name : "";
+  auto        commandsByHandleIt = m_commandsByHandle.find( handleName );
+  assert( commandsByHandleIt != m_commandsByHandle.end() );
+  if ( auto commandNameIt =
+         std::ranges::find_if( commandsByHandleIt->second, [commandIt]( auto const & command ) { return command.first == commandIt->name; } );
+       commandNameIt != commandsByHandleIt->second.end() )
   {
-    assert( 1 < commandIt->params.size() );
-    assert( m_handles.contains( commandIt->params[1].type.name ) );
-    return 2;
+    assert( commandNameIt->second == CommandLevel::first );
+    return handleName.empty() ? 0 : 1;
   }
   else
   {
-    return handleIt->first.empty() ? 0 : 1;
+    assert( 1 < commandIt->params.size() );
+    assert( m_commandsByHandle.contains( commandIt->params[1].type.name ) &&
+            std::ranges::any_of( m_commandsByHandle.find( commandIt->params[1].type.name )->second,
+                                 [commandIt]( auto const & command )
+                                 { return ( command.first == commandIt->name ) && ( command.second == CommandLevel::second ); } ) );
+    return 2;
   }
 }
 
@@ -1350,96 +1334,6 @@ bool VulkanHppGenerator::isConstructorCandidate( Param const & paramData, std::s
     }
   }
   return false;
-}
-
-std::vector<size_t> VulkanHppGenerator::determineRAIIHandleConstructors( std::string const & handleType, size_t destructorIndex ) const
-{
-  std::vector<size_t> constructorIndices;
-  for ( auto commandIt = m_vkxml.commands.begin(); commandIt != m_vkxml.commands.end(); ++commandIt )
-  {
-    if ( isConstructorCandidate( *commandIt, handleType ) )
-    {
-      // only commands that provide all information needed for the destructor can be considered a constructor!
-      bool valid = true;
-      if ( destructorIndex != INVALID_INDEX )
-      {
-        // get the destructors parameter to the handleType
-        auto const & destructor      = m_vkxml.commands[destructorIndex];
-        auto destructorHandleParamIt = std::ranges::find_if( destructor.params, [&handleType]( Param const & pd ) { return pd.type.name == handleType; } );
-        assert( destructorHandleParamIt != destructor.params.end() );
-
-        // lambda to check if a destructor parameter is a parameter of the constructor candidate
-        // (or it's just the len parameter, which is not needed for the constructor)
-        auto isConstructorCandidateParam = [&destructorHandleParamIt, &commandIt, this]( Param const & destructorParam )
-        {
-          // check if the destructor param type equals this param type, or, if this param type is a struct, is part of
-          // that struct
-          auto isDestructorParamType = [&destructorParam, this]( Param const & pd )
-          {
-            if ( pd.type.name != destructorParam.type.name )
-            {
-              // check if the destructor param type equals a structure member type
-              auto structureIt = findByName( m_vkxml.types.structs, pd.type.name );
-              if ( structureIt != m_vkxml.types.structs.end() )
-              {
-                return ( findByType( structureIt->members, destructorParam.type.name ) != structureIt->members.end() );
-              }
-              else
-              {
-                return false;
-              }
-            }
-            return true;
-          };
-
-          return ( destructorParam.name == destructorHandleParamIt->len ) || std::ranges::any_of( commandIt->params, isDestructorParamType );
-        };
-
-        // the constructor candidate is valid, if none of the (relevant) destructor parameters is missing in the
-        // constructor candidate params
-        valid = std::ranges::all_of( destructor.params, isConstructorCandidateParam );
-      }
-      if ( valid )
-      {
-        constructorIndices.push_back( std::distance( m_vkxml.commands.begin(), commandIt ) );
-      }
-    }
-  }
-  return constructorIndices;
-}
-
-size_t VulkanHppGenerator::determineRAIIHandleDestructor( std::string const & handleType ) const
-{
-  std::string type         = stripPrefix( handleType, "Vk" );
-  auto        destructorIt = findByName( m_vkxml.commands, "vkDestroy" + type );
-  if ( destructorIt == m_vkxml.commands.end() )
-  {
-    destructorIt = findByName( m_vkxml.commands, "vkFree" + type + "s" );
-    if ( destructorIt == m_vkxml.commands.end() )
-    {
-      destructorIt = findByName( m_vkxml.commands, "vkRelease" + type );
-      if ( destructorIt == m_vkxml.commands.end() )
-      {
-        if ( handleType == "VkDeviceMemory" )
-        {
-          // special handling for vkDeviceMemory
-          destructorIt = findByName( m_vkxml.commands, "vkFreeMemory" );
-          assert( destructorIt != m_vkxml.commands.end() );
-        }
-        else if ( handleType == "VkDisplayKHR" )
-        {
-          // special handling for VkDisplayKHR
-          destructorIt = findByName( m_vkxml.commands, "vkReleaseDisplayEXT" );
-          assert( destructorIt != m_vkxml.commands.end() );
-        }
-        else
-        {
-          assert( isEnumerated( handleType ) || ( handleType == "VkDisplayModeKHR" ) || ( handleType == "VkQueue" ) );
-        }
-      }
-    }
-  }
-  return ( destructorIt != m_vkxml.commands.end() ) ? std::distance( m_vkxml.commands.begin(), destructorIt ) : INVALID_INDEX;
 }
 
 std::set<size_t> VulkanHppGenerator::determineSingularParams( size_t returnParam, std::map<size_t, VectorParamData> const & vectorParams ) const
@@ -1934,14 +1828,14 @@ void VulkanHppGenerator::forEachRequiredEnumConstant( std::vector<ExtensionRequi
 }
 
 template <typename RequireType>
-void VulkanHppGenerator::forEachRequiredHandle( std::vector<RequireType> const &                                          requireTypes,
-                                                std::function<void( std::pair<std::string, HandleData> const & )> const & handleAction ) const
+void VulkanHppGenerator::forEachRequiredHandle( std::vector<RequireType> const &                  requireTypes,
+                                                std::function<void( TypeHandle const & )> const & handleAction ) const
 {
   for ( auto const & require : requireTypes )
   {
     for ( auto const & type : require.types )
     {
-      if ( auto handleIt = m_handles.find( type.name ); handleIt != m_handles.end() )
+      if ( auto handleIt = findByName( m_vkxml.types.handles, type.name ); handleIt != m_vkxml.types.handles.end() )
       {
         handleAction( *handleIt );
       }
@@ -2061,7 +1955,8 @@ std::string VulkanHppGenerator::generateArgumentListEnhanced( std::vector<Param>
     {
       bool hasDefaultAssignment = false;
 
-      std::string composedType = params[i].type.compose( "Vk", ( raii && m_handles.contains( params[i].type.name ) ) ? "VULKAN_HPP_NAMESPACE" : "" );
+      std::string composedType =
+        params[i].type.compose( "Vk", ( raii && containsByName( m_vkxml.types.handles, params[i].type.name ) ) ? "VULKAN_HPP_NAMESPACE" : "" );
 
       if ( singularParams.contains( i ) )
       {
@@ -2746,7 +2641,7 @@ std::string VulkanHppGenerator::generateCallArgumentEnhancedValue(
           argument += " * sizeof( " + stripPrefix( pointerIt->name, "p" ) + "Type )";
         }
       }
-      else if ( raiiFactory && m_handles.contains( param.type.name ) )
+      else if ( raiiFactory && containsByName( m_vkxml.types.handles, param.type.name ) )
       {
         assert( param.type.isValue() && param.len.empty() );
         if ( isOptional( param.optional ) )
@@ -3747,10 +3642,10 @@ std::string VulkanHppGenerator::generateCommand2ReturnsVectorVector( std::string
         name, command, initialSkipCount, definition, returnParams, vectorParams, false, flavourFlags, raii, false, raiiFlavourFlags );
     }
   }
-  else if ( m_handles.find( command.params[returnParams[0]].type.name ) != m_handles.end() )
+  else if ( containsByName( m_vkxml.types.handles, command.params[returnParams[0]].type.name ) )
   {
     // the first return param is a vector of handles
-    if ( m_enums.find( command.params[returnParams[1]].type.name ) != m_enums.end() )
+    if ( m_enums.contains( command.params[returnParams[1]].type.name ) )
     {
       // the second return param is a vector of enums
       std::vector<CommandFlavourFlags> flavourFlags     = { CommandFlavourFlagBits::enhanced, CommandFlavourFlagBits::withAllocator };
@@ -6902,61 +6797,50 @@ std::string VulkanHppGenerator::generateFunctionPointerCheck( std::string const 
   return functionPointerCheck;
 }
 
-std::string VulkanHppGenerator::generateHandle( std::pair<std::string, HandleData> const & handleData, std::set<std::string> & listedHandles ) const
+std::string VulkanHppGenerator::generateHandle( TypeHandle const & handle, std::set<std::string> & listedHandles ) const
 {
-  assert( !listedHandles.contains( handleData.first ) );
+  assert( !handle.name.empty() && !listedHandles.contains( handle.name ) );
 
   // first check for any handle that needs to be listed before this one
-  std::string str = generateHandleDependencies( handleData, listedHandles );
+  std::string str = generateHandleDependencies( handle.name, listedHandles );
 
-  // list the commands of this handle
-  if ( handleData.first.empty() )
+  // list all the commands that are mapped to members of this class
+  std::string commands              = generateHandleCommandDeclarations( handle.name );
+  std::string debugReportObjectType = generateDebugReportObjectType( handle.objTypeEnum );
+
+  // create CPPType template specialization
+  std::string className = stripPrefix( handle.name, "Vk" );
+  std::string cppType;
+  if ( debugReportObjectType != "eUnknown" )
   {
-    // the free functions, not bound to any handle
-    str += generateHandleEmpty( handleData.second );
-  }
-  else
-  {
-    // list all the commands that are mapped to members of this class
-    std::string commands = generateHandleCommandDeclarations( handleData.second.commands );
-
-    auto vkHandleIt = findByName( m_vkxml.types.handles, handleData.first );
-    assert( vkHandleIt != m_vkxml.types.handles.end() );
-    std::string debugReportObjectType = generateDebugReportObjectType( vkHandleIt->objTypeEnum );
-
-    // create CPPType template specialization
-    std::string className = stripPrefix( handleData.first, "Vk" );
-    std::string cppType;
-    if ( debugReportObjectType != "eUnknown" )
-    {
-      static std::string const cppTypeFromDebugReportObjectTypeEXTTemplate = R"(
+    static std::string const cppTypeFromDebugReportObjectTypeEXTTemplate = R"(
   template <>
   struct CppType<DebugReportObjectTypeEXT, DebugReportObjectTypeEXT::e${className}>
   {
     using Type = ${className};
   };
 )";
-      cppType = replaceWithMap( cppTypeFromDebugReportObjectTypeEXTTemplate, { { "className", className } } );
-    }
+    cppType = replaceWithMap( cppTypeFromDebugReportObjectTypeEXTTemplate, { { "className", className } } );
+  }
 
-    auto [enter, leave] = generateProtection( getProtectFromType( handleData.first ) );
+  auto [enter, leave] = generateProtection( getProtectFromType( handle.name ) );
 
-    assert( !vkHandleIt->objTypeEnum.empty() );
-    auto enumIt = m_enums.find( "VkObjectType" );
-    assert( enumIt != m_enums.end() );
-    assert( containsByNameOrAlias( enumIt->second.values, vkHandleIt->objTypeEnum ) );
+  assert( !handle.objTypeEnum.empty() );
+  auto enumIt = m_enums.find( "VkObjectType" );
+  assert( enumIt != m_enums.end() );
+  assert( containsByNameOrAlias( enumIt->second.values, handle.objTypeEnum ) );
 
-    std::string usingAlias;
-    for ( auto const & alias : vkHandleIt->aliases )
-    {
-      usingAlias += "  using " + stripPrefix( alias.first, "Vk" ) + " = " + stripPrefix( handleData.first, "Vk" ) + ";\n";
-    }
+  std::string usingAlias;
+  for ( auto const & alias : handle.aliases )
+  {
+    usingAlias += "  using " + stripPrefix( alias.first, "Vk" ) + " = " + stripPrefix( handle.name, "Vk" ) + ";\n";
+  }
 
-    std::string const typesafeExplicitKeyword          = handleData.second.isDispatchable ? "" : "VULKAN_HPP_TYPESAFE_EXPLICIT ";
-    std::string const typesafeConversionConditional    = handleData.second.isDispatchable ? "" : "#if ( VULKAN_HPP_TYPESAFE_CONVERSION == 1 )\n";
-    std::string const typesafeConversionConditionalEnd = handleData.second.isDispatchable ? "" : "#endif\n";
+  std::string const typesafeExplicitKeyword          = ( handle.type.name == "VK_DEFINE_HANDLE" ) ? "" : "VULKAN_HPP_TYPESAFE_EXPLICIT ";
+  std::string const typesafeConversionConditional    = ( handle.type.name == "VK_DEFINE_HANDLE" ) ? "" : "#if ( VULKAN_HPP_TYPESAFE_CONVERSION == 1 )\n";
+  std::string const typesafeConversionConditionalEnd = ( handle.type.name == "VK_DEFINE_HANDLE" ) ? "" : "#endif\n";
 
-    static std::string const templateString = R"(
+  static std::string const templateString = R"(
   // wrapper class for handle Vk${className}, see https://registry.khronos.org/vulkan/specs/latest/man/html/Vk${className}.html
 ${enter}  class ${className}
   {
@@ -7047,85 +6931,92 @@ ${CppType}
   };
 ${usingAlias}${leave})";
 
-    str += replaceWithMap( templateString,
-                           { { "className", className },
-                             { "commands", commands },
-                             { "CppType", cppType },
-                             { "debugReportObjectType", debugReportObjectType },
-                             { "enter", enter },
-                             { "leave", leave },
-                             { "memberName", startLowerCase( stripPrefix( handleData.first, "Vk" ) ) },
-                             { "objTypeEnum", generateEnumValueName( enumIt->first, vkHandleIt->objTypeEnum, false ) },
-                             { "usingAlias", usingAlias },
-                             { "typesafeExplicitKeyword", typesafeExplicitKeyword },
-                             { "typesafeConversionConditional", typesafeConversionConditional },
-                             { "typesafeConversionConditionalEnd", typesafeConversionConditionalEnd } } );
-  }
+  str += replaceWithMap( templateString,
+                         { { "className", className },
+                           { "commands", commands },
+                           { "CppType", cppType },
+                           { "debugReportObjectType", debugReportObjectType },
+                           { "enter", enter },
+                           { "leave", leave },
+                           { "memberName", startLowerCase( stripPrefix( handle.name, "Vk" ) ) },
+                           { "objTypeEnum", generateEnumValueName( enumIt->first, handle.objTypeEnum, false ) },
+                           { "usingAlias", usingAlias },
+                           { "typesafeExplicitKeyword", typesafeExplicitKeyword },
+                           { "typesafeConversionConditional", typesafeConversionConditional },
+                           { "typesafeConversionConditionalEnd", typesafeConversionConditionalEnd } } );
 
-  listedHandles.insert( handleData.first );
+  listedHandles.insert( handle.name );
   return str;
 }
 
-std::string VulkanHppGenerator::generateHandleCommandDeclarations( std::set<std::string> const & commands ) const
-{
-  std::string           str;
-  std::set<std::string> listedCommands;  // some commands are listed with more than one extension!
-  for ( auto const & feature : m_vkxml.features )
-  {
-    std::vector<std::string> commandNames = selectCommandsByHandle( feature.require, commands, listedCommands );
-    if ( !commandNames.empty() )
-    {
-      str += "\n  //=== " + feature.name + " ===\n";
-      for ( auto const & name : commandNames )
-      {
-        auto commandIt = findByName( m_vkxml.commands, name );
-        assert( commandIt != m_vkxml.commands.end() );
-
-        str += "\n";
-        str += generateCommand( name, *commandIt, 1, false, false );
-        str += generateDestroyCommand( name, *commandIt );
-      }
-    }
-  }
-  for ( auto const & extension : m_vkxml.extensions.extensions )
-  {
-    std::vector<std::string> commandNames = selectCommandsByHandle( extension.require, commands, listedCommands );
-    if ( !commandNames.empty() )
-    {
-      auto const [enter, leave] = generateProtection( getProtectFromTitle( extension.name ) );
-      str += "\n" + enter + "  //=== " + extension.name + " ===\n";
-      for ( auto const & name : commandNames )
-      {
-        auto commandIt = findByNameOrAlias( m_vkxml.commands, name );
-        assert( commandIt != m_vkxml.commands.end() );
-
-        std::string commandString;
-        std::string commandName = generateCommandName( name, commandIt->params, 1 );
-        str += "\n";
-        str += generateCommand( name, *commandIt, 1, false, false );
-        str += generateDestroyCommand( name, *commandIt );
-      }
-      str += leave;
-    }
-  }
-  return str;
-}
-
-std::string VulkanHppGenerator::generateHandleDependencies( std::pair<std::string, HandleData> const & handleData, std::set<std::string> & listedHandles ) const
+std::string VulkanHppGenerator::generateHandleCommandDeclarations( std::string const & handle ) const
 {
   std::string str;
-  for ( auto const & name : handleData.second.commands )
+  auto        commandsIt = m_commandsByHandle.find( handle );
+  if ( commandsIt != m_commandsByHandle.end() )
   {
-    auto commandIt = findByNameOrAlias( m_vkxml.commands, name );
-    assert( commandIt != m_vkxml.commands.end() );
-    for ( auto const & parameter : commandIt->params )
+    std::set<std::string> listedCommands;  // some commands are listed with more than one extension!
+    for ( auto const & feature : m_vkxml.features )
     {
-      if ( parameter.type.isValue() && ( parameter.type.name != handleData.first ) )
+      std::vector<std::string> commandNames = selectCommandsByHandle( feature.require, commandsIt->second, listedCommands );
+      if ( !commandNames.empty() )
       {
-        auto handleIt = m_handles.find( parameter.type.name );
-        if ( ( handleIt != m_handles.end() ) && !listedHandles.contains( parameter.type.name ) )
+        str += "\n  //=== " + feature.name + " ===\n";
+        for ( auto const & name : commandNames )
         {
-          str += generateHandle( *handleIt, listedHandles );
+          auto commandIt = findByName( m_vkxml.commands, name );
+          assert( commandIt != m_vkxml.commands.end() );
+
+          str += "\n";
+          str += generateCommand( name, *commandIt, 1, false, false );
+          str += generateDestroyCommand( name, *commandIt );
+        }
+      }
+    }
+    for ( auto const & extension : m_vkxml.extensions.extensions )
+    {
+      std::vector<std::string> commandNames = selectCommandsByHandle( extension.require, commandsIt->second, listedCommands );
+      if ( !commandNames.empty() )
+      {
+        auto const [enter, leave] = generateProtection( getProtectFromTitle( extension.name ) );
+        str += "\n" + enter + "  //=== " + extension.name + " ===\n";
+        for ( auto const & name : commandNames )
+        {
+          auto commandIt = findByNameOrAlias( m_vkxml.commands, name );
+          assert( commandIt != m_vkxml.commands.end() );
+
+          std::string commandString;
+          std::string commandName = generateCommandName( name, commandIt->params, 1 );
+          str += "\n";
+          str += generateCommand( name, *commandIt, 1, false, false );
+          str += generateDestroyCommand( name, *commandIt );
+        }
+        str += leave;
+      }
+    }
+  }
+  return str;
+}
+
+std::string VulkanHppGenerator::generateHandleDependencies( std::string const & handle, std::set<std::string> & listedHandles ) const
+{
+  std::string str;
+  auto        commandsIt = m_commandsByHandle.find( handle );
+  if ( commandsIt != m_commandsByHandle.end() )
+  {
+    for ( auto const & command : commandsIt->second )
+    {
+      auto commandIt = findByNameOrAlias( m_vkxml.commands, command.first );
+      assert( commandIt != m_vkxml.commands.end() );
+      for ( auto const & parameter : commandIt->params )
+      {
+        if ( parameter.type.isValue() && ( parameter.type.name != handle ) )
+        {
+          auto parameterHandleIt = findByName( m_vkxml.types.handles, parameter.type.name );
+          if ( ( parameterHandleIt != m_vkxml.types.handles.end() ) && !listedHandles.contains( parameter.type.name ) )
+          {
+            str += generateHandle( *parameterHandleIt, listedHandles );
+          }
         }
       }
     }
@@ -7133,13 +7024,16 @@ std::string VulkanHppGenerator::generateHandleDependencies( std::pair<std::strin
   return str;
 }
 
-std::string VulkanHppGenerator::generateHandleEmpty( HandleData const & handleData ) const
+std::string VulkanHppGenerator::generateHandleEmpty() const
 {
+  auto commandsIt = m_commandsByHandle.find( "" );
+  assert( commandsIt != m_commandsByHandle.end() );
+
   std::string           str;
   std::set<std::string> listedCommands;  // some commands are listed with more than one extension !
   for ( auto const & feature : m_vkxml.features )
   {
-    std::vector<std::string> commands = selectCommandsByHandle( feature.require, handleData.commands, listedCommands );
+    std::vector<std::string> commands = selectCommandsByHandle( feature.require, commandsIt->second, listedCommands );
     if ( !commands.empty() )
     {
       str += "\n  //=== "s + feature.name + " ===\n";
@@ -7154,7 +7048,7 @@ std::string VulkanHppGenerator::generateHandleEmpty( HandleData const & handleDa
 #if !defined( NDEBUG )
   for ( auto const & extension : m_vkxml.extensions.extensions )
   {
-    assert( selectCommandsByHandle( extension.require, handleData.commands, listedCommands ).empty() );
+    assert( selectCommandsByHandle( extension.require, commandsIt->second, listedCommands ).empty() );
   }
 #endif
   return str;
@@ -7187,8 +7081,7 @@ template <typename RequireType>
 std::string VulkanHppGenerator::generateHandleForwardDeclarations( std::vector<RequireType> const & requireTypes, std::string const & title ) const
 {
   std::string str;
-  forEachRequiredHandle( requireTypes,
-                         [&str]( std::pair<std::string, HandleData> const & handleData ) { str += "class " + stripPrefix( handleData.first, "Vk" ) + ";\n"; } );
+  forEachRequiredHandle( requireTypes, [&str]( TypeHandle const & handle ) { str += "class " + stripPrefix( handle.name, "Vk" ) + ";\n"; } );
   return addTitleAndProtection( title, str );
 }
 
@@ -7209,11 +7102,11 @@ std::string VulkanHppGenerator::generateHandleHashStructures( std::vector<Requir
 
   std::string str;
   forEachRequiredHandle( requireTypes,
-                         [&str, &listedHandles, &hashTemplate]( std::pair<std::string, HandleData> const & handleData )
+                         [&str, &listedHandles, &hashTemplate]( TypeHandle const & handle )
                          {
-                           if ( listedHandles.insert( handleData.first ).second )
+                           if ( listedHandles.insert( handle.name ).second )
                            {
-                             std::string handleType = stripPrefix( handleData.first, "Vk" );
+                             std::string handleType = stripPrefix( handle.name, "Vk" );
                              std::string handleName = startLowerCase( handleType );
                              str += replaceWithMap( hashTemplate, { { "name", handleName }, { "type", handleType } } );
                            }
@@ -7265,14 +7158,12 @@ std::string VulkanHppGenerator::generateHandles() const
 )";
 
   std::set<std::string> listedHandles;
-  str += generateHandle( *m_handles.begin(), listedHandles );  // artificial handle without a name!
-  for ( auto handleIt = std::next( m_handles.begin() ); handleIt != m_handles.end(); ++handleIt )
+  str += generateHandleEmpty();  // artificial handle without a name!
+  for ( auto const & handle : m_vkxml.types.handles )
   {
-    auto vkHandleIt = findByName( m_vkxml.types.handles, handleIt->first );
-    assert( vkHandleIt != m_vkxml.types.handles.end() );
-    if ( !listedHandles.contains( handleIt->first ) && isTypeUsed( handleIt->first, vkHandleIt->requiredBy ) )
+    if ( !listedHandles.contains( handle.name ) && isTypeUsed( handle.name, handle.requiredBy ) )
     {
-      str += generateHandle( *handleIt, listedHandles );
+      str += generateHandle( handle, listedHandles );
     }
   }
   return str;
@@ -7561,10 +7452,10 @@ std::string VulkanHppGenerator::generateObjectDeleter( Command const & command, 
   }
   else
   {
-    auto handleIt = m_handles.find( command.params[returnParam].type.name );
-    assert( handleIt != m_handles.end() );
+    auto handleIt = findByName( m_vkxml.types.handles, command.params[returnParam].type.name );
+    assert( handleIt != m_vkxml.types.handles.end() );
 
-    if ( handleIt->second.deleteCommand.empty() )
+    if ( handleIt->destructor.empty() )
     {
       objectDeleter = "detail::DummyDestroy";
     }
@@ -7611,16 +7502,13 @@ ${objectTypeCases}
 
     std::string objectTypeCases;
     forEachRequiredHandle( requireTypes,
-                           [&objectTypeCases, &listedTypes, this]( std::pair<std::string, HandleData> const & handleData )
+                           [&objectTypeCases, &listedTypes, this]( TypeHandle const & handle )
                            {
-                             if ( listedTypes.insert( handleData.first ).second )
+                             if ( listedTypes.insert( handle.name ).second )
                              {
-                               auto vkHandleIt = findByName( m_vkxml.types.handles, handleData.first );
-                               assert( vkHandleIt != m_vkxml.types.handles.end() );
-                               objectTypeCases +=
-                                 replaceWithMap( objectTypeCaseTemplate,
-                                                 { { "debugReportObjectType", generateDebugReportObjectType( vkHandleIt->objTypeEnum ) },
-                                                   { "objectType", generateEnumValueName( "VkObjectType", vkHandleIt->objTypeEnum, false ) } } );
+                               objectTypeCases += replaceWithMap( objectTypeCaseTemplate,
+                                                                  { { "debugReportObjectType", generateDebugReportObjectType( handle.objTypeEnum ) },
+                                                                    { "objectType", generateEnumValueName( "VkObjectType", handle.objTypeEnum, false ) } } );
                              }
                            } );
     return addTitleAndProtection( title, objectTypeCases );
@@ -7896,17 +7784,12 @@ ${deviceMembers}
 }
 
 std::string VulkanHppGenerator::generateRAIIFactoryReturnStatements( Command const &     command,
-                                                                     std::string const & vkType,
+                                                                     TypeHandle const &  handle,
                                                                      bool                enumerating,
                                                                      std::string const & returnType,
                                                                      std::string const & returnVariable,
                                                                      bool                singular ) const
 {
-  auto vkHandleIt = findByName( m_vkxml.types.handles, vkType );
-  assert( vkHandleIt != m_vkxml.types.handles.end() );
-  auto handleIt = m_handles.find( vkHandleIt->name );
-  assert( handleIt != m_handles.end() );
-
   std::string successCodePassToElement = ( enumerating ? ( command.successCodes.size() <= 2 ) : ( command.successCodes.size() <= 1 ) ) ? "" : ", result_";
   if ( returnType.starts_with( "std::pair" ) )
   {
@@ -7914,7 +7797,7 @@ std::string VulkanHppGenerator::generateRAIIFactoryReturnStatements( Command con
     if ( singular )
     {
       assert( returnType.find( "std::vector" ) == std::string::npos );
-      assert( returnType.substr( 10 ).starts_with( stripPrefix( vkType, "Vk" ) ) );
+      assert( returnType.substr( 10 ).starts_with( stripPrefix( handle.name, "Vk" ) ) );
 
       std::string const & returnTemplate = R"(        ${returnType} data_RAII{ std::piecewise_construct, std::forward_as_tuple( nullptr ), {} };
         if ( result_ == Result::eSuccess )
@@ -7925,18 +7808,18 @@ std::string VulkanHppGenerator::generateRAIIFactoryReturnStatements( Command con
         return VULKAN_HPP_NAMESPACE::detail::createResultValueType( result_, std::move( data_RAII ) );
 )";
 
-      std::string handleConstructorArguments = generateRAIIHandleSingularConstructorArguments( *handleIt, command.params, vkType, "data_.first" );
+      std::string handleConstructorArguments = generateRAIIHandleSingularConstructorArguments( handle, command.params, "data_.first" );
 
       return replaceWithMap( returnTemplate,
                              { { "handleConstructorArguments", handleConstructorArguments },
-                               { "handleType", stripPrefix( vkType, "Vk" ) },
+                               { "handleType", stripPrefix( handle.name, "Vk" ) },
                                { "successCodePassToElement", successCodePassToElement },
                                { "returnType", returnType } } );
     }
     else
     {
       assert( ( returnType.starts_with( "std::pair<std::vector" ) ) && ( returnType.find( "std::vector", 22 ) != std::string::npos ) );
-      assert( returnType.substr( 22 ).starts_with( stripPrefix( vkType, "Vk" ) ) );
+      assert( returnType.substr( 22 ).starts_with( stripPrefix( handle.name, "Vk" ) ) );
 
       std::string const & returnTemplate = R"(        ${returnType} data_RAII;
         if ( result_ == Result::eSuccess )
@@ -7951,7 +7834,7 @@ std::string VulkanHppGenerator::generateRAIIFactoryReturnStatements( Command con
         return VULKAN_HPP_NAMESPACE::detail::createResultValueType( result_, std::move( data_RAII ) );
 )";
 
-      std::string handleConstructorArguments = generateRAIIHandleSingularConstructorArguments( *handleIt, command.params, vkType, "element" );
+      std::string handleConstructorArguments = generateRAIIHandleSingularConstructorArguments( handle, command.params, "element" );
 
       return replaceWithMap( returnTemplate,
                              { { "handleConstructorArguments", handleConstructorArguments },
@@ -7976,7 +7859,7 @@ std::string VulkanHppGenerator::generateRAIIFactoryReturnStatements( Command con
 )";
 
     std::string element                    = stripPluralS( returnVariable );
-    std::string handleConstructorArguments = generateRAIIHandleSingularConstructorArguments( *handleIt, command.params, vkType, element );
+    std::string handleConstructorArguments = generateRAIIHandleSingularConstructorArguments( handle, command.params, element );
 
     return replaceWithMap( returnTemplate,
                            { { "element", element },
@@ -7990,7 +7873,7 @@ std::string VulkanHppGenerator::generateRAIIFactoryReturnStatements( Command con
     std::string const & returnTypeTemplate = "${returnType}( *this, ${handleConstructorArguments}${successCodePassToElement} )";
 
     std::string handleConstructorArguments =
-      generateRAIIHandleSingularConstructorArguments( *handleIt, command.params, vkType, singular ? stripPluralS( returnVariable ) : returnVariable );
+      generateRAIIHandleSingularConstructorArguments( handle, command.params, singular ? stripPluralS( returnVariable ) : returnVariable );
 
     std::string constructorCall = replaceWithMap( returnTypeTemplate,
                                                   { { "returnType", returnType },
@@ -8008,16 +7891,16 @@ std::string VulkanHppGenerator::generateRAIIFactoryReturnStatements( Command con
   }
 }
 
-std::string VulkanHppGenerator::generateRAIIHandle( std::pair<std::string, HandleData> const & handle, std::set<std::string> & listedHandles ) const
+std::string VulkanHppGenerator::generateRAIIHandle( TypeHandle const & handle, std::set<std::string> & listedHandles ) const
 {
   std::string str;
-  if ( !listedHandles.contains( handle.first ) )
+  if ( !listedHandles.contains( handle.name ) )
   {
     rescheduleRAIIHandle( str, handle, listedHandles );
 
-    auto [enter, leave]    = generateProtection( getProtectFromType( handle.first ) );
-    std::string handleType = stripPrefix( handle.first, "Vk" );
-    std::string handleName = startLowerCase( stripPrefix( handle.first, "Vk" ) );
+    auto [enter, leave]    = generateProtection( getProtectFromType( handle.name ) );
+    std::string handleType = stripPrefix( handle.name, "Vk" );
+    std::string handleName = startLowerCase( stripPrefix( handle.name, "Vk" ) );
 
     auto [singularConstructors, arrayConstructors] = generateRAIIHandleConstructors( handle );
 
@@ -8031,41 +7914,41 @@ std::string VulkanHppGenerator::generateRAIIHandle( std::pair<std::string, Handl
           swapMembers,
           releaseMembers] = generateRAIIHandleDetails( handle );
 
-    std::string declarations = generateRAIIHandleCommandDeclarations( handle );
+    std::string declarations = generateRAIIHandleCommandDeclarations( handle.name );
 
-    auto vkHandleIt = findByName( m_vkxml.types.handles, handle.first );
-    assert( vkHandleIt != m_vkxml.types.handles.end() );
     auto enumIt = m_enums.find( "VkObjectType" );
     assert( enumIt != m_enums.end() );
-    assert( containsByNameOrAlias( enumIt->second.values, vkHandleIt->objTypeEnum ) );
-    std::string objTypeEnum = generateEnumValueName( enumIt->first, vkHandleIt->objTypeEnum, false );
+    assert( containsByNameOrAlias( enumIt->second.values, handle.objTypeEnum ) );
+    std::string objTypeEnum = generateEnumValueName( enumIt->first, handle.objTypeEnum, false );
 
     enumIt = m_enums.find( "VkDebugReportObjectTypeEXT" );
     assert( enumIt != m_enums.end() );
-    std::string valueName = vkHandleIt->objTypeEnum;
+    std::string valueName = handle.objTypeEnum;
     valueName             = valueName.replace( 3, 0, "DEBUG_REPORT_" ) + "_EXT";
     std::string debugReportObjectType =
       containsByNameOrAlias( enumIt->second.values, valueName ) ? generateEnumValueName( enumIt->first, valueName, false ) : "eUnknown";
 
-    std::string dispatcherType =
-      ( ( handle.first == "VkDevice" ) || ( m_vkxml.commands[handle.second.constructorIndices.front()].params.front().type.name == "VkDevice" ) )
-        ? "detail::DeviceDispatcher"
-        : "detail::InstanceDispatcher";
+    assert( !handle.constructors.empty() );
+    auto constructorIt = findByName( m_vkxml.commands, handle.constructors.front() );
+    assert( constructorIt != m_vkxml.commands.end() );
+    std::string dispatcherType = ( ( handle.name == "VkDevice" ) || ( constructorIt->params.front().type.name == "VkDevice" ) ) ? "detail::DeviceDispatcher"
+                                                                                                                                : "detail::InstanceDispatcher";
 
     std::string getParent;
-    if ( ( handle.first != "VkInstance" ) && ( handle.first != "VkDevice" ) && ( handle.second.destructorIndex != INVALID_INDEX ) )
+    if ( ( handle.name != "VkInstance" ) && ( handle.name != "VkDevice" ) && !handle.destructor.empty() )
     {
-      auto const & destructor = m_vkxml.commands[handle.second.destructorIndex];
-      assert( !destructor.params.empty() );
-      std::string parentType = stripPrefix( destructor.params.front().type.name, "Vk" );
+      auto destructorIt = findByName( m_vkxml.commands, handle.destructor );
+      assert( destructorIt != m_vkxml.commands.end() );
+      assert( !destructorIt->params.empty() );
+      std::string parentType = stripPrefix( destructorIt->params.front().type.name, "Vk" );
       getParent              = "    VULKAN_HPP_NAMESPACE::" + parentType + " get" + parentType + "() const\n";
       getParent += "    {\n";
-      getParent += "      return m_" + destructor.params.front().name + ";\n";
+      getParent += "      return m_" + destructorIt->params.front().name + ";\n";
       getParent += "    }\n";
     }
 
     std::string assignmentOperator, copyConstructor;
-    if ( handle.second.destructorIndex == INVALID_INDEX )
+    if ( handle.destructor.empty() )
     {
       // allow copy constructor and assignment operator for classes without destructor
       std::string const copyConstructorTemplate =
@@ -8090,7 +7973,7 @@ std::string VulkanHppGenerator::generateRAIIHandle( std::pair<std::string, Handl
     }
 
     std::string rawConstructor;
-    if ( ( handle.first == "VkBuffer" ) || ( handle.first == "VkImage" ) )
+    if ( ( handle.name == "VkBuffer" ) || ( handle.name == "VkImage" ) )
     {
       std::string const rawConstructorTemplate = R"(protected:
       ${handleType}( ${rawConstructorParams} ) VULKAN_HPP_NOEXCEPT
@@ -8257,84 +8140,70 @@ std::string VulkanHppGenerator::generateRAIIHandleCommand( std::string const & n
   return str;
 }
 
-std::string VulkanHppGenerator::generateRAIIHandleCommandDeclarations( std::pair<std::string, HandleData> const & handle ) const
+std::string VulkanHppGenerator::generateRAIIHandleCommandDeclarations( std::string const & handle ) const
 {
   std::string                     functionDeclarations;
   std::map<std::string, NameLine> listedCommands;  // some commands are listed with more than one extension !
   for ( auto const & feature : m_vkxml.features )
   {
-    std::vector<std::string> firstLevelCommands, secondLevelCommands;
+    std::vector<std::pair<std::string, CommandLevel>> commands;
 
-    forEachRequiredCommand( feature.require,
-                            [&]( std::string const & name, auto const & command )
-                            {
-                              if ( !isDestructor( name ) )
-                              {
-                                if ( handle.second.commands.contains( name ) )
-                                {
-                                  assert( !listedCommands.contains( name ) );
-                                  listedCommands.insert( { name, { feature.name, command.xmlLine } } );
-                                  firstLevelCommands.push_back( name );
-                                }
-                                else if ( handle.second.secondLevelCommands.contains( name ) )
-                                {
-                                  auto listedIt = listedCommands.find( name );
-                                  if ( listedIt == listedCommands.end() )
-                                  {
-                                    listedCommands.insert( { name, { feature.name, command.xmlLine } } );
-                                    assert( !handle.first.empty() );
-                                    secondLevelCommands.push_back( command.name );
-                                  }
-                                  else
-                                  {
-                                    checkForError( listedIt->second.name == feature.name,
-                                                   command.xmlLine,
-                                                   "command <" + command.name + "> already listed as required for feature <" + listedIt->second.name +
-                                                     "> on line " + std::to_string( listedIt->second.xmlLine ) );
-                                  }
-                                }
-                              }
-                            } );
-    if ( !firstLevelCommands.empty() || !secondLevelCommands.empty() )
+    forEachRequiredCommand(
+      feature.require,
+      [&]( std::string const & name, auto const & command )
+      {
+        if ( !isDestructor( name ) )
+        {
+          auto commandsByHandleIt = m_commandsByHandle.find( handle );
+          if ( commandsByHandleIt != m_commandsByHandle.end() )
+          {
+            auto commandIt = std::ranges::find_if( commandsByHandleIt->second, [&name]( auto const & command ) { return command.first == name; } );
+            if ( commandIt != commandsByHandleIt->second.end() )
+            {
+              auto listedResult = listedCommands.insert( { name, { feature.name, command.xmlLine } } );
+              checkForError( listedResult.second,
+                             command.xmlLine,
+                             "command <" + command.name + "> already listed as required for feature <" + listedResult.first->second.name + ">" );
+              commands.push_back( *commandIt );
+            }
+          }
+        }
+      } );
+    if ( !commands.empty() )
     {
       functionDeclarations += "\n  //=== " + feature.name + " ===\n";
-      for ( auto const & command : firstLevelCommands )
+      for ( auto const & command : commands )
       {
-        functionDeclarations += generateRAIIHandleCommand( command, handle.first.empty() ? 0 : 1, false );
-      }
-      for ( auto const & command : secondLevelCommands )
-      {
-        assert( !handle.first.empty() );
-        functionDeclarations += generateRAIIHandleCommand( command, 2, false );
+        functionDeclarations += generateRAIIHandleCommand( command.first, ( command.second == CommandLevel::first ) ? ( handle.empty() ? 0 : 1 ) : 2, false );
       }
     }
   }
 
   for ( auto const & extension : m_vkxml.extensions.extensions )
   {
-    std::vector<std::string> firstLevelCommands, secondLevelCommands;
-    for ( auto & req : extension.require )
-    {
-      for ( auto const & command : req.commands )
+    std::vector<std::pair<std::string, CommandLevel>> commands;
+
+    forEachRequiredCommand(
+      extension.require,
+      [&]( std::string const & name, auto const & command )
       {
-        if ( !isDestructor( command.name ) && !listedCommands.contains( command.name ) )
+        if ( !isDestructor( name ) )
         {
-          if ( handle.second.commands.contains( command.name ) )
+          auto commandsByHandleIt = m_commandsByHandle.find( handle );
+          if ( commandsByHandleIt != m_commandsByHandle.end() )
           {
-            listedCommands.insert( { command.name, { extension.name, command.xmlLine } } );
-            firstLevelCommands.push_back( command.name );
-          }
-          else if ( handle.second.secondLevelCommands.contains( command.name ) )
-          {
-            listedCommands.insert( { command.name, { extension.name, command.xmlLine } } );
-            secondLevelCommands.push_back( command.name );
+            auto commandIt = std::ranges::find_if( commandsByHandleIt->second, [&name]( auto const & command ) { return command.first == name; } );
+            // commands are allowed to be required by multiple extensions, but we list it for just one
+            if ( commandIt != commandsByHandleIt->second.end() && listedCommands.insert( { name, { extension.name, command.xmlLine } } ).second )
+            {
+              commands.push_back( *commandIt );
+            }
           }
         }
-      }
-    }
-    if ( !firstLevelCommands.empty() || !secondLevelCommands.empty() )
+      } );
+    if ( !commands.empty() )
     {
-      std::string handleProtect = getProtectFromType( handle.first );
+      std::string handleProtect = getProtectFromType( handle );
       std::string titleProtect  = getProtectFromTitle( extension.name );
       std::string enter, leave;
       if ( !titleProtect.empty() && ( titleProtect != handleProtect ) )
@@ -8342,14 +8211,9 @@ std::string VulkanHppGenerator::generateRAIIHandleCommandDeclarations( std::pair
         std::tie( enter, leave ) = generateProtection( titleProtect );
       }
       functionDeclarations += "\n" + enter + "  //=== " + extension.name + " ===\n";
-      for ( auto const & command : firstLevelCommands )
+      for ( auto const & command : commands )
       {
-        functionDeclarations += generateRAIIHandleCommand( command, handle.first.empty() ? 0 : 1, false );
-      }
-      for ( auto const & command : secondLevelCommands )
-      {
-        assert( !handle.first.empty() );
-        functionDeclarations += generateRAIIHandleCommand( command, 2, false );
+        functionDeclarations += generateRAIIHandleCommand( command.first, ( command.second == CommandLevel::first ) ? ( handle.empty() ? 0 : 1 ) : 2, false );
       }
       functionDeclarations += leave;
     }
@@ -8494,7 +8358,7 @@ std::string VulkanHppGenerator::generateRAIIHandleCommandFactory( std::string co
   std::string      argumentList   = generateRAIIHandleCommandFactoryArgumentList( command.params, skippedParams, definition, singular );
   std::string      commandName    = generateCommandName( name, command.params, initialSkipCount, flavourFlags );
 
-  auto                     handleIt = m_handles.end();
+  auto                     handleIt = m_vkxml.types.handles.end();
   std::vector<std::string> returnTypes;
   std::string              noexceptString = enumerating ? "" : "VULKAN_HPP_NOEXCEPT_WHEN_NO_EXCEPTIONS";
   for ( auto returnParam : returnParams )
@@ -8515,8 +8379,8 @@ std::string VulkanHppGenerator::generateRAIIHandleCommandFactory( std::string co
       }
       if ( isHandleType( returnTypes.back() ) )
       {
-        assert( handleIt == m_handles.end() );
-        handleIt = m_handles.find( returnTypes.back() );
+        assert( handleIt == m_vkxml.types.handles.end() );
+        handleIt = findByName( m_vkxml.types.handles, returnTypes.back() );
       }
       returnTypes.back() = stripPrefix( returnTypes.back(), "Vk" );
       if ( ( vectorParamsIt != vectorParams.end() ) && !singular )
@@ -8526,7 +8390,7 @@ std::string VulkanHppGenerator::generateRAIIHandleCommandFactory( std::string co
       }
     }
   }
-  assert( handleIt != m_handles.end() );
+  assert( handleIt != m_vkxml.types.handles.end() );
 
   std::string returnType;
   switch ( returnTypes.size() )
@@ -8555,7 +8419,7 @@ std::string VulkanHppGenerator::generateRAIIHandleCommandFactory( std::string co
     std::string callSequence =
       generateCallSequence( name, command, returnParams, vectorParams, initialSkipCount, singularParams, {}, {}, flavourFlags, true, true );
     std::string resultCheck      = generateResultCheck( command, className, "::", commandName, enumerating, false, true );
-    std::string returnStatements = generateRAIIFactoryReturnStatements( command, handleIt->first, enumerating, returnType, returnVariable, singular );
+    std::string returnStatements = generateRAIIFactoryReturnStatements( command, *handleIt, enumerating, returnType, returnVariable, singular );
 
     std::string const definitionTemplate =
       R"(
@@ -8673,10 +8537,10 @@ std::string VulkanHppGenerator::generateRAIIHandleCommandStandard(
   }
 }
 
-std::pair<std::string, std::string> VulkanHppGenerator::generateRAIIHandleConstructor( std::pair<std::string, HandleData> const & handle,
-                                                                                       Command const &                            constructor,
-                                                                                       std::string const &                        enter,
-                                                                                       std::string const &                        leave ) const
+std::pair<std::string, std::string> VulkanHppGenerator::generateRAIIHandleConstructor( TypeHandle const &  handle,
+                                                                                       Command const &     constructor,
+                                                                                       std::string const & enter,
+                                                                                       std::string const & leave ) const
 {
   std::string singularConstructor, arrayConstructor;
   if ( constructor.returnType.name == "VkResult" )
@@ -8695,12 +8559,12 @@ std::pair<std::string, std::string> VulkanHppGenerator::generateRAIIHandleConstr
 }
 
 std::pair<std::string, std::string>
-  VulkanHppGenerator::generateRAIIHandleConstructor1Return2Vector( std::pair<std::string, HandleData> const & handle,
-                                                                   Command const &                            constructor,
-                                                                   std::string const &                        enter,
-                                                                   std::string const &                        leave,
-                                                                   size_t                                     returnParam,
-                                                                   std::map<size_t, VectorParamData> const &  vectorParams ) const
+  VulkanHppGenerator::generateRAIIHandleConstructor1Return2Vector( TypeHandle const &                        handle,
+                                                                   Command const &                           constructor,
+                                                                   std::string const &                       enter,
+                                                                   std::string const &                       leave,
+                                                                   size_t                                    returnParam,
+                                                                   std::map<size_t, VectorParamData> const & vectorParams ) const
 {
   if ( returnParam == std::next( vectorParams.begin() )->first )
   {
@@ -8713,7 +8577,8 @@ std::pair<std::string, std::string>
         {
           std::string singularConstructor;
           auto        lenParamIt = constructor.params.begin() + vectorParams.begin()->second.lenParam;
-          if ( !checkEquivalentSingularConstructor( handle.second.constructorIndices, constructor, lenParamIt ) )
+          assert( !handle.constructors.empty() );
+          if ( !checkEquivalentSingularConstructor( handle.constructors, constructor, lenParamIt ) )
           {
             singularConstructor = generateRAIIHandleConstructorByCall( handle, constructor, enter, leave, true, true );
           }
@@ -8725,25 +8590,27 @@ std::pair<std::string, std::string>
   return {};
 }
 
-std::pair<std::string, std::string> VulkanHppGenerator::generateRAIIHandleConstructors( std::pair<std::string, HandleData> const & handle ) const
+std::pair<std::string, std::string> VulkanHppGenerator::generateRAIIHandleConstructors( TypeHandle const & handle ) const
 {
-  auto const [enter, leave] = generateProtection( getProtectFromType( handle.first ) );
+  auto const [enter, leave] = generateProtection( getProtectFromType( handle.name ) );
 
   std::string singularConstructors, arrayConstructors;
-  for ( auto constructorIndex : handle.second.constructorIndices )
+  for ( auto const & constructorName : handle.constructors )
   {
     // there is a non-const parameter with handle type : the to-be-constructed handle
 
     // check for additional enter/leave guards for the constructors
-    auto [constructorEnter, constructorLeave] = generateProtection( getProtectFromTitles( m_vkxml.commands[constructorIndex].requiredBy ) );
+    auto constructorIt = findByName( m_vkxml.commands, constructorName );
+    assert( constructorIt != m_vkxml.commands.end() );
+
+    auto [constructorEnter, constructorLeave] = generateProtection( getProtectFromTitles( constructorIt->requiredBy ) );
     if ( constructorEnter == enter )
     {
       constructorEnter.clear();
       constructorLeave.clear();
     }
 
-    auto const [singularConstructor, arrayConstructor] =
-      generateRAIIHandleConstructor( handle, m_vkxml.commands[constructorIndex], constructorEnter, constructorLeave );
+    auto const [singularConstructor, arrayConstructor] = generateRAIIHandleConstructor( handle, *constructorIt, constructorEnter, constructorLeave );
     arrayConstructors += arrayConstructor;
     singularConstructors += singularConstructor;
   }
@@ -8817,17 +8684,17 @@ std::string VulkanHppGenerator::generateRAIIHandleConstructorArgument( Param con
   return argument;
 }
 
-std::string VulkanHppGenerator::generateRAIIHandleConstructorArguments( std::pair<std::string, HandleData> const & handle,
-                                                                        Command const &                            constructor,
-                                                                        bool                                       singular,
-                                                                        bool                                       takesOwnership ) const
+std::string
+  VulkanHppGenerator::generateRAIIHandleConstructorArguments( TypeHandle const & handle, Command const & constructor, bool singular, bool takesOwnership ) const
 {
   auto [parentType, parentName] = getParentTypeAndName( handle );
 
   std::string arguments = parentType + " const & " + parentName;
   if ( takesOwnership )
   {
-    arguments += ", " + handle.first + " " + generateRAIIHandleConstructorParamName( handle.first, m_vkxml.commands[handle.second.destructorIndex] );
+    auto destructorIt = findByName( m_vkxml.commands, handle.destructor );
+    assert( destructorIt != m_vkxml.commands.end() );
+    arguments += ", " + handle.name + " " + generateRAIIHandleConstructorParamName( handle.name, *destructorIt );
   }
 
   parentType      = "Vk" + parentType;
@@ -8836,7 +8703,7 @@ std::string VulkanHppGenerator::generateRAIIHandleConstructorArguments( std::pai
   {
     Param const & param = constructor.params[i];
     // filter parent and handle type
-    if ( ( param.type.name != parentType ) && ( param.type.name != handle.first ) )
+    if ( ( param.type.name != parentType ) && ( param.type.name != handle.name ) )
     {
       // the specialPointerTypes are considered const-pointers!
       if ( param.type.isNonConstPointer() && !specialPointerTypes.contains( param.type.name ) )
@@ -8845,14 +8712,14 @@ std::string VulkanHppGenerator::generateRAIIHandleConstructorArguments( std::pai
         if ( ( param.type.name == "size_t" ) || ( param.type.name == "uint32_t" ) )
         {
           // this is supposed to be the returned size on an enumeration function!
-          auto typeIt = std::ranges::find_if( constructor.params, [&handle]( Param const & pd ) { return pd.type.name == handle.first; } );
+          auto typeIt = std::ranges::find_if( constructor.params, [&handle]( Param const & pd ) { return pd.type.name == handle.name; } );
           assert( typeIt != constructor.params.end() );
           assert( typeIt->len == param.name );
         }
         else
         {
           // this is a returned vector, either directly or via a structure member
-          assert( !param.len.empty() || vectorMemberByStructure( param.type.name ).type.name == handle.first );
+          assert( !param.len.empty() || vectorMemberByStructure( param.type.name ).type.name == handle.name );
         }
 #endif
         continue;
@@ -8870,26 +8737,24 @@ std::string VulkanHppGenerator::generateRAIIHandleConstructorArguments( std::pai
   return arguments;
 }
 
-std::string VulkanHppGenerator::generateRAIIHandleConstructorArgumentsNoDestructor( std::pair<std::string, HandleData> const & handle,
-                                                                                    bool                                       takesOwnership ) const
+std::string VulkanHppGenerator::generateRAIIHandleConstructorArgumentsNoDestructor( TypeHandle const & handle, bool takesOwnership ) const
 {
   auto [parentType, parentName] = getParentTypeAndName( handle );
 
   std::string arguments = parentType + " const & " + parentName;
   if ( takesOwnership )
   {
-    arguments += ", " + handle.first + " " + startLowerCase( stripPrefix( handle.first, "Vk" ) );
+    arguments += ", " + handle.name + " " + startLowerCase( stripPrefix( handle.name, "Vk" ) );
   }
 
   return arguments;
 }
 
-std::string VulkanHppGenerator::generateRAIIHandleConstructorInitializationList( std::pair<std::string, HandleData> const & handle,
-                                                                                 Command const &                            destructor,
-                                                                                 bool                                       takesOwnership ) const
+std::string
+  VulkanHppGenerator::generateRAIIHandleConstructorInitializationList( TypeHandle const & handle, Command const & destructor, bool takesOwnership ) const
 {
   auto const [parentType, parentName] = getParentTypeAndName( handle );
-  std::string handleName              = generateRAIIHandleConstructorParamName( handle.first, destructor );
+  std::string handleName              = generateRAIIHandleConstructorParamName( handle.name, destructor );
 
   std::string initializationList;
   for ( auto destructorParam : destructor.params )
@@ -8898,11 +8763,11 @@ std::string VulkanHppGenerator::generateRAIIHandleConstructorInitializationList(
     {
       initializationList += "m_" + parentName + "( " + parentName + " ), ";
     }
-    else if ( destructorParam.type.name == handle.first )
+    else if ( destructorParam.type.name == handle.name )
     {
       if ( takesOwnership )
       {
-        initializationList += "m_" + startLowerCase( stripPrefix( handle.first, "Vk" ) ) + "( " + handleName + " ), ";
+        initializationList += "m_" + startLowerCase( stripPrefix( handle.name, "Vk" ) ) + "( " + handleName + " ), ";
       }
     }
     else if ( destructorParam.type.name == "VkAllocationCallbacks" )
@@ -8930,34 +8795,29 @@ std::string VulkanHppGenerator::generateRAIIHandleConstructorInitializationList(
   return initializationList.empty() ? initializationList : initializationList.substr( 0, initializationList.size() - 2 );
 }
 
-std::string VulkanHppGenerator::generateRAIIHandleConstructorInitializationListNoDestructor( std::pair<std::string, HandleData> const & handle,
-                                                                                             bool                                       takesOwnership ) const
+std::string VulkanHppGenerator::generateRAIIHandleConstructorInitializationListNoDestructor( TypeHandle const & handle, bool takesOwnership ) const
 {
   auto const [parentType, parentName] = getParentTypeAndName( handle );
-  std::string handleName              = startLowerCase( stripPrefix( handle.first, "Vk" ) );
+  std::string handleName              = startLowerCase( stripPrefix( handle.name, "Vk" ) );
 
   std::string initializationList;
-  if ( !handle.second.secondLevelCommands.empty() )
+  auto        commandsByHandleIt = m_commandsByHandle.find( handle.name );
+  assert( commandsByHandleIt != m_commandsByHandle.end() );
+  auto commandNameIt = std::ranges::find_if( commandsByHandleIt->second, []( auto const & command ) { return command.second == CommandLevel::second; } );
+  if ( commandNameIt != commandsByHandleIt->second.end() )
   {
-    assert( !handle.second.constructorIndices.empty() );
-    auto const & constructorCommand = m_vkxml.commands[handle.second.constructorIndices.front()];
-    assert( ( 1 < constructorCommand.params.size() ) );
-    if ( std::next( constructorCommand.params.begin() )->type.name == "Vk" + parentType )
+    auto constructorIt = findByName( m_vkxml.commands, handle.constructors.front() );
+    assert( constructorIt != m_vkxml.commands.end() );
+    assert( ( 1 < constructorIt->params.size() ) );
+    if ( std::next( constructorIt->params.begin() )->type.name == "Vk" + parentType )
     {
-      auto const & commandIt = findByName( m_vkxml.commands, *handle.second.secondLevelCommands.begin() );
+      auto const & commandIt = findByName( m_vkxml.commands, commandNameIt->first );
       assert( ( 1 < commandIt->params.size() ) );
-      assert( commandIt->params.front().type.name == constructorCommand.params.front().type.name );
-      assert( std::next( commandIt->params.begin() )->type.name == handle.first );
-
+      assert( commandIt->params.front().type.name == constructorIt->params.front().type.name );
+      assert( std::next( commandIt->params.begin() )->type.name == handle.name );
       std::string grandParentType = stripPrefix( commandIt->params.front().type.name, "Vk" );
       initializationList += "m_" + startLowerCase( grandParentType ) + "( " + parentName + ".get" + grandParentType + "() ), ";
     }
-#if !defined( NDEBUG )
-    else
-    {
-      assert( constructorCommand.params.front().type.name == "Vk" + parentType );
-    }
-#endif
   }
   if ( takesOwnership )
   {
@@ -8985,10 +8845,10 @@ std::string VulkanHppGenerator::generateRAIIHandleConstructorParamName( std::str
   return startLowerCase( stripPrefix( type, "Vk" ) );
 }
 
-std::pair<std::string, std::string> VulkanHppGenerator::generateRAIIHandleConstructorResult( std::pair<std::string, HandleData> const & handle,
-                                                                                             Command const &                            constructor,
-                                                                                             std::string const &                        enter,
-                                                                                             std::string const &                        leave ) const
+std::pair<std::string, std::string> VulkanHppGenerator::generateRAIIHandleConstructorResult( TypeHandle const &  handle,
+                                                                                             Command const &     constructor,
+                                                                                             std::string const & enter,
+                                                                                             std::string const & leave ) const
 {
   assert( !constructor.successCodes.empty() );
   assert( constructor.successCodes[0] == "VK_SUCCESS" );
@@ -9124,12 +8984,8 @@ std::pair<std::string, std::string> VulkanHppGenerator::generateRAIIHandleConstr
   return {};
 }
 
-std::string VulkanHppGenerator::generateRAIIHandleConstructorByCall( std::pair<std::string, HandleData> const & handle,
-                                                                     Command const &                            constructor,
-                                                                     std::string const &                        enter,
-                                                                     std::string const &                        leave,
-                                                                     bool                                       isPlural,
-                                                                     bool                                       forceSingular ) const
+std::string VulkanHppGenerator::generateRAIIHandleConstructorByCall(
+  TypeHandle const & handle, Command const & constructor, std::string const & enter, std::string const & leave, bool isPlural, bool forceSingular ) const
 {
   auto const [parentType, parentName] = getParentTypeAndName( handle );
 
@@ -9138,9 +8994,7 @@ std::string VulkanHppGenerator::generateRAIIHandleConstructorByCall( std::pair<s
   {
     ++skipCount;
   }
-  auto vkHandleIt = findByName( m_vkxml.types.handles, handle.first );
-  assert( vkHandleIt != m_vkxml.types.handles.end() );
-  if ( vkHandleIt->parent == constructor.params[skipCount].type.name )
+  if ( handle.parent == constructor.params[skipCount].type.name )
   {
     ++skipCount;
   }
@@ -9215,7 +9069,7 @@ ${leave}#endif
                                { "createCall", createCall },
                                { "enter", enter },
                                { "leave", leave },
-                               { "handleType", stripPrefix( handle.first, "Vk" ) },
+                               { "handleType", stripPrefix( handle.name, "Vk" ) },
                                { "parentName", parentName } } );
     }
     else
@@ -9244,7 +9098,7 @@ ${leave}#endif
                                { "createCall", createCall },
                                { "enter", enter },
                                { "leave", leave },
-                               { "handleType", stripPrefix( handle.first, "Vk" ) },
+                               { "handleType", stripPrefix( handle.name, "Vk" ) },
                                { "parentName", parentName } } );
     }
   }
@@ -9266,25 +9120,26 @@ ${leave}#endif
                              { "createCall", createCall },
                              { "enter", enter },
                              { "leave", leave },
-                             { "handleType", stripPrefix( handle.first, "Vk" ) },
+                             { "handleType", stripPrefix( handle.name, "Vk" ) },
                              { "plural", isPlural && !forceSingular ? "s" : "" },
                              { "parentName", parentName } } );
   }
 }
 
-std::string VulkanHppGenerator::generateRAIIHandleConstructorTakeOwnership( std::pair<std::string, HandleData> const & handle ) const
+std::string VulkanHppGenerator::generateRAIIHandleConstructorTakeOwnership( TypeHandle const & handle ) const
 {
-  std::string handleType = stripPrefix( handle.first, "Vk" );
+  std::string handleType = stripPrefix( handle.name, "Vk" );
   std::string handleName = startLowerCase( handleType );
 
   auto const [parentType, parentName] = getParentTypeAndName( handle );
 
   std::string constructorArguments, initializationList;
-  if ( handle.second.destructorIndex != INVALID_INDEX )
+  if ( !handle.destructor.empty() )
   {
-    auto const & destructor = m_vkxml.commands[handle.second.destructorIndex];
-    constructorArguments    = generateRAIIHandleConstructorArguments( handle, destructor, false, true );
-    initializationList      = generateRAIIHandleConstructorInitializationList( handle, destructor, true );
+    auto destructorIt = findByName( m_vkxml.commands, handle.destructor );
+    assert( destructorIt != m_vkxml.commands.end() );
+    constructorArguments = generateRAIIHandleConstructorArguments( handle, *destructorIt, false, true );
+    initializationList   = generateRAIIHandleConstructorInitializationList( handle, *destructorIt, true );
   }
   else
   {
@@ -9292,25 +9147,27 @@ std::string VulkanHppGenerator::generateRAIIHandleConstructorTakeOwnership( std:
     initializationList   = generateRAIIHandleConstructorInitializationListNoDestructor( handle, true );
   }
 
-  assert( !handle.second.constructorIndices.empty() );
-  auto const & constructor = m_vkxml.commands[handle.second.constructorIndices.front()];
-  if ( ( 1 < constructor.successCodes.size() && ( constructor.successCodes[1] != "VK_INCOMPLETE" ) ) || ( 2 < constructor.successCodes.size() ) )
+  assert( !handle.constructors.empty() );
+  auto constructorIt = findByName( m_vkxml.commands, handle.constructors.front() );
+  if ( ( 1 < constructorIt->successCodes.size() && ( constructorIt->successCodes[1] != "VK_INCOMPLETE" ) ) || ( 2 < constructorIt->successCodes.size() ) )
   {
 #if !defined( NDEBUG )
-    for ( auto constructorIndex : handle.second.constructorIndices )
+    for ( auto const & constructorName : handle.constructors )
     {
-      assert( 1 < m_vkxml.commands[constructorIndex].successCodes.size() );
+      auto commandIt = findByName( m_vkxml.commands, constructorName );
+      assert( commandIt != m_vkxml.commands.end() );
+      assert( 1 < commandIt->successCodes.size() );
     }
 #endif
     constructorArguments += ", Result successCode = Result::eSuccess";
-    if ( isMultiSuccessCodeConstructor( handle.second.constructorIndices ) )
+    if ( isMultiSuccessCodeConstructor( handle.constructors ) )
     {
       initializationList += ", m_constructorSuccessCode( successCode )";
     }
   }
 
   std::string dispatcherInitializer;
-  if ( ( handle.first != "VkInstance" ) && ( handle.first != "VkDevice" ) )
+  if ( ( handle.name != "VkInstance" ) && ( handle.name != "VkDevice" ) )
   {
     dispatcherInitializer = "m_dispatcher( " + parentName + ".getDispatcher() )";
   }
@@ -9320,10 +9177,10 @@ std::string VulkanHppGenerator::generateRAIIHandleConstructorTakeOwnership( std:
   }
 
   std::string dispatcherInit;
-  if ( ( handle.first == "VkDevice" ) || ( handle.first == "VkInstance" ) )
+  if ( ( handle.name == "VkDevice" ) || ( handle.name == "VkInstance" ) )
   {
     dispatcherInit = "\n        m_dispatcher.reset( new detail::" + handleType + "Dispatcher( " + parentName + ".getDispatcher()->vkGet" + handleType +
-                     "ProcAddr, static_cast<" + handle.first + ">( m_" + startLowerCase( handleType ) + " ) ) );";
+                     "ProcAddr, static_cast<" + handle.name + ">( m_" + startLowerCase( handleType ) + " ) ) );";
   }
 
   std::string const constructorTemplate =
@@ -9341,10 +9198,10 @@ std::string VulkanHppGenerator::generateRAIIHandleConstructorTakeOwnership( std:
                            { "initializationList", initializationList } } );
 }
 
-std::pair<std::string, std::string> VulkanHppGenerator::generateRAIIHandleConstructorVoid( std::pair<std::string, HandleData> const & handle,
-                                                                                           Command const &                            constructor,
-                                                                                           std::string const &                        enter,
-                                                                                           std::string const &                        leave ) const
+std::pair<std::string, std::string> VulkanHppGenerator::generateRAIIHandleConstructorVoid( TypeHandle const &  handle,
+                                                                                           Command const &     constructor,
+                                                                                           std::string const & enter,
+                                                                                           std::string const & leave ) const
 {
   assert( constructor.successCodes.empty() && constructor.errorCodes.empty() );
   std::vector<size_t> returnParams = determineReturnParams( constructor.params );
@@ -9360,7 +9217,7 @@ std::pair<std::string, std::string> VulkanHppGenerator::generateRAIIHandleConstr
   return {};
 }
 
-std::string VulkanHppGenerator::generateRAIIHandleContext( std::pair<std::string, HandleData> const & handle ) const
+std::string VulkanHppGenerator::generateRAIIHandleContext() const
 {
   std::string const contextTemplate = R"(
     class Context
@@ -9422,7 +9279,7 @@ ${memberFunctionDeclarations}
 
 )";
 
-  return replaceWithMap( contextTemplate, { { "memberFunctionDeclarations", generateRAIIHandleCommandDeclarations( handle ) } } );
+  return replaceWithMap( contextTemplate, { { "memberFunctionDeclarations", generateRAIIHandleCommandDeclarations( "" ) } } );
 }
 
 std::string VulkanHppGenerator::generateRAIIHandleDestructorCallArguments( std::string const & handleType, Command const & destructor ) const
@@ -9473,10 +9330,10 @@ std::string VulkanHppGenerator::generateRAIIHandleDestructorCallArguments( std::
 }
 
 std::tuple<std::string, std::string, std::string, std::string, std::string, std::string, std::string, std::string, std::string>
-  VulkanHppGenerator::generateRAIIHandleDetails( std::pair<std::string, HandleData> const & handle ) const
+  VulkanHppGenerator::generateRAIIHandleDetails( TypeHandle const & handle ) const
 {
   std::string getConstructorSuccessCode;
-  bool const  multiSuccessCodeContructor = isMultiSuccessCodeConstructor( handle.second.constructorIndices );
+  bool const  multiSuccessCodeContructor = isMultiSuccessCodeConstructor( handle.constructors );
   if ( multiSuccessCodeContructor )
   {
     getConstructorSuccessCode = R"(
@@ -9489,19 +9346,26 @@ std::tuple<std::string, std::string, std::string, std::string, std::string, std:
 
   auto const [parentType, parentName] = getParentTypeAndName( handle );
 
-  std::string handleName = startLowerCase( stripPrefix( handle.first, "Vk" ) );
+  std::string handleName = startLowerCase( stripPrefix( handle.name, "Vk" ) );
 
   std::string clearMembers, moveConstructorInitializerList, rawConstructorInitializerList, rawConstructorParams, moveAssignmentInstructions, memberVariables,
     swapMembers, releaseMembers;
 
-  if ( handle.second.destructorIndex != INVALID_INDEX )
+  assert( !handle.constructors.empty() );
+  auto constructorIt = findByName( m_vkxml.commands, handle.constructors.front() );
+  assert( constructorIt != m_vkxml.commands.end() );
+
+  if ( !handle.destructor.empty() )
   {
-    auto const & destructor = m_vkxml.commands[handle.second.destructorIndex];
-    clearMembers            = "        if ( m_" + handleName + " )\n";
+    auto destructorIt = findByName( m_vkxml.commands, handle.destructor );
+    assert( destructorIt != m_vkxml.commands.end() );
+
+    clearMembers = "        if ( m_" + handleName + " )\n";
     clearMembers += "        {\n";
-    clearMembers += "          getDispatcher()->" + destructor.name + "( " + generateRAIIHandleDestructorCallArguments( handle.first, destructor ) + " );\n";
+    clearMembers +=
+      "          getDispatcher()->" + destructorIt->name + "( " + generateRAIIHandleDestructorCallArguments( handle.name, *destructorIt ) + " );\n";
     clearMembers += "        }";
-    for ( auto const & destructorParam : destructor.params )
+    for ( auto const & destructorParam : destructorIt->params )
     {
       std::string memberName, memberType;
       if ( destructorParam.type.name == "Vk" + parentType )
@@ -9509,14 +9373,13 @@ std::tuple<std::string, std::string, std::string, std::string, std::string, std:
         memberName = parentName;
         memberType = "VULKAN_HPP_NAMESPACE::" + parentType;
       }
-      else if ( destructorParam.type.name == handle.first )
+      else if ( destructorParam.type.name == handle.name )
       {
-        assert( handle.first.starts_with( "Vk" ) );
+        assert( handle.name.starts_with( "Vk" ) );
         memberName = handleName;
-        memberType = "VULKAN_HPP_NAMESPACE::" + stripPrefix( handle.first, "Vk" );
+        memberType = "VULKAN_HPP_NAMESPACE::" + stripPrefix( handle.name, "Vk" );
       }
-      else if ( std::ranges::none_of( m_vkxml.commands[handle.second.destructorIndex].params,
-                                      [&destructorParam]( Param const & pd ) { return pd.len == destructorParam.name; } ) )
+      else if ( std::ranges::none_of( destructorIt->params, [&destructorParam]( Param const & pd ) { return pd.len == destructorParam.name; } ) )
       {
         std::string name = destructorParam.name;
         if ( !destructorParam.type.isValue() )
@@ -9524,7 +9387,7 @@ std::tuple<std::string, std::string, std::string, std::string, std::string, std:
           name = startLowerCase( stripPrefix( name, "p" ) );
         }
         memberName = name;
-        memberType = destructorParam.type.compose( "Vk", m_handles.contains( destructorParam.type.name ) ? "VULKAN_HPP_NAMESPACE" : "" );
+        memberType = destructorParam.type.compose( "Vk", containsByName( m_vkxml.types.handles, destructorParam.type.name ) ? "VULKAN_HPP_NAMESPACE" : "" );
       }
       if ( !memberName.empty() )
       {
@@ -9535,7 +9398,7 @@ std::tuple<std::string, std::string, std::string, std::string, std::string, std:
         moveAssignmentInstructions += "\n          std::swap( m_" + memberName + ", rhs.m_" + memberName + " );";
         memberVariables += "\n    " + memberType + " m_" + memberName + " = {};";
         swapMembers += "\n      std::swap( m_" + memberName + ", rhs.m_" + memberName + " );";
-        if ( destructorParam.type.name != handle.first )
+        if ( destructorParam.type.name != handle.name )
         {
           releaseMembers += "\n      m_" + memberName + " = nullptr;";
         }
@@ -9544,18 +9407,16 @@ std::tuple<std::string, std::string, std::string, std::string, std::string, std:
   }
   else
   {
-    if ( !handle.second.secondLevelCommands.empty() )
+    auto commandsByHandleIt = m_commandsByHandle.find( handle.name );
+    assert( commandsByHandleIt != m_commandsByHandle.end() );
+    if ( std::ranges::find_if( commandsByHandleIt->second, []( auto const & command ) { return command.second == CommandLevel::second; } ) !=
+         commandsByHandleIt->second.end() )
     {
-      assert( !handle.second.constructorIndices.empty() );
-      auto const & constructor = m_vkxml.commands[handle.second.constructorIndices.front()];
-      assert( !constructor.params.empty() );
-      auto const & frontType = constructor.params.front().type.name;
+      assert( !constructorIt->params.empty() );
+      auto const & frontType = constructorIt->params.front().type.name;
       assert( isHandleType( frontType ) );
-#if !defined( NDEBUG )
-      auto handleIt = m_handles.find( "Vk" + parentType );
-#endif
-      assert( handleIt != m_handles.end() );
-      std::string frontName = constructor.params.front().name;
+      assert( containsByName( m_vkxml.types.handles, "Vk" + parentType ) );
+      std::string frontName = constructorIt->params.front().name;
 
       clearMembers += "\n        m_" + frontName + " = nullptr;";
       moveConstructorInitializerList = "m_" + frontName + "( exchange( rhs.m_" + frontName + ", {} ) ), ";
@@ -9569,10 +9430,10 @@ std::tuple<std::string, std::string, std::string, std::string, std::string, std:
     clearMembers += "\n        m_" + handleName + " = nullptr;";
     moveConstructorInitializerList += "m_" + handleName + "( exchange( rhs.m_" + handleName + ", {} ) ), ";
     rawConstructorInitializerList += "m_" + handleName + "( exchange( " + handleName + ", {} ) ), ";
-    rawConstructorParams += "VULKAN_HPP_NAMESPACE::" + stripPrefix( handle.first, "Vk" ) + " " + handleName + ", ";
+    rawConstructorParams += "VULKAN_HPP_NAMESPACE::" + stripPrefix( handle.name, "Vk" ) + " " + handleName + ", ";
     moveAssignmentInstructions += "\n          std::swap( m_" + handleName + ", rhs.m_" + handleName + " );";
-    assert( handle.first.starts_with( "Vk" ) );
-    memberVariables += "\n    VULKAN_HPP_NAMESPACE::" + stripPrefix( handle.first, "Vk" ) + " m_" + handleName + " = {};";
+    assert( handle.name.starts_with( "Vk" ) );
+    memberVariables += "\n    VULKAN_HPP_NAMESPACE::" + stripPrefix( handle.name, "Vk" ) + " m_" + handleName + " = {};";
     swapMembers += "\n      std::swap( m_" + handleName + ", rhs.m_" + handleName + " );";
   }
 
@@ -9588,17 +9449,17 @@ std::tuple<std::string, std::string, std::string, std::string, std::string, std:
     releaseMembers += "\n        m_constructorSuccessCode = Result::eErrorUnknown;";
   }
 
-  if ( handle.first == "VkInstance" )
+  if ( handle.name == "VkInstance" )
   {
     memberVariables += "\n      std::unique_ptr<detail::InstanceDispatcher> m_dispatcher;";
     rawConstructorParams += "std::unique_ptr<detail::InstanceDispatcher> dispatcher";
   }
-  else if ( handle.first == "VkDevice" )
+  else if ( handle.name == "VkDevice" )
   {
     memberVariables += "\n      std::unique_ptr<detail::DeviceDispatcher> m_dispatcher;";
     rawConstructorParams += "std::unique_ptr<detail::DeviceDispatcher> dispatcher";
   }
-  else if ( m_vkxml.commands[handle.second.constructorIndices.front()].params.front().type.name == "VkDevice" )
+  else if ( constructorIt->params.front().type.name == "VkDevice" )
   {
     memberVariables += "\n      detail::DeviceDispatcher const * m_dispatcher = nullptr;";
     rawConstructorParams += "detail::DeviceDispatcher const * dispatcher";
@@ -9613,7 +9474,7 @@ std::tuple<std::string, std::string, std::string, std::string, std::string, std:
   releaseMembers += "\n        m_dispatcher = nullptr;";
   releaseMembers += "\n        return exchange( m_" + handleName + ", nullptr );";
 
-  if ( ( handle.first == "VkInstance" ) || ( handle.first == "VkDevice" ) )
+  if ( ( handle.name == "VkInstance" ) || ( handle.name == "VkDevice" ) )
   {
     moveConstructorInitializerList += "m_dispatcher( rhs.m_dispatcher.release() )";
   }
@@ -9770,35 +9631,31 @@ ${raiiHandles}
   }
 
   std::set<std::string> listedHandles;
-  auto                  handleIt = m_handles.begin();
-  assert( handleIt->first.empty() );
-  std::string raiiHandles = generateRAIIHandleContext( *handleIt );
-  for ( ++handleIt; handleIt != m_handles.end(); ++handleIt )
+  std::string           raiiHandles = generateRAIIHandleContext();
+  for ( auto const & handle : m_vkxml.types.handles )
   {
-    auto vkHandleIt = findByName( m_vkxml.types.handles, handleIt->first );
-    assert( vkHandleIt != m_vkxml.types.handles.end() );
-    if ( isTypeUsed( handleIt->first, vkHandleIt->requiredBy ) )
+    if ( isTypeUsed( handle.name, handle.requiredBy ) )
     {
-      raiiHandles += generateRAIIHandle( *handleIt, listedHandles );
+      raiiHandles += generateRAIIHandle( handle, listedHandles );
     }
   }
   return replaceWithMap( raiiHandlesTemplate, { { "forwardDeclarations", forwardDeclarations }, { "raiiHandles", raiiHandles } } );
 }
 
-std::string VulkanHppGenerator::generateRAIIHandleSingularConstructorArguments( std::pair<std::string, HandleData> const & handle,
-                                                                                std::vector<Param> const &                 params,
-                                                                                std::string const &                        argumentType,
-                                                                                std::string const &                        argumentName ) const
+std::string VulkanHppGenerator::generateRAIIHandleSingularConstructorArguments( TypeHandle const &         handle,
+                                                                                std::vector<Param> const & params,
+                                                                                std::string const &        argumentName ) const
 {
-  std::string arguments = "*reinterpret_cast<" + argumentType + " *>( &" + argumentName + " )";
-  if ( handle.second.destructorIndex != INVALID_INDEX )
+  std::string arguments = "*reinterpret_cast<" + handle.name + " *>( &" + argumentName + " )";
+  if ( !handle.destructor.empty() )
   {
     auto [parentType, parentName] = getParentTypeAndName( handle );
     parentType                    = "Vk" + parentType;
-    auto destructorIt             = m_vkxml.commands.begin() + handle.second.destructorIndex;
+    auto destructorIt             = findByName( m_vkxml.commands, handle.destructor );
+    assert( destructorIt != m_vkxml.commands.end() );
     for ( auto const & destructorParam : destructorIt->params )
     {
-      if ( ( destructorParam.type.name != parentType ) && ( destructorParam.type.name != handle.first ) &&
+      if ( ( destructorParam.type.name != parentType ) && ( destructorParam.type.name != handle.name ) &&
            std::ranges::none_of( destructorIt->params, [&destructorParam]( Param const & pd ) { return pd.len == destructorParam.name; } ) )
       {
         if ( std::ranges::any_of( params, [&destructorParam]( Param const & pd ) { return pd.type.name == destructorParam.type.name; } ) )
@@ -10511,16 +10368,16 @@ std::string VulkanHppGenerator::generateStaticAssertions( std::vector<RequireTyp
   {
     for ( auto const & type : require.types )
     {
-      if ( auto handleIt = m_handles.find( type.name ); handleIt != m_handles.end() )
+      if ( auto handleIt = findByName( m_vkxml.types.handles, type.name ); handleIt != m_vkxml.types.handles.end() )
       {
-        if ( listedTypes.insert( handleIt->first ).second )
+        if ( listedTypes.insert( handleIt->name ).second )
         {
           std::string const assertionTemplate = R"(
 VULKAN_HPP_STATIC_ASSERT( sizeof( VULKAN_HPP_NAMESPACE::${className} ) == sizeof( Vk${className} ), "handle and wrapper have different size!" );
 VULKAN_HPP_STATIC_ASSERT( std::is_copy_constructible<VULKAN_HPP_NAMESPACE::${className}>::value, "${className} is not copy_constructible!" );
 VULKAN_HPP_STATIC_ASSERT( std::is_nothrow_move_constructible<VULKAN_HPP_NAMESPACE::${className}>::value, "${className} is not nothrow_move_constructible!" );
 )";
-          str += replaceWithMap( assertionTemplate, { { "className", stripPrefix( handleIt->first, "Vk" ) } } );
+          str += replaceWithMap( assertionTemplate, { { "className", stripPrefix( handleIt->name, "Vk" ) } } );
         }
       }
       else if ( auto structIt = findByName( m_vkxml.types.structs, type.name ); structIt != m_vkxml.types.structs.end() )
@@ -12308,14 +12165,11 @@ std::string VulkanHppGenerator::generateUnionSetter( TypeUnion const & vkUnion, 
   return str;
 }
 
-std::string VulkanHppGenerator::generateUniqueHandle( std::pair<std::string, HandleData> const & handleData ) const
+std::string VulkanHppGenerator::generateUniqueHandle( TypeHandle const & handle ) const
 {
-  auto vkHandleIt = findByName( m_vkxml.types.handles, handleData.first );
-  assert( vkHandleIt != m_vkxml.types.handles.end() );
-
-  std::string type = stripPrefix( handleData.first, "Vk" );
+  std::string type = stripPrefix( handle.name, "Vk" );
   std::string aliasHandle;
-  for ( auto const & alias : vkHandleIt->aliases )
+  for ( auto const & alias : handle.aliases )
   {
     static std::string const aliasHandleTemplate = R"(  using Unique${aliasType} = UniqueHandle<${type}, VULKAN_HPP_DEFAULT_DISPATCHER_TYPE>;)";
 
@@ -12331,18 +12185,28 @@ std::string VulkanHppGenerator::generateUniqueHandle( std::pair<std::string, Han
   using Unique${type} = UniqueHandle<${type}, VULKAN_HPP_DEFAULT_DISPATCHER_TYPE>;
 ${aliasHandle})";
 
-  assert( !handleData.second.constructorIndices.empty() );
-  auto const & command       = m_vkxml.commands[handleData.second.constructorIndices.front()];
-  std::string  deleterParent = ( ( handleData.first != "VkDevice" ) && isHandleType( command.params[0].type.name ) ) ? command.params[0].type.name : "";
+  assert( !handle.constructors.empty() );
+  auto constructorIt = findByName( m_vkxml.commands, handle.constructors.front() );
+  assert( constructorIt != m_vkxml.commands.end() );
+  std::string deleterParent = ( ( handle.name != "VkDevice" ) && isHandleType( constructorIt->params[0].type.name ) ) ? constructorIt->params[0].type.name : "";
 
   std::string deleterAction = "Destroy";
-  if ( !handleData.second.deleteCommand.empty() )
+  std::string deleterPool;
+  if ( !handle.destructor.empty() )
   {
-    if ( handleData.second.deleteCommand.substr( 2, 4 ) == "Free" )
+    if ( handle.destructor.substr( 2, 4 ) == "Free" )
     {
       deleterAction = "Free";
+      if ( handle.destructor == "vkFreeCommandBuffers" )
+      {
+        deleterPool = "CommandPool";
+      }
+      else if ( handle.destructor == "vkFreeDescriptorSets" )
+      {
+        deleterPool = "DescriptorPool";
+      }
     }
-    else if ( handleData.second.deleteCommand.substr( 2, 7 ) == "Release" )
+    else if ( handle.destructor.substr( 2, 7 ) == "Release" )
     {
       deleterAction = "Release";
     }
@@ -12352,8 +12216,11 @@ ${aliasHandle})";
                          { { "aliasHandle", aliasHandle },
                            { "deleterAction", deleterAction },
                            { "deleterParent", deleterParent.empty() ? "detail::NoParent" : stripPrefix( deleterParent, "Vk" ) },
-                           { "deleterPool", handleData.second.deletePool.empty() ? "" : ", " + stripPrefix( handleData.second.deletePool, "Vk" ) },
-                           { "deleterType", handleData.second.deleteCommand.empty() ? "Dummy" : ( handleData.second.deletePool.empty() ? "Object" : "Pool" ) },
+                           { "deleterPool", deleterPool.empty() ? "" : ", " + deleterPool },
+                           { "deleterType",
+                             handle.destructor.empty() ? "Dummy"
+                             : deleterPool.empty()     ? "Object"
+                                                       : "Pool" },
                            { "type", type } } );
 }
 
@@ -12364,11 +12231,11 @@ std::string VulkanHppGenerator::generateUniqueHandle( std::vector<RequireType> c
 {
   std::string str;
   forEachRequiredHandle( requireTypes,
-                         [&str, &listedHandles, this]( std::pair<std::string, HandleData> const & handleData )
+                         [&str, &listedHandles, this]( TypeHandle const & handle )
                          {
-                           if ( listedHandles.insert( handleData.first ).second )
+                           if ( listedHandles.insert( handle.name ).second )
                            {
-                             str += generateUniqueHandle( handleData );
+                             str += generateUniqueHandle( handle );
                            }
                          } );
   return addTitleAndProtection( title, str );
@@ -12403,21 +12270,31 @@ ${uniqueHandles}
   return replaceWithMap( uniqueHandlesTemplate, { { "uniqueHandles", uniqueHandles } } );
 }
 
-std::string VulkanHppGenerator::generateSharedHandle( std::pair<std::string, HandleData> const & handleData ) const
+std::string VulkanHppGenerator::generateSharedHandle( TypeHandle const & handle ) const
 {
-  if ( !handleData.second.deleteCommand.empty() )
+  if ( !handle.destructor.empty() )
   {
-    auto vkHandleIt = findByName( m_vkxml.types.handles, handleData.first );
-    assert( vkHandleIt != m_vkxml.types.handles.end() );
-
-    std::string type = stripPrefix( handleData.first, "Vk" );
+    std::string type = stripPrefix( handle.name, "Vk" );
     std::string aliasHandle;
-    for ( auto const & alias : vkHandleIt->aliases )
+    for ( auto const & alias : handle.aliases )
     {
       static std::string const aliasHandleTemplate = R"(  using Shared${aliasType} = SharedHandle<${type}>;)";
 
       aliasHandle += replaceWithMap( aliasHandleTemplate, { { "aliasType", stripPrefix( alias.first, "Vk" ) }, { "type", type } } );
     }
+
+    std::string deleterPool;
+    if ( handle.destructor == "vkFreeCommandBuffers" )
+    {
+      deleterPool = "CommandPool";
+    }
+    else if ( handle.destructor == "vkFreeDescriptorSets" )
+    {
+      deleterPool = "DescriptorPool";
+    }
+
+    auto destructorIt = findByName( m_vkxml.commands, handle.destructor );
+    assert( destructorIt != m_vkxml.commands.end() );
 
     static std::string const sharedHandleTemplate = R"(  template <>
   class SharedHandleTraits<${type}>
@@ -12432,25 +12309,22 @@ ${aliasHandle})";
     return replaceWithMap(
       sharedHandleTemplate,
       { { "aliasHandle", aliasHandle },
-        { "deleterAction", ( handleData.second.deleteCommand.substr( 2, 4 ) == "Free" ) ? "Free" : "Destroy" },
-        { "deleterPool", handleData.second.deletePool.empty() ? "" : ", " + stripPrefix( handleData.second.deletePool, "Vk" ) },
-        { "deleterType", handleData.second.deletePool.empty() ? "Object" : "Pool" },
-        { "destructor", handleData.second.destructorType.empty() ? "NoDestructor" : stripPrefix( handleData.second.destructorType, "Vk" ) },
+        { "deleterAction", ( handle.destructor.substr( 2, 4 ) == "Free" ) ? "Free" : "Destroy" },
+        { "deleterPool", deleterPool.empty() ? "" : ", " + deleterPool },
+        { "deleterType", deleterPool.empty() ? "Object" : "Pool" },
+        { "destructor", ( destructorIt->params[0].type.name == handle.name ) ? "NoDestructor" : stripPrefix( destructorIt->params[0].type.name, "Vk" ) },
         { "type", type } } );
   }
   return "";
 }
 
-std::string VulkanHppGenerator::generateSharedHandleNoDestroy( std::pair<std::string, HandleData> const & handleData ) const
+std::string VulkanHppGenerator::generateSharedHandleNoDestroy( TypeHandle const & handle ) const
 {
-  if ( handleData.second.deleteCommand.empty() )
+  if ( handle.destructor.empty() )
   {
-    auto vkHandleIt = findByName( m_vkxml.types.handles, handleData.first );
-    assert( vkHandleIt != m_vkxml.types.handles.end() );
-
-    std::string type = stripPrefix( handleData.first, "Vk" );
+    std::string type = stripPrefix( handle.name, "Vk" );
     std::string aliasHandle;
-    for ( auto const & alias : vkHandleIt->aliases )
+    for ( auto const & alias : handle.aliases )
     {
       static std::string const aliasHandleTemplate = R"(  using Shared${aliasType} = SharedHandle<${type}>;)";
 
@@ -12473,7 +12347,7 @@ using Shared${type} = SharedHandle<${type}>;
 ${aliasHandle})";
 
     return replaceWithMap( sharedHandleTemplate,
-                           { { "aliasHandle", aliasHandle }, { "parent", "Shared" + stripPrefix( vkHandleIt->parent, "Vk" ) }, { "type", type } } );
+                           { { "aliasHandle", aliasHandle }, { "parent", "Shared" + stripPrefix( handle.parent, "Vk" ) }, { "type", type } } );
   }
   return "";
 }
@@ -12485,11 +12359,11 @@ std::string VulkanHppGenerator::generateSharedHandle( std::vector<RequireType> c
 {
   std::string str;
   forEachRequiredHandle( requireTypes,
-                         [&str, &listedHandles, this]( std::pair<std::string, HandleData> const & handleData )
+                         [&str, &listedHandles, this]( TypeHandle const & handle )
                          {
-                           if ( listedHandles.insert( handleData.first ).second )
+                           if ( listedHandles.insert( handle.name ).second )
                            {
-                             str += generateSharedHandle( handleData );
+                             str += generateSharedHandle( handle );
                            }
                          } );
   return addTitleAndProtection( title, str );
@@ -12499,8 +12373,7 @@ template <typename RequireType>
 std::string VulkanHppGenerator::generateSharedHandleNoDestroy( std::vector<RequireType> const & requireTypes, std::string const & title ) const
 {
   std::string str;
-  forEachRequiredHandle( requireTypes,
-                         [&str, this]( std::pair<std::string, HandleData> const & handleData ) { str += generateSharedHandleNoDestroy( handleData ); } );
+  forEachRequiredHandle( requireTypes, [&str, this]( TypeHandle const & handle ) { str += generateSharedHandleNoDestroy( handle ); } );
   return addTitleAndProtection( title, str );
 }
 
@@ -12688,19 +12561,20 @@ ${throws}
   return onlyThrows ? throws : replaceWithMap( sizeCheckTemplate, { { "assertions", assertions }, { "throws", throws } } );
 }
 
-std::pair<std::string, std::string> VulkanHppGenerator::getParentTypeAndName( std::pair<std::string, HandleData> const & handle ) const
+std::pair<std::string, std::string> VulkanHppGenerator::getParentTypeAndName( TypeHandle const & handle ) const
 {
   std::string parentType, parentName;
-  if ( handle.first == "VkInstance" )
+  if ( handle.name == "VkInstance" )
   {
     parentType = "Context";
     parentName = "context";
   }
   else
   {
-    bool const skip = skipLeadingGrandParent( handle );
-    assert( !handle.second.constructorIndices.empty() && ( ( skip ? 1u : 0u ) < m_vkxml.commands[handle.second.constructorIndices.front()].params.size() ) );
-    auto const & param = m_vkxml.commands[handle.second.constructorIndices.front()].params[skip ? 1 : 0];
+    bool const skip       = skipLeadingGrandParent( handle );
+    auto constructorIt = findByName( m_vkxml.commands, handle.constructors.front() );
+    assert( constructorIt != m_vkxml.commands.end() && ( ( skip ? 1u : 0u ) < constructorIt->params.size() ) );
+    auto const & param = constructorIt->params[skip ? 1 : 0];
     assert( isHandleType( param.type.name ) && param.type.isValue() );
     parentType = stripPrefix( param.type.name, "Vk" );
     parentName = param.name;
@@ -12977,18 +12851,6 @@ bool VulkanHppGenerator::handleRemovalType( std::string const & type, std::vecto
   return removed;
 }
 
-bool VulkanHppGenerator::hasArrayConstructor( HandleData const & handleData ) const
-{
-  for ( auto constructorIndex : handleData.constructorIndices )
-  {
-    if ( !determineVectorParams( m_vkxml.commands[constructorIndex].params ).empty() )
-    {
-      return true;
-    }
-  }
-  return false;
-}
-
 bool VulkanHppGenerator::hasLen( StructMember const & member, std::vector<StructMember> const & members ) const
 {
   return !member.len.empty() && ( member.altLen.ends_with( " / 4" ) || ( ( member.len[0] == "null-terminated" ) && !member.arraySizes.empty() ) ||
@@ -13130,19 +12992,21 @@ bool VulkanHppGenerator::isLenByStructMember( std::string const & name, Param co
   return false;
 }
 
-bool VulkanHppGenerator::isMultiSuccessCodeConstructor( std::vector<size_t> const & constructorIndices ) const
+bool VulkanHppGenerator::isMultiSuccessCodeConstructor( std::vector<std::string> const & constructors ) const
 {
-  bool ok = !constructorIndices.empty();
+  bool ok = !constructors.empty();
   if ( ok )
   {
-    auto const & constructor = m_vkxml.commands[constructorIndices.front()];
-    ok = ( 2 < constructor.successCodes.size() ) || ( ( constructor.successCodes.size() == 2 ) && ( constructor.successCodes[1] != "VK_INCOMPLETE" ) );
+    auto constructorIt = findByName( m_vkxml.commands, constructors.front() );
+    assert( constructorIt != m_vkxml.commands.end() );
+    ok = ( 2 < constructorIt->successCodes.size() ) || ( ( constructorIt->successCodes.size() == 2 ) && ( constructorIt->successCodes[1] != "VK_INCOMPLETE" ) );
 #if !defined( NDEBUG )
-    for ( auto constructorIndexIt = std::next( constructorIndices.begin() ); constructorIndexIt != constructorIndices.end(); ++constructorIndexIt )
+    for ( auto constructorNameIt = std::next( constructors.begin() ); constructorNameIt != constructors.end(); ++constructorNameIt )
     {
-      auto const & nextConstructor = m_vkxml.commands[*constructorIndexIt];
-      assert( ok == ( 2 < nextConstructor.successCodes.size() ) ||
-              ( ( nextConstructor.successCodes.size() == 2 ) && ( nextConstructor.successCodes[1] != "VK_INCOMPLETE" ) ) );
+      constructorIt = findByName( m_vkxml.commands, *constructorNameIt );
+      assert( constructorIt != m_vkxml.commands.end() );
+      assert( ok == ( 2 < constructorIt->successCodes.size() ) ||
+              ( ( constructorIt->successCodes.size() == 2 ) && ( constructorIt->successCodes[1] != "VK_INCOMPLETE" ) ) );
     }
 #endif
   }
@@ -13418,100 +13282,54 @@ VulkanHppGenerator::DefinesPartition VulkanHppGenerator::partitionDefines( std::
   return partition;
 }
 
-void VulkanHppGenerator::registerDeleter( Command const & command )
+void VulkanHppGenerator::registerCommand( std::string const & name, Command const & command )
 {
-  // some special handling for release functions that don't release an object
-  std::set<std::string> const noDeleterFunctions = {
-    "vkReleaseCapturedPipelineData", "vkReleaseFullScreenExclusiveMode", "vkReleaseProfilingLock", "vkReleaseSwapchainImages"
-  };
-
-  std::string tag = findTag( command.name, m_vkxml.tags.tags );
-  if ( ( command.name.substr( 2, 7 ) == "Destroy" ) || ( command.name.substr( 2, 4 ) == "Free" ) ||
-       ( ( command.name.substr( 2, 7 ) == "Release" ) && !noDeleterFunctions.contains( stripPostfix( command.name, tag ) ) ) )
+  assert( !command.params.empty() );
+  std::string handleName         = isHandleType( command.params[0].type.name ) ? command.params[0].type.name : "";
+  auto        commandsByHandleIt = m_commandsByHandle.insert( { handleName, {} } ).first;
+  assert( commandsByHandleIt != m_commandsByHandle.end() );
+  if ( std::ranges::none_of( commandsByHandleIt->second, [&name]( auto const & c ) { return c.first == name; } ) )
   {
-    std::string key;
-    size_t      valueIndex = 0;
-    switch ( command.params.size() )
-    {
-      case 2:
-        if ( command.params.back().type.name == "VkAllocationCallbacks" )
-        {
-          key        = "";
-          valueIndex = 0;
-        }
-        else
-        {
-          key        = command.params[0].type.name;
-          valueIndex = 1;
-        }
-        break;
-      case 3:
-        assert( command.params.back().type.name == "VkAllocationCallbacks" );
-        key        = command.params[0].type.name;
-        valueIndex = 1;
-        break;
-      case 4:
-        key        = command.params[0].type.name;
-        valueIndex = 3;
-        assert( m_handles.contains( command.params[valueIndex].type.name ) );
-        m_handles.find( command.params[valueIndex].type.name )->second.deletePool = command.params[1].type.name;
-        break;
-      default: assert( false );
-    }
-    auto keyHandleIt = m_handles.find( key );
-    assert( keyHandleIt != m_handles.end() );
-    keyHandleIt->second.childrenHandles.insert( command.params[valueIndex].type.name );
-
-    auto handleIt = m_handles.find( command.params[valueIndex].type.name );
-    if ( handleIt != m_handles.end() )
-    {
-      handleIt->second.deleteCommand  = command.name;
-      handleIt->second.destructorType = key;
-    }
-    else
-    {
-      assert( command.name == "vkFreeEXT" );
-    }
+    commandsByHandleIt->second.push_back( { name, CommandLevel::first } );
   }
 }
 
-void
-  VulkanHppGenerator::rescheduleRAIIHandle( std::string & str, std::pair<std::string, HandleData> const & handle, std::set<std::string> & listedHandles ) const
+void VulkanHppGenerator::rescheduleRAIIHandle( std::string & str, TypeHandle const & handle, std::set<std::string> & listedHandles ) const
 {
-  auto vkHandleIt = findByName( m_vkxml.types.handles, handle.first );
-  assert( vkHandleIt != m_vkxml.types.handles.end() );
-
-  listedHandles.insert( handle.first );
-  if ( !vkHandleIt->parent.empty() && !listedHandles.contains( vkHandleIt->parent ) )
+  listedHandles.insert( handle.name );
+  if ( !handle.parent.empty() && !listedHandles.contains( handle.parent ) )
   {
-    auto parentIt = m_handles.find( vkHandleIt->parent );
-    assert( parentIt != m_handles.end() );
-    str += generateRAIIHandle( *parentIt, listedHandles );
+    auto parentHandleIt = findByName( m_vkxml.types.handles, handle.parent );
+    assert( parentHandleIt != m_vkxml.types.handles.end() );
+    str += generateRAIIHandle( *parentHandleIt, listedHandles );
   }
 
-  for ( auto constructorIndex : handle.second.constructorIndices )
+  for ( auto const & constructor : handle.constructors )
   {
-    for ( auto const & param : m_vkxml.commands[constructorIndex].params )
+    auto constructorIt = findByName( m_vkxml.commands, constructor );
+    assert( constructorIt != m_vkxml.commands.end() );
+    for ( auto const & param : constructorIt->params )
     {
-      auto handleIt = m_handles.find( param.type.name );
-      if ( handleIt != m_handles.end() && !listedHandles.contains( param.type.name ) )
+      auto paramHandleIt = findByName( m_vkxml.types.handles, param.type.name );
+      if ( paramHandleIt != m_vkxml.types.handles.end() && !listedHandles.contains( param.type.name ) )
       {
-        str += generateRAIIHandle( *handleIt, listedHandles );
+        str += generateRAIIHandle( *paramHandleIt, listedHandles );
       }
     }
   }
 }
 
 template <typename RequireType>
-std::vector<std::string> VulkanHppGenerator::selectCommandsByHandle( std::vector<RequireType> const & requireTypes,
-                                                                     std::set<std::string> const &    handleCommands,
-                                                                     std::set<std::string> &          listedCommands ) const
+std::vector<std::string> VulkanHppGenerator::selectCommandsByHandle( std::vector<RequireType> const &                          requireTypes,
+                                                                     std::vector<std::pair<std::string, CommandLevel>> const & handleCommands,
+                                                                     std::set<std::string> &                                   listedCommands ) const
 {
   std::vector<std::string> selectedCommands;
   forEachRequiredCommand( requireTypes,
                           [&]( std::string const & name, auto const & )
                           {
-                            if ( handleCommands.contains( name ) && listedCommands.insert( name ).second )
+                            if ( std::ranges::any_of( handleCommands, [&]( auto const & hc ) { return hc.first == name; } ) &&
+                                 listedCommands.insert( name ).second )
                             {
                               selectedCommands.push_back( name );
                             }
@@ -13519,26 +13337,25 @@ std::vector<std::string> VulkanHppGenerator::selectCommandsByHandle( std::vector
   return selectedCommands;
 }
 
-bool VulkanHppGenerator::skipLeadingGrandParent( std::pair<std::string, HandleData> const & handle ) const
+bool VulkanHppGenerator::skipLeadingGrandParent( TypeHandle const & handle ) const
 {
-  auto vkHandleIt = findByName( m_vkxml.types.handles, handle.first );
-  assert( vkHandleIt != m_vkxml.types.handles.end() );
-
   bool skip = false;
-  assert( !handle.second.constructorIndices.empty() );
-  auto const constructor = m_vkxml.commands[handle.second.constructorIndices.front()];
-  if ( ( 1 < constructor.params.size() ) && isHandleType( constructor.params[0].type.name ) && ( constructor.params[1].type.name == vkHandleIt->parent ) )
+  assert( !handle.constructors.empty() );
+  auto constructorIt = findByName( m_vkxml.commands, handle.constructors.front() );
+  assert( constructorIt != m_vkxml.commands.end() );
+  if ( ( 1 < constructorIt->params.size() ) && isHandleType( constructorIt->params[0].type.name ) &&
+       ( constructorIt->params[1].type.name == handle.parent ) )
   {
-    auto vkParentIt = findByName( m_vkxml.types.handles, vkHandleIt->parent );
-    assert( vkParentIt != m_vkxml.types.handles.end() );
-    skip = ( constructor.params[0].type.name == vkParentIt->parent );
+    auto parentHandleIt = findByName( m_vkxml.types.handles, handle.parent );
+    assert( parentHandleIt != m_vkxml.types.handles.end() );
+    skip = ( constructorIt->params[0].type.name == parentHandleIt->parent );
 #if !defined( NDEBUG )
-    for ( auto constructorIndexIt = std::next( handle.second.constructorIndices.begin() ); constructorIndexIt != handle.second.constructorIndices.end();
-          ++constructorIndexIt )
+    for ( auto constructorNameIt = std::next( handle.constructors.begin() ); constructorNameIt != handle.constructors.end(); ++constructorNameIt )
     {
-      auto const & nextConstructor = m_vkxml.commands[*constructorIndexIt];
-      assert( nextConstructor.params[0].type.name == constructor.params[0].type.name );
-      assert( !skip || ( nextConstructor.params[1].type.name == constructor.params[1].type.name ) );
+      auto nextConstructorIt = findByName( m_vkxml.commands, *constructorNameIt );
+      assert( nextConstructorIt != m_vkxml.commands.end() );
+      assert( nextConstructorIt->params[0].type.name == constructorIt->params[0].type.name );
+      assert( !skip || ( nextConstructorIt->params[1].type.name == constructorIt->params[1].type.name ) );
     }
 #endif
   }
@@ -13848,7 +13665,6 @@ int main( int argc, char const ** argv )
 
     VulkanHppGenerator generator( parseVkXml( doc, api ), api );
 
-    generator.prepareRAIIHandles();
     generator.generateCppmFile();
     generator.generateHppFile();
     generator.generateEnumsHppFile();

@@ -582,7 +582,7 @@ void VulkanHppGenerator::prepareRAIIHandles()
   assert( m_handles.begin()->first.empty() );
   for ( auto handleIt = std::next( m_handles.begin() ); handleIt != m_handles.end(); ++handleIt )
   {
-    handleIt->second.destructorIndex = determineRAIIHandleDestructor( handleIt->first );
+    handleIt->second.destructorIndex    = determineRAIIHandleDestructor( handleIt->first );
     handleIt->second.constructorIndices = determineRAIIHandleConstructors( handleIt->first, handleIt->second.destructorIndex );
   }
 }
@@ -3685,23 +3685,22 @@ std::string VulkanHppGenerator::generateCommand2ReturnsVectorValue( std::string 
                                                                     std::vector<size_t> const &               returnParams,
                                                                     std::map<size_t, VectorParamData> const & vectorParams ) const
 {
-  if ( command.params[returnParams[0]].type.name == "uint64_t" )
+  if ( containsByName( m_vkxml.types.externals, command.params[returnParams[0]].type.name ) )
   {
-    // the first return param is a vector of uint64_t
-    if ( command.params[returnParams[1]].type.name == "uint64_t" )
+    // the first return param is a vector of external types
+    if ( containsByName( m_vkxml.types.externals, command.params[returnParams[1]].type.name ) )
     {
-      // the second return param is a uint64_t
-      return generateCommandSetInclusive( name,
-                                          command,
-                                          initialSkipCount,
-                                          definition,
-                                          returnParams,
-                                          vectorParams,
-                                          false,
-                                          { CommandFlavourFlagBits::enhanced, CommandFlavourFlagBits::withAllocator, CommandFlavourFlagBits::singular },
-                                          raii,
-                                          false,
-                                          { CommandFlavourFlagBits::enhanced, CommandFlavourFlagBits::singular } );
+      // the second return param is a external types
+      std::vector<CommandFlavourFlags> flavourFlags     = { CommandFlavourFlagBits::enhanced, CommandFlavourFlagBits::withAllocator };
+      std::vector<CommandFlavourFlags> raiiFlavourFlags = { CommandFlavourFlagBits::enhanced };
+      if ( containsByName( command.params, command.params[returnParams[0]].len ) )
+      {
+        // the vector has a len by param -> also generate the singular version
+        flavourFlags.push_back( CommandFlavourFlagBits::singular );
+        raiiFlavourFlags.push_back( CommandFlavourFlagBits::singular );
+      }
+      return generateCommandSetInclusive(
+        name, command, initialSkipCount, definition, returnParams, vectorParams, false, flavourFlags, raii, false, raiiFlavourFlags );
     }
   }
   else if ( auto structIt = findByNameOrAlias( m_vkxml.types.structs, command.params[returnParams[0]].type.name ); structIt != m_vkxml.types.structs.end() )
@@ -3730,7 +3729,25 @@ std::string VulkanHppGenerator::generateCommand2ReturnsVectorVector( std::string
                                                                      std::vector<size_t> const &               returnParams,
                                                                      std::map<size_t, VectorParamData> const & vectorParams ) const
 {
-  if ( m_handles.find( command.params[returnParams[0]].type.name ) != m_handles.end() )
+  if ( containsByName( m_vkxml.types.baseTypes, command.params[returnParams[0]].type.name ) )
+  {
+    // the first return param is a vector of base types
+    if ( containsByName( m_vkxml.types.enums, command.params[returnParams[1]].type.name ) )
+    {
+      // the second return param is a vector of enums
+      std::vector<CommandFlavourFlags> flavourFlags     = { CommandFlavourFlagBits::enhanced, CommandFlavourFlagBits::withAllocator };
+      std::vector<CommandFlavourFlags> raiiFlavourFlags = { CommandFlavourFlagBits::enhanced };
+      if ( containsByName( command.params, command.params[returnParams[0]].len ) && containsByName( command.params, command.params[returnParams[1]].len ) )
+      {
+        // the vector has a len by param -> also generate the singular version
+        flavourFlags.push_back( CommandFlavourFlagBits::singular );
+        raiiFlavourFlags.push_back( CommandFlavourFlagBits::singular );
+      }
+      return generateCommandSetInclusive(
+        name, command, initialSkipCount, definition, returnParams, vectorParams, false, flavourFlags, raii, false, raiiFlavourFlags );
+    }
+  }
+  else if ( m_handles.find( command.params[returnParams[0]].type.name ) != m_handles.end() )
   {
     // the first return param is a vector of handles
     if ( m_enums.find( command.params[returnParams[1]].type.name ) != m_enums.end() )

@@ -3088,6 +3088,25 @@ int main()
     commandBuffer.setStencilOp( faceMask, failOp, passOp, depthFailOp, compareOp );
   }
 
+  // Promoted from VK_EXT_extended_dynamic_state2
+  {
+    vk::CommandBuffer commandBuffer;
+    bool              rasterizerDiscardEnable = {};
+    commandBuffer.setRasterizerDiscardEnable( rasterizerDiscardEnable );
+  }
+
+  {
+    vk::CommandBuffer commandBuffer;
+    bool              depthBiasEnable = {};
+    commandBuffer.setDepthBiasEnable( depthBiasEnable );
+  }
+
+  {
+    vk::CommandBuffer commandBuffer;
+    bool              primitiveRestartEnable = {};
+    commandBuffer.setPrimitiveRestartEnable( primitiveRestartEnable );
+  }
+
 #if 0
   {
     vk::PhysicalDevice physicalDevice;

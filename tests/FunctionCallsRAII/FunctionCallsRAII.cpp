@@ -1629,5 +1629,24 @@ int main()
     commandBuffer.setStencilOp( faceMask, failOp, passOp, depthFailOp, compareOp );
   }
 
+  // Promoted from VK_EXT_extended_dynamic_state2
+  {
+    vk::raii::CommandBuffer commandBuffer           = nullptr;
+    bool                    rasterizerDiscardEnable = {};
+    commandBuffer.setRasterizerDiscardEnable( rasterizerDiscardEnable );
+  }
+
+  {
+    vk::raii::CommandBuffer commandBuffer   = nullptr;
+    bool                    depthBiasEnable = {};
+    commandBuffer.setDepthBiasEnable( depthBiasEnable );
+  }
+
+  {
+    vk::raii::CommandBuffer commandBuffer          = nullptr;
+    bool                    primitiveRestartEnable = {};
+    commandBuffer.setPrimitiveRestartEnable( primitiveRestartEnable );
+  }
+
   return 0;
 }

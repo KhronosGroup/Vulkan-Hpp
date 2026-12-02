@@ -67,6 +67,7 @@ jobs:
         ${{ contains(matrix.env.os, 'ubuntu') && contains(matrix.env.arch, 'x86') && format('-D CMAKE_C_FLAGS''={0}''', contains(matrix.env.cxx, 'clang') && '--target=i686-linux-gnu' || '-m32') || (matrix.env.c_flags && format('-D CMAKE_C_FLAGS''={0}''', matrix.env.c_flags)) }} \
         ${{ contains(matrix.env.os, 'ubuntu') && contains(matrix.env.arch, 'x86') && format('-D CMAKE_CXX_FLAGS''={0}''', contains(matrix.env.cxx, 'clang') && '--target=i686-linux-gnu' || '-m32') || (matrix.env.cxx_flags && format('-D CMAKE_CXX_FLAGS''={0}''', matrix.env.cxx_flags)) }} \
         ${{ contains(matrix.env.os, 'ubuntu') && contains(matrix.env.arch, 'x86') && format('-D CMAKE_EXE_LINKER_FLAGS=''{0}''', contains(matrix.env.cxx, 'clang') && '--target=i686-linux-gnu' || '-m32') || (matrix.env.linker_flags && format('-D CMAKE_EXE_LINKER_FLAGS=''{0}''', matrix.env.linker_flags)) }} \
+        ${{ contains(matrix.env.os, 'windows') && '-D CMAKE_POLICY_DEFAULT_CMP0141=NEW -D CMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded' || '' }} \
 
     steps:
     - name: Checkout
@@ -160,6 +161,28 @@ jobs:
             -D CMAKE_CXX_STANDARD=${{matrix.env.cxx_max}}                  \
             -D CMAKE_BUILD_TYPE=$BUILD_TYPE
           cmake --build build --parallel --config $BUILD_TYPE --clean-first
+        done
+
+    # Build samples and their utils::module / RAII_utils::module C++ named module variants.
+    - name: Build Samples with C++ modules
+      if: matrix.env.modules
+      env:
+        LLVM_PREFIX: ${{ steps.get_llvm_prefix.outputs.prefix }}
+      run: |
+        for CXX_STANDARD in 20 23; do
+          if [ $CXX_STANDARD -gt ${{matrix.env.cxx_max}} ]; then
+            continue
+          fi
+
+          for BUILD_TYPE in Debug Release; do
+            cmake -B build -G '${{matrix.env.gen}}' --fresh --preset samples           \
+              -D VULKAN_HPP_BUILD_CXX_MODULE=ON                                        \
+              ${{ env.VAR_CMAKE_FLAGS }}                                               \
+              -D CMAKE_CXX_STANDARD=$CXX_STANDARD                                      \
+              -D CMAKE_BUILD_TYPE=$BUILD_TYPE                                           \
+              ${{ matrix.env.modules && contains(matrix.env.os, 'macos') && '-D CMAKE_C_COMPILER="$LLVM_PREFIX/bin/clang" -D CMAKE_CXX_COMPILER="$LLVM_PREFIX/bin/clang++" -D CMAKE_CXX_STDLIB_MODULES_JSON="$LLVM_PREFIX/lib/c++/libc++.modules.json"' || '' }}
+            cmake --build build --parallel --config $BUILD_TYPE --clean-first
+          done
         done
 
     # Run all unit tests with C++11 to maximum support C++ version.

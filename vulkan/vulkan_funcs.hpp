@@ -39256,37 +39256,38 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
   requires( IS_DISPATCHED( vkGetPhysicalDeviceCooperativeVectorPropertiesNV ) )
 #endif
   VULKAN_HPP_NODISCARD VULKAN_HPP_INLINE Result PhysicalDevice::getCooperativeVectorPropertiesNV(
-    uint32_t * pPropertyCount, CooperativeVectorPropertiesNV * pProperties, Dispatch const & d ) const VULKAN_HPP_NOEXCEPT
+    uint32_t * pPropertyCount, CooperativeVectorPropertiesEXT * pProperties, Dispatch const & d ) const VULKAN_HPP_NOEXCEPT
   {
     VULKAN_HPP_ASSERT( d.getVkHeaderVersion() == VK_HEADER_VERSION );
     return static_cast<Result>( d.vkGetPhysicalDeviceCooperativeVectorPropertiesNV(
-      static_cast<VkPhysicalDevice>( m_physicalDevice ), pPropertyCount, reinterpret_cast<VkCooperativeVectorPropertiesNV *>( pProperties ) ) );
+      static_cast<VkPhysicalDevice>( m_physicalDevice ), pPropertyCount, reinterpret_cast<VkCooperativeVectorPropertiesEXT *>( pProperties ) ) );
   }
 
 #ifndef VULKAN_HPP_DISABLE_ENHANCED_MODE
   // wrapper function for command vkGetPhysicalDeviceCooperativeVectorPropertiesNV, see
   // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetPhysicalDeviceCooperativeVectorPropertiesNV.html
 #  if VULKAN_HPP_CPP_VERSION < 20
-  template <typename CooperativeVectorPropertiesNVAllocator,
-            typename Dispatch,
-            typename std::enable_if<std::is_same<typename CooperativeVectorPropertiesNVAllocator::value_type, CooperativeVectorPropertiesNV>::value, int>::type,
-            typename std::enable_if<IS_DISPATCHED( vkGetPhysicalDeviceCooperativeVectorPropertiesNV ), bool>::type>
+  template <
+    typename CooperativeVectorPropertiesEXTAllocator,
+    typename Dispatch,
+    typename std::enable_if<std::is_same<typename CooperativeVectorPropertiesEXTAllocator::value_type, CooperativeVectorPropertiesEXT>::value, int>::type,
+    typename std::enable_if<IS_DISPATCHED( vkGetPhysicalDeviceCooperativeVectorPropertiesNV ), bool>::type>
 #  else
-  template <IsAllocator<CooperativeVectorPropertiesNV> CooperativeVectorPropertiesNVAllocator, typename Dispatch>
+  template <IsAllocator<CooperativeVectorPropertiesEXT> CooperativeVectorPropertiesEXTAllocator, typename Dispatch>
   requires( IS_DISPATCHED( vkGetPhysicalDeviceCooperativeVectorPropertiesNV ) )
 #  endif
-  VULKAN_HPP_NODISCARD VULKAN_HPP_INLINE typename ResultValueType<std::vector<CooperativeVectorPropertiesNV, CooperativeVectorPropertiesNVAllocator>>::type
+  VULKAN_HPP_NODISCARD VULKAN_HPP_INLINE typename ResultValueType<std::vector<CooperativeVectorPropertiesEXT, CooperativeVectorPropertiesEXTAllocator>>::type
                        PhysicalDevice::getCooperativeVectorPropertiesNV( Dispatch const & d ) const
   {
     VULKAN_HPP_ASSERT( d.getVkHeaderVersion() == VK_HEADER_VERSION );
 #  if ( VULKAN_HPP_DISPATCH_LOADER_DYNAMIC == 1 )
     VULKAN_HPP_ASSERT( d.vkGetPhysicalDeviceCooperativeVectorPropertiesNV &&
-                       "Function <vkGetPhysicalDeviceCooperativeVectorPropertiesNV> requires <VK_NV_cooperative_vector>" );
+                       "Function <vkGetPhysicalDeviceCooperativeVectorPropertiesNV> requires <VK_EXT_cooperative_vector> or <VK_NV_cooperative_vector>" );
 #  endif
 
-    std::vector<CooperativeVectorPropertiesNV, CooperativeVectorPropertiesNVAllocator> properties;
-    uint32_t                                                                           propertyCount;
-    Result                                                                             result_;
+    std::vector<CooperativeVectorPropertiesEXT, CooperativeVectorPropertiesEXTAllocator> properties;
+    uint32_t                                                                             propertyCount;
+    Result                                                                               result_;
     do
     {
       result_ =
@@ -39295,7 +39296,7 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
       {
         properties.resize( propertyCount );
         result_ = static_cast<Result>( d.vkGetPhysicalDeviceCooperativeVectorPropertiesNV(
-          static_cast<VkPhysicalDevice>( m_physicalDevice ), &propertyCount, reinterpret_cast<VkCooperativeVectorPropertiesNV *>( properties.data() ) ) );
+          static_cast<VkPhysicalDevice>( m_physicalDevice ), &propertyCount, reinterpret_cast<VkCooperativeVectorPropertiesEXT *>( properties.data() ) ) );
       }
     } while ( result_ == Result::eIncomplete );
     detail::resultCheck( result_, VULKAN_HPP_NAMESPACE_STRING "::PhysicalDevice::getCooperativeVectorPropertiesNV" );
@@ -39310,27 +39311,28 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
   // wrapper function for command vkGetPhysicalDeviceCooperativeVectorPropertiesNV, see
   // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetPhysicalDeviceCooperativeVectorPropertiesNV.html
 #  if VULKAN_HPP_CPP_VERSION < 20
-  template <typename CooperativeVectorPropertiesNVAllocator,
-            typename Dispatch,
-            typename std::enable_if<std::is_same<typename CooperativeVectorPropertiesNVAllocator::value_type, CooperativeVectorPropertiesNV>::value, int>::type,
-            typename std::enable_if<IS_DISPATCHED( vkGetPhysicalDeviceCooperativeVectorPropertiesNV ), bool>::type>
+  template <
+    typename CooperativeVectorPropertiesEXTAllocator,
+    typename Dispatch,
+    typename std::enable_if<std::is_same<typename CooperativeVectorPropertiesEXTAllocator::value_type, CooperativeVectorPropertiesEXT>::value, int>::type,
+    typename std::enable_if<IS_DISPATCHED( vkGetPhysicalDeviceCooperativeVectorPropertiesNV ), bool>::type>
 #  else
-  template <IsAllocator<CooperativeVectorPropertiesNV> CooperativeVectorPropertiesNVAllocator, typename Dispatch>
+  template <IsAllocator<CooperativeVectorPropertiesEXT> CooperativeVectorPropertiesEXTAllocator, typename Dispatch>
   requires( IS_DISPATCHED( vkGetPhysicalDeviceCooperativeVectorPropertiesNV ) )
 #  endif
-  VULKAN_HPP_NODISCARD VULKAN_HPP_INLINE typename ResultValueType<std::vector<CooperativeVectorPropertiesNV, CooperativeVectorPropertiesNVAllocator>>::type
-                       PhysicalDevice::getCooperativeVectorPropertiesNV( CooperativeVectorPropertiesNVAllocator const & cooperativeVectorPropertiesNVAllocator,
-                                                                         Dispatch const &                               d ) const
+  VULKAN_HPP_NODISCARD VULKAN_HPP_INLINE typename ResultValueType<std::vector<CooperativeVectorPropertiesEXT, CooperativeVectorPropertiesEXTAllocator>>::type
+    PhysicalDevice::getCooperativeVectorPropertiesNV( CooperativeVectorPropertiesEXTAllocator const & cooperativeVectorPropertiesEXTAllocator,
+                                                      Dispatch const &                                d ) const
   {
     VULKAN_HPP_ASSERT( d.getVkHeaderVersion() == VK_HEADER_VERSION );
 #  if ( VULKAN_HPP_DISPATCH_LOADER_DYNAMIC == 1 )
     VULKAN_HPP_ASSERT( d.vkGetPhysicalDeviceCooperativeVectorPropertiesNV &&
-                       "Function <vkGetPhysicalDeviceCooperativeVectorPropertiesNV> requires <VK_NV_cooperative_vector>" );
+                       "Function <vkGetPhysicalDeviceCooperativeVectorPropertiesNV> requires <VK_EXT_cooperative_vector> or <VK_NV_cooperative_vector>" );
 #  endif
 
-    std::vector<CooperativeVectorPropertiesNV, CooperativeVectorPropertiesNVAllocator> properties( cooperativeVectorPropertiesNVAllocator );
-    uint32_t                                                                           propertyCount;
-    Result                                                                             result_;
+    std::vector<CooperativeVectorPropertiesEXT, CooperativeVectorPropertiesEXTAllocator> properties( cooperativeVectorPropertiesEXTAllocator );
+    uint32_t                                                                             propertyCount;
+    Result                                                                               result_;
     do
     {
       result_ =
@@ -39339,7 +39341,7 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
       {
         properties.resize( propertyCount );
         result_ = static_cast<Result>( d.vkGetPhysicalDeviceCooperativeVectorPropertiesNV(
-          static_cast<VkPhysicalDevice>( m_physicalDevice ), &propertyCount, reinterpret_cast<VkCooperativeVectorPropertiesNV *>( properties.data() ) ) );
+          static_cast<VkPhysicalDevice>( m_physicalDevice ), &propertyCount, reinterpret_cast<VkCooperativeVectorPropertiesEXT *>( properties.data() ) ) );
       }
     } while ( result_ == Result::eIncomplete );
     detail::resultCheck( result_, VULKAN_HPP_NAMESPACE_STRING "::PhysicalDevice::getCooperativeVectorPropertiesNV" );
@@ -39360,12 +39362,12 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
   template <typename Dispatch>
   requires( IS_DISPATCHED( vkConvertCooperativeVectorMatrixNV ) )
 #endif
-  VULKAN_HPP_NODISCARD VULKAN_HPP_INLINE Result Device::convertCooperativeVectorMatrixNV( ConvertCooperativeVectorMatrixInfoNV const * pInfo,
+  VULKAN_HPP_NODISCARD VULKAN_HPP_INLINE Result Device::convertCooperativeVectorMatrixNV( ConvertCooperativeVectorMatrixInfoEXT const * pInfo,
                                                                                           Dispatch const & d ) const VULKAN_HPP_NOEXCEPT
   {
     VULKAN_HPP_ASSERT( d.getVkHeaderVersion() == VK_HEADER_VERSION );
     return static_cast<Result>(
-      d.vkConvertCooperativeVectorMatrixNV( static_cast<VkDevice>( m_device ), reinterpret_cast<VkConvertCooperativeVectorMatrixInfoNV const *>( pInfo ) ) );
+      d.vkConvertCooperativeVectorMatrixNV( static_cast<VkDevice>( m_device ), reinterpret_cast<VkConvertCooperativeVectorMatrixInfoEXT const *>( pInfo ) ) );
   }
 
 #ifndef VULKAN_HPP_DISABLE_ENHANCED_MODE
@@ -39377,19 +39379,21 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
   template <typename Dispatch>
   requires( IS_DISPATCHED( vkConvertCooperativeVectorMatrixNV ) )
 #  endif
-  VULKAN_HPP_NODISCARD VULKAN_HPP_INLINE Result Device::convertCooperativeVectorMatrixNV( ConvertCooperativeVectorMatrixInfoNV const & info,
-                                                                                          Dispatch const &                             d ) const
+  VULKAN_HPP_NODISCARD_WHEN_NO_EXCEPTIONS VULKAN_HPP_INLINE
+    typename ResultValueType<void>::type  Device::convertCooperativeVectorMatrixNV( ConvertCooperativeVectorMatrixInfoEXT const & info, Dispatch const & d )
+      const
   {
     VULKAN_HPP_ASSERT( d.getVkHeaderVersion() == VK_HEADER_VERSION );
 #  if ( VULKAN_HPP_DISPATCH_LOADER_DYNAMIC == 1 )
-    VULKAN_HPP_ASSERT( d.vkConvertCooperativeVectorMatrixNV && "Function <vkConvertCooperativeVectorMatrixNV> requires <VK_NV_cooperative_vector>" );
+    VULKAN_HPP_ASSERT( d.vkConvertCooperativeVectorMatrixNV &&
+                       "Function <vkConvertCooperativeVectorMatrixNV> requires <VK_EXT_cooperative_vector> or <VK_NV_cooperative_vector>" );
 #  endif
 
     Result result_ = static_cast<Result>(
-      d.vkConvertCooperativeVectorMatrixNV( static_cast<VkDevice>( m_device ), reinterpret_cast<VkConvertCooperativeVectorMatrixInfoNV const *>( &info ) ) );
-    detail::resultCheck( result_, VULKAN_HPP_NAMESPACE_STRING "::Device::convertCooperativeVectorMatrixNV", { Result::eSuccess, Result::eIncomplete } );
+      d.vkConvertCooperativeVectorMatrixNV( static_cast<VkDevice>( m_device ), reinterpret_cast<VkConvertCooperativeVectorMatrixInfoEXT const *>( &info ) ) );
+    detail::resultCheck( result_, VULKAN_HPP_NAMESPACE_STRING "::Device::convertCooperativeVectorMatrixNV" );
 
-    return static_cast<Result>( result_ );
+    return detail::createResultValueType( result_ );
   }
 #endif /* VULKAN_HPP_DISABLE_ENHANCED_MODE */
 
@@ -39402,11 +39406,11 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
   requires( IS_DISPATCHED( vkCmdConvertCooperativeVectorMatrixNV ) )
 #endif
   VULKAN_HPP_INLINE void CommandBuffer::convertCooperativeVectorMatrixNV(
-    uint32_t infoCount, ConvertCooperativeVectorMatrixInfoNV const * pInfos, Dispatch const & d ) const VULKAN_HPP_NOEXCEPT
+    uint32_t infoCount, ConvertCooperativeVectorMatrixInfoEXT const * pInfos, Dispatch const & d ) const VULKAN_HPP_NOEXCEPT
   {
     VULKAN_HPP_ASSERT( d.getVkHeaderVersion() == VK_HEADER_VERSION );
     d.vkCmdConvertCooperativeVectorMatrixNV(
-      static_cast<VkCommandBuffer>( m_commandBuffer ), infoCount, reinterpret_cast<VkConvertCooperativeVectorMatrixInfoNV const *>( pInfos ) );
+      static_cast<VkCommandBuffer>( m_commandBuffer ), infoCount, reinterpret_cast<VkConvertCooperativeVectorMatrixInfoEXT const *>( pInfos ) );
   }
 
 #ifndef VULKAN_HPP_DISABLE_ENHANCED_MODE
@@ -39418,16 +39422,17 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
   template <typename Dispatch>
   requires( IS_DISPATCHED( vkCmdConvertCooperativeVectorMatrixNV ) )
 #  endif
-  VULKAN_HPP_INLINE void CommandBuffer::convertCooperativeVectorMatrixNV( ArrayProxy<ConvertCooperativeVectorMatrixInfoNV const> const & infos,
+  VULKAN_HPP_INLINE void CommandBuffer::convertCooperativeVectorMatrixNV( ArrayProxy<ConvertCooperativeVectorMatrixInfoEXT const> const & infos,
                                                                           Dispatch const & d ) const VULKAN_HPP_NOEXCEPT
   {
     VULKAN_HPP_ASSERT( d.getVkHeaderVersion() == VK_HEADER_VERSION );
 #  if ( VULKAN_HPP_DISPATCH_LOADER_DYNAMIC == 1 )
-    VULKAN_HPP_ASSERT( d.vkCmdConvertCooperativeVectorMatrixNV && "Function <vkCmdConvertCooperativeVectorMatrixNV> requires <VK_NV_cooperative_vector>" );
+    VULKAN_HPP_ASSERT( d.vkCmdConvertCooperativeVectorMatrixNV &&
+                       "Function <vkCmdConvertCooperativeVectorMatrixNV> requires <VK_EXT_cooperative_vector> or <VK_NV_cooperative_vector>" );
 #  endif
 
     d.vkCmdConvertCooperativeVectorMatrixNV(
-      static_cast<VkCommandBuffer>( m_commandBuffer ), infos.size(), reinterpret_cast<VkConvertCooperativeVectorMatrixInfoNV const *>( infos.data() ) );
+      static_cast<VkCommandBuffer>( m_commandBuffer ), infos.size(), reinterpret_cast<VkConvertCooperativeVectorMatrixInfoEXT const *>( infos.data() ) );
   }
 #endif /* VULKAN_HPP_DISABLE_ENHANCED_MODE */
 
@@ -44049,6 +44054,197 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
     VULKAN_HPP_ASSERT( d.getVkHeaderVersion() == VK_HEADER_VERSION );
     d.vkCmdSetPrimitiveRestartIndexEXT( static_cast<VkCommandBuffer>( m_commandBuffer ), primitiveRestartIndex );
   }
+
+  //=== VK_EXT_cooperative_vector ===
+
+  // wrapper function for command vkGetPhysicalDeviceCooperativeVectorPropertiesEXT, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetPhysicalDeviceCooperativeVectorPropertiesEXT.html
+#if VULKAN_HPP_CPP_VERSION < 20
+  template <typename Dispatch, typename std::enable_if<IS_DISPATCHED( vkGetPhysicalDeviceCooperativeVectorPropertiesEXT ), bool>::type>
+#else
+  template <typename Dispatch>
+  requires( IS_DISPATCHED( vkGetPhysicalDeviceCooperativeVectorPropertiesEXT ) )
+#endif
+  VULKAN_HPP_NODISCARD VULKAN_HPP_INLINE Result PhysicalDevice::getCooperativeVectorPropertiesEXT(
+    uint32_t * pPropertyCount, CooperativeVectorPropertiesEXT * pProperties, Dispatch const & d ) const VULKAN_HPP_NOEXCEPT
+  {
+    VULKAN_HPP_ASSERT( d.getVkHeaderVersion() == VK_HEADER_VERSION );
+    return static_cast<Result>( d.vkGetPhysicalDeviceCooperativeVectorPropertiesEXT(
+      static_cast<VkPhysicalDevice>( m_physicalDevice ), pPropertyCount, reinterpret_cast<VkCooperativeVectorPropertiesEXT *>( pProperties ) ) );
+  }
+
+#ifndef VULKAN_HPP_DISABLE_ENHANCED_MODE
+  // wrapper function for command vkGetPhysicalDeviceCooperativeVectorPropertiesEXT, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetPhysicalDeviceCooperativeVectorPropertiesEXT.html
+#  if VULKAN_HPP_CPP_VERSION < 20
+  template <
+    typename CooperativeVectorPropertiesEXTAllocator,
+    typename Dispatch,
+    typename std::enable_if<std::is_same<typename CooperativeVectorPropertiesEXTAllocator::value_type, CooperativeVectorPropertiesEXT>::value, int>::type,
+    typename std::enable_if<IS_DISPATCHED( vkGetPhysicalDeviceCooperativeVectorPropertiesEXT ), bool>::type>
+#  else
+  template <IsAllocator<CooperativeVectorPropertiesEXT> CooperativeVectorPropertiesEXTAllocator, typename Dispatch>
+  requires( IS_DISPATCHED( vkGetPhysicalDeviceCooperativeVectorPropertiesEXT ) )
+#  endif
+  VULKAN_HPP_NODISCARD VULKAN_HPP_INLINE typename ResultValueType<std::vector<CooperativeVectorPropertiesEXT, CooperativeVectorPropertiesEXTAllocator>>::type
+                       PhysicalDevice::getCooperativeVectorPropertiesEXT( Dispatch const & d ) const
+  {
+    VULKAN_HPP_ASSERT( d.getVkHeaderVersion() == VK_HEADER_VERSION );
+#  if ( VULKAN_HPP_DISPATCH_LOADER_DYNAMIC == 1 )
+    VULKAN_HPP_ASSERT( d.vkGetPhysicalDeviceCooperativeVectorPropertiesEXT &&
+                       "Function <vkGetPhysicalDeviceCooperativeVectorPropertiesEXT> requires <VK_EXT_cooperative_vector> or <VK_NV_cooperative_vector>" );
+#  endif
+
+    std::vector<CooperativeVectorPropertiesEXT, CooperativeVectorPropertiesEXTAllocator> properties;
+    uint32_t                                                                             propertyCount;
+    Result                                                                               result_;
+    do
+    {
+      result_ = static_cast<Result>(
+        d.vkGetPhysicalDeviceCooperativeVectorPropertiesEXT( static_cast<VkPhysicalDevice>( m_physicalDevice ), &propertyCount, nullptr ) );
+      if ( ( result_ == Result::eSuccess ) && propertyCount )
+      {
+        properties.resize( propertyCount );
+        result_ = static_cast<Result>( d.vkGetPhysicalDeviceCooperativeVectorPropertiesEXT(
+          static_cast<VkPhysicalDevice>( m_physicalDevice ), &propertyCount, reinterpret_cast<VkCooperativeVectorPropertiesEXT *>( properties.data() ) ) );
+      }
+    } while ( result_ == Result::eIncomplete );
+    detail::resultCheck( result_, VULKAN_HPP_NAMESPACE_STRING "::PhysicalDevice::getCooperativeVectorPropertiesEXT" );
+    VULKAN_HPP_ASSERT( propertyCount <= properties.size() );
+    if ( propertyCount < properties.size() )
+    {
+      properties.resize( propertyCount );
+    }
+    return detail::createResultValueType( result_, std::move( properties ) );
+  }
+
+  // wrapper function for command vkGetPhysicalDeviceCooperativeVectorPropertiesEXT, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetPhysicalDeviceCooperativeVectorPropertiesEXT.html
+#  if VULKAN_HPP_CPP_VERSION < 20
+  template <
+    typename CooperativeVectorPropertiesEXTAllocator,
+    typename Dispatch,
+    typename std::enable_if<std::is_same<typename CooperativeVectorPropertiesEXTAllocator::value_type, CooperativeVectorPropertiesEXT>::value, int>::type,
+    typename std::enable_if<IS_DISPATCHED( vkGetPhysicalDeviceCooperativeVectorPropertiesEXT ), bool>::type>
+#  else
+  template <IsAllocator<CooperativeVectorPropertiesEXT> CooperativeVectorPropertiesEXTAllocator, typename Dispatch>
+  requires( IS_DISPATCHED( vkGetPhysicalDeviceCooperativeVectorPropertiesEXT ) )
+#  endif
+  VULKAN_HPP_NODISCARD VULKAN_HPP_INLINE typename ResultValueType<std::vector<CooperativeVectorPropertiesEXT, CooperativeVectorPropertiesEXTAllocator>>::type
+    PhysicalDevice::getCooperativeVectorPropertiesEXT( CooperativeVectorPropertiesEXTAllocator const & cooperativeVectorPropertiesEXTAllocator,
+                                                       Dispatch const &                                d ) const
+  {
+    VULKAN_HPP_ASSERT( d.getVkHeaderVersion() == VK_HEADER_VERSION );
+#  if ( VULKAN_HPP_DISPATCH_LOADER_DYNAMIC == 1 )
+    VULKAN_HPP_ASSERT( d.vkGetPhysicalDeviceCooperativeVectorPropertiesEXT &&
+                       "Function <vkGetPhysicalDeviceCooperativeVectorPropertiesEXT> requires <VK_EXT_cooperative_vector> or <VK_NV_cooperative_vector>" );
+#  endif
+
+    std::vector<CooperativeVectorPropertiesEXT, CooperativeVectorPropertiesEXTAllocator> properties( cooperativeVectorPropertiesEXTAllocator );
+    uint32_t                                                                             propertyCount;
+    Result                                                                               result_;
+    do
+    {
+      result_ = static_cast<Result>(
+        d.vkGetPhysicalDeviceCooperativeVectorPropertiesEXT( static_cast<VkPhysicalDevice>( m_physicalDevice ), &propertyCount, nullptr ) );
+      if ( ( result_ == Result::eSuccess ) && propertyCount )
+      {
+        properties.resize( propertyCount );
+        result_ = static_cast<Result>( d.vkGetPhysicalDeviceCooperativeVectorPropertiesEXT(
+          static_cast<VkPhysicalDevice>( m_physicalDevice ), &propertyCount, reinterpret_cast<VkCooperativeVectorPropertiesEXT *>( properties.data() ) ) );
+      }
+    } while ( result_ == Result::eIncomplete );
+    detail::resultCheck( result_, VULKAN_HPP_NAMESPACE_STRING "::PhysicalDevice::getCooperativeVectorPropertiesEXT" );
+    VULKAN_HPP_ASSERT( propertyCount <= properties.size() );
+    if ( propertyCount < properties.size() )
+    {
+      properties.resize( propertyCount );
+    }
+    return detail::createResultValueType( result_, std::move( properties ) );
+  }
+#endif /* VULKAN_HPP_DISABLE_ENHANCED_MODE */
+
+  // wrapper function for command vkConvertCooperativeVectorMatrixEXT, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/vkConvertCooperativeVectorMatrixEXT.html
+#if VULKAN_HPP_CPP_VERSION < 20
+  template <typename Dispatch, typename std::enable_if<IS_DISPATCHED( vkConvertCooperativeVectorMatrixEXT ), bool>::type>
+#else
+  template <typename Dispatch>
+  requires( IS_DISPATCHED( vkConvertCooperativeVectorMatrixEXT ) )
+#endif
+  VULKAN_HPP_NODISCARD VULKAN_HPP_INLINE Result Device::convertCooperativeVectorMatrixEXT( ConvertCooperativeVectorMatrixInfoEXT const * pInfo,
+                                                                                           Dispatch const & d ) const VULKAN_HPP_NOEXCEPT
+  {
+    VULKAN_HPP_ASSERT( d.getVkHeaderVersion() == VK_HEADER_VERSION );
+    return static_cast<Result>(
+      d.vkConvertCooperativeVectorMatrixEXT( static_cast<VkDevice>( m_device ), reinterpret_cast<VkConvertCooperativeVectorMatrixInfoEXT const *>( pInfo ) ) );
+  }
+
+#ifndef VULKAN_HPP_DISABLE_ENHANCED_MODE
+  // wrapper function for command vkConvertCooperativeVectorMatrixEXT, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/vkConvertCooperativeVectorMatrixEXT.html
+#  if VULKAN_HPP_CPP_VERSION < 20
+  template <typename Dispatch, typename std::enable_if<IS_DISPATCHED( vkConvertCooperativeVectorMatrixEXT ), bool>::type>
+#  else
+  template <typename Dispatch>
+  requires( IS_DISPATCHED( vkConvertCooperativeVectorMatrixEXT ) )
+#  endif
+  VULKAN_HPP_NODISCARD_WHEN_NO_EXCEPTIONS VULKAN_HPP_INLINE
+    typename ResultValueType<void>::type  Device::convertCooperativeVectorMatrixEXT( ConvertCooperativeVectorMatrixInfoEXT const & info, Dispatch const & d )
+      const
+  {
+    VULKAN_HPP_ASSERT( d.getVkHeaderVersion() == VK_HEADER_VERSION );
+#  if ( VULKAN_HPP_DISPATCH_LOADER_DYNAMIC == 1 )
+    VULKAN_HPP_ASSERT( d.vkConvertCooperativeVectorMatrixEXT &&
+                       "Function <vkConvertCooperativeVectorMatrixEXT> requires <VK_EXT_cooperative_vector> or <VK_NV_cooperative_vector>" );
+#  endif
+
+    Result result_ = static_cast<Result>(
+      d.vkConvertCooperativeVectorMatrixEXT( static_cast<VkDevice>( m_device ), reinterpret_cast<VkConvertCooperativeVectorMatrixInfoEXT const *>( &info ) ) );
+    detail::resultCheck( result_, VULKAN_HPP_NAMESPACE_STRING "::Device::convertCooperativeVectorMatrixEXT" );
+
+    return detail::createResultValueType( result_ );
+  }
+#endif /* VULKAN_HPP_DISABLE_ENHANCED_MODE */
+
+  // wrapper function for command vkCmdConvertCooperativeVectorMatrixEXT, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdConvertCooperativeVectorMatrixEXT.html
+#if VULKAN_HPP_CPP_VERSION < 20
+  template <typename Dispatch, typename std::enable_if<IS_DISPATCHED( vkCmdConvertCooperativeVectorMatrixEXT ), bool>::type>
+#else
+  template <typename Dispatch>
+  requires( IS_DISPATCHED( vkCmdConvertCooperativeVectorMatrixEXT ) )
+#endif
+  VULKAN_HPP_INLINE void CommandBuffer::convertCooperativeVectorMatrixEXT(
+    uint32_t infoCount, ConvertCooperativeVectorMatrixInfoEXT const * pInfos, Dispatch const & d ) const VULKAN_HPP_NOEXCEPT
+  {
+    VULKAN_HPP_ASSERT( d.getVkHeaderVersion() == VK_HEADER_VERSION );
+    d.vkCmdConvertCooperativeVectorMatrixEXT(
+      static_cast<VkCommandBuffer>( m_commandBuffer ), infoCount, reinterpret_cast<VkConvertCooperativeVectorMatrixInfoEXT const *>( pInfos ) );
+  }
+
+#ifndef VULKAN_HPP_DISABLE_ENHANCED_MODE
+  // wrapper function for command vkCmdConvertCooperativeVectorMatrixEXT, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdConvertCooperativeVectorMatrixEXT.html
+#  if VULKAN_HPP_CPP_VERSION < 20
+  template <typename Dispatch, typename std::enable_if<IS_DISPATCHED( vkCmdConvertCooperativeVectorMatrixEXT ), bool>::type>
+#  else
+  template <typename Dispatch>
+  requires( IS_DISPATCHED( vkCmdConvertCooperativeVectorMatrixEXT ) )
+#  endif
+  VULKAN_HPP_INLINE void CommandBuffer::convertCooperativeVectorMatrixEXT( ArrayProxy<ConvertCooperativeVectorMatrixInfoEXT const> const & infos,
+                                                                           Dispatch const & d ) const VULKAN_HPP_NOEXCEPT
+  {
+    VULKAN_HPP_ASSERT( d.getVkHeaderVersion() == VK_HEADER_VERSION );
+#  if ( VULKAN_HPP_DISPATCH_LOADER_DYNAMIC == 1 )
+    VULKAN_HPP_ASSERT( d.vkCmdConvertCooperativeVectorMatrixEXT &&
+                       "Function <vkCmdConvertCooperativeVectorMatrixEXT> requires <VK_EXT_cooperative_vector> or <VK_NV_cooperative_vector>" );
+#  endif
+
+    d.vkCmdConvertCooperativeVectorMatrixEXT(
+      static_cast<VkCommandBuffer>( m_commandBuffer ), infos.size(), reinterpret_cast<VkConvertCooperativeVectorMatrixInfoEXT const *>( infos.data() ) );
+  }
+#endif /* VULKAN_HPP_DISABLE_ENHANCED_MODE */
 
 }  // namespace VULKAN_HPP_NAMESPACE
 #endif

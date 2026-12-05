@@ -1536,6 +1536,8 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
     if ( value & ExternalSemaphoreHandleTypeFlagBits::eZirconEventFUCHSIA )
       result += " ZirconEventFUCHSIA |";
 #endif /*VK_USE_PLATFORM_FUCHSIA*/
+    if ( value & ExternalSemaphoreHandleTypeFlagBits::eDrmSyncobjEXT )
+      result += " DrmSyncobjEXT |";
 
     if ( result.size() > 1 )
       result.back() = '}';
@@ -1748,14 +1750,14 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
       result += " ClusterCullingShaderHUAWEI |";
     if ( value & PipelineStageFlagBits2::eOpticalFlowNV )
       result += " OpticalFlowNV |";
-    if ( value & PipelineStageFlagBits2::eConvertCooperativeVectorMatrixNV )
-      result += " ConvertCooperativeVectorMatrixNV |";
     if ( value & PipelineStageFlagBits2::eDataGraphARM )
       result += " DataGraphARM |";
     if ( value & PipelineStageFlagBits2::eCopyIndirectKHR )
       result += " CopyIndirectKHR |";
     if ( value & PipelineStageFlagBits2::eMemoryDecompressionEXT )
       result += " MemoryDecompressionEXT |";
+    if ( value & PipelineStageFlagBits2::eConvertCooperativeVectorMatrixEXT )
+      result += " ConvertCooperativeVectorMatrixEXT |";
 
     if ( result.size() > 1 )
       result.back() = '}';
@@ -5369,68 +5371,64 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
       case StructureType::eExecutionGraphPipelineCreateInfoAMDX     : return "ExecutionGraphPipelineCreateInfoAMDX";
       case StructureType::ePipelineShaderStageNodeCreateInfoAMDX    : return "PipelineShaderStageNodeCreateInfoAMDX";
 #endif /*VK_ENABLE_BETA_EXTENSIONS*/
-      case StructureType::eTexelBufferDescriptorInfoEXT                     : return "TexelBufferDescriptorInfoEXT";
-      case StructureType::eImageDescriptorInfoEXT                           : return "ImageDescriptorInfoEXT";
-      case StructureType::eResourceDescriptorInfoEXT                        : return "ResourceDescriptorInfoEXT";
-      case StructureType::eBindHeapInfoEXT                                  : return "BindHeapInfoEXT";
-      case StructureType::ePushDataInfoEXT                                  : return "PushDataInfoEXT";
-      case StructureType::eDescriptorSetAndBindingMappingEXT                : return "DescriptorSetAndBindingMappingEXT";
-      case StructureType::eShaderDescriptorSetAndBindingMappingInfoEXT      : return "ShaderDescriptorSetAndBindingMappingInfoEXT";
-      case StructureType::eOpaqueCaptureDataCreateInfoEXT                   : return "OpaqueCaptureDataCreateInfoEXT";
-      case StructureType::ePhysicalDeviceDescriptorHeapPropertiesEXT        : return "PhysicalDeviceDescriptorHeapPropertiesEXT";
-      case StructureType::ePhysicalDeviceDescriptorHeapFeaturesEXT          : return "PhysicalDeviceDescriptorHeapFeaturesEXT";
-      case StructureType::eCommandBufferInheritanceDescriptorHeapInfoEXT    : return "CommandBufferInheritanceDescriptorHeapInfoEXT";
-      case StructureType::eSamplerCustomBorderColorIndexCreateInfoEXT       : return "SamplerCustomBorderColorIndexCreateInfoEXT";
-      case StructureType::eIndirectCommandsLayoutPushDataTokenNV            : return "IndirectCommandsLayoutPushDataTokenNV";
-      case StructureType::eSubsampledImageFormatPropertiesEXT               : return "SubsampledImageFormatPropertiesEXT";
-      case StructureType::ePhysicalDeviceDescriptorHeapTensorPropertiesARM  : return "PhysicalDeviceDescriptorHeapTensorPropertiesARM";
-      case StructureType::eAttachmentSampleCountInfoAMD                     : return "AttachmentSampleCountInfoAMD";
-      case StructureType::ePhysicalDeviceShaderBfloat16FeaturesKHR          : return "PhysicalDeviceShaderBfloat16FeaturesKHR";
-      case StructureType::eSampleLocationsInfoEXT                           : return "SampleLocationsInfoEXT";
-      case StructureType::eRenderPassSampleLocationsBeginInfoEXT            : return "RenderPassSampleLocationsBeginInfoEXT";
-      case StructureType::ePipelineSampleLocationsStateCreateInfoEXT        : return "PipelineSampleLocationsStateCreateInfoEXT";
-      case StructureType::ePhysicalDeviceSampleLocationsPropertiesEXT       : return "PhysicalDeviceSampleLocationsPropertiesEXT";
-      case StructureType::eMultisamplePropertiesEXT                         : return "MultisamplePropertiesEXT";
-      case StructureType::ePhysicalDeviceBlendOperationAdvancedFeaturesEXT  : return "PhysicalDeviceBlendOperationAdvancedFeaturesEXT";
-      case StructureType::ePhysicalDeviceBlendOperationAdvancedPropertiesEXT: return "PhysicalDeviceBlendOperationAdvancedPropertiesEXT";
-      case StructureType::ePipelineColorBlendAdvancedStateCreateInfoEXT     : return "PipelineColorBlendAdvancedStateCreateInfoEXT";
-      case StructureType::ePipelineCoverageToColorStateCreateInfoNV         : return "PipelineCoverageToColorStateCreateInfoNV";
-      case StructureType::eWriteDescriptorSetAccelerationStructureKHR       : return "WriteDescriptorSetAccelerationStructureKHR";
-      case StructureType::eAccelerationStructureBuildGeometryInfoKHR        : return "AccelerationStructureBuildGeometryInfoKHR";
-      case StructureType::eAccelerationStructureDeviceAddressInfoKHR        : return "AccelerationStructureDeviceAddressInfoKHR";
-      case StructureType::eAccelerationStructureGeometryAabbsDataKHR        : return "AccelerationStructureGeometryAabbsDataKHR";
-      case StructureType::eAccelerationStructureGeometryInstancesDataKHR    : return "AccelerationStructureGeometryInstancesDataKHR";
-      case StructureType::eAccelerationStructureGeometryTrianglesDataKHR    : return "AccelerationStructureGeometryTrianglesDataKHR";
-      case StructureType::eAccelerationStructureGeometryKHR                 : return "AccelerationStructureGeometryKHR";
-      case StructureType::eAccelerationStructureVersionInfoKHR              : return "AccelerationStructureVersionInfoKHR";
-      case StructureType::eCopyAccelerationStructureInfoKHR                 : return "CopyAccelerationStructureInfoKHR";
-      case StructureType::eCopyAccelerationStructureToMemoryInfoKHR         : return "CopyAccelerationStructureToMemoryInfoKHR";
-      case StructureType::eCopyMemoryToAccelerationStructureInfoKHR         : return "CopyMemoryToAccelerationStructureInfoKHR";
-      case StructureType::ePhysicalDeviceAccelerationStructureFeaturesKHR   : return "PhysicalDeviceAccelerationStructureFeaturesKHR";
-      case StructureType::ePhysicalDeviceAccelerationStructurePropertiesKHR : return "PhysicalDeviceAccelerationStructurePropertiesKHR";
-      case StructureType::eAccelerationStructureCreateInfoKHR               : return "AccelerationStructureCreateInfoKHR";
-      case StructureType::eAccelerationStructureBuildSizesInfoKHR           : return "AccelerationStructureBuildSizesInfoKHR";
-      case StructureType::ePhysicalDeviceRayTracingPipelineFeaturesKHR      : return "PhysicalDeviceRayTracingPipelineFeaturesKHR";
-      case StructureType::ePhysicalDeviceRayTracingPipelinePropertiesKHR    : return "PhysicalDeviceRayTracingPipelinePropertiesKHR";
-      case StructureType::eRayTracingPipelineCreateInfoKHR                  : return "RayTracingPipelineCreateInfoKHR";
-      case StructureType::eRayTracingShaderGroupCreateInfoKHR               : return "RayTracingShaderGroupCreateInfoKHR";
-      case StructureType::eRayTracingPipelineInterfaceCreateInfoKHR         : return "RayTracingPipelineInterfaceCreateInfoKHR";
-      case StructureType::ePhysicalDeviceRayQueryFeaturesKHR                : return "PhysicalDeviceRayQueryFeaturesKHR";
-      case StructureType::ePipelineCoverageModulationStateCreateInfoNV      : return "PipelineCoverageModulationStateCreateInfoNV";
-      case StructureType::ePhysicalDeviceShaderSmBuiltinsFeaturesNV         : return "PhysicalDeviceShaderSmBuiltinsFeaturesNV";
-      case StructureType::ePhysicalDeviceShaderSmBuiltinsPropertiesNV       : return "PhysicalDeviceShaderSmBuiltinsPropertiesNV";
-      case StructureType::eDrmFormatModifierPropertiesListEXT               : return "DrmFormatModifierPropertiesListEXT";
-      case StructureType::ePhysicalDeviceImageDrmFormatModifierInfoEXT      : return "PhysicalDeviceImageDrmFormatModifierInfoEXT";
-      case StructureType::eImageDrmFormatModifierListCreateInfoEXT          : return "ImageDrmFormatModifierListCreateInfoEXT";
-      case StructureType::eImageDrmFormatModifierExplicitCreateInfoEXT      : return "ImageDrmFormatModifierExplicitCreateInfoEXT";
-      case StructureType::eImageDrmFormatModifierPropertiesEXT              : return "ImageDrmFormatModifierPropertiesEXT";
-      case StructureType::eDrmFormatModifierPropertiesList2EXT              : return "DrmFormatModifierPropertiesList2EXT";
-      case StructureType::eValidationCacheCreateInfoEXT                     : return "ValidationCacheCreateInfoEXT";
-      case StructureType::eShaderModuleValidationCacheCreateInfoEXT         : return "ShaderModuleValidationCacheCreateInfoEXT";
-#if defined( VK_ENABLE_BETA_EXTENSIONS )
-      case StructureType::ePhysicalDevicePortabilitySubsetFeaturesKHR  : return "PhysicalDevicePortabilitySubsetFeaturesKHR";
-      case StructureType::ePhysicalDevicePortabilitySubsetPropertiesKHR: return "PhysicalDevicePortabilitySubsetPropertiesKHR";
-#endif /*VK_ENABLE_BETA_EXTENSIONS*/
+      case StructureType::eTexelBufferDescriptorInfoEXT                         : return "TexelBufferDescriptorInfoEXT";
+      case StructureType::eImageDescriptorInfoEXT                               : return "ImageDescriptorInfoEXT";
+      case StructureType::eResourceDescriptorInfoEXT                            : return "ResourceDescriptorInfoEXT";
+      case StructureType::eBindHeapInfoEXT                                      : return "BindHeapInfoEXT";
+      case StructureType::ePushDataInfoEXT                                      : return "PushDataInfoEXT";
+      case StructureType::eDescriptorSetAndBindingMappingEXT                    : return "DescriptorSetAndBindingMappingEXT";
+      case StructureType::eShaderDescriptorSetAndBindingMappingInfoEXT          : return "ShaderDescriptorSetAndBindingMappingInfoEXT";
+      case StructureType::eOpaqueCaptureDataCreateInfoEXT                       : return "OpaqueCaptureDataCreateInfoEXT";
+      case StructureType::ePhysicalDeviceDescriptorHeapPropertiesEXT            : return "PhysicalDeviceDescriptorHeapPropertiesEXT";
+      case StructureType::ePhysicalDeviceDescriptorHeapFeaturesEXT              : return "PhysicalDeviceDescriptorHeapFeaturesEXT";
+      case StructureType::eCommandBufferInheritanceDescriptorHeapInfoEXT        : return "CommandBufferInheritanceDescriptorHeapInfoEXT";
+      case StructureType::eSamplerCustomBorderColorIndexCreateInfoEXT           : return "SamplerCustomBorderColorIndexCreateInfoEXT";
+      case StructureType::eIndirectCommandsLayoutPushDataTokenNV                : return "IndirectCommandsLayoutPushDataTokenNV";
+      case StructureType::eSubsampledImageFormatPropertiesEXT                   : return "SubsampledImageFormatPropertiesEXT";
+      case StructureType::ePhysicalDeviceDescriptorHeapTensorPropertiesARM      : return "PhysicalDeviceDescriptorHeapTensorPropertiesARM";
+      case StructureType::eAttachmentSampleCountInfoAMD                         : return "AttachmentSampleCountInfoAMD";
+      case StructureType::ePhysicalDeviceShaderBfloat16FeaturesKHR              : return "PhysicalDeviceShaderBfloat16FeaturesKHR";
+      case StructureType::eSampleLocationsInfoEXT                               : return "SampleLocationsInfoEXT";
+      case StructureType::eRenderPassSampleLocationsBeginInfoEXT                : return "RenderPassSampleLocationsBeginInfoEXT";
+      case StructureType::ePipelineSampleLocationsStateCreateInfoEXT            : return "PipelineSampleLocationsStateCreateInfoEXT";
+      case StructureType::ePhysicalDeviceSampleLocationsPropertiesEXT           : return "PhysicalDeviceSampleLocationsPropertiesEXT";
+      case StructureType::eMultisamplePropertiesEXT                             : return "MultisamplePropertiesEXT";
+      case StructureType::ePhysicalDeviceBlendOperationAdvancedFeaturesEXT      : return "PhysicalDeviceBlendOperationAdvancedFeaturesEXT";
+      case StructureType::ePhysicalDeviceBlendOperationAdvancedPropertiesEXT    : return "PhysicalDeviceBlendOperationAdvancedPropertiesEXT";
+      case StructureType::ePipelineColorBlendAdvancedStateCreateInfoEXT         : return "PipelineColorBlendAdvancedStateCreateInfoEXT";
+      case StructureType::ePipelineCoverageToColorStateCreateInfoNV             : return "PipelineCoverageToColorStateCreateInfoNV";
+      case StructureType::eWriteDescriptorSetAccelerationStructureKHR           : return "WriteDescriptorSetAccelerationStructureKHR";
+      case StructureType::eAccelerationStructureBuildGeometryInfoKHR            : return "AccelerationStructureBuildGeometryInfoKHR";
+      case StructureType::eAccelerationStructureDeviceAddressInfoKHR            : return "AccelerationStructureDeviceAddressInfoKHR";
+      case StructureType::eAccelerationStructureGeometryAabbsDataKHR            : return "AccelerationStructureGeometryAabbsDataKHR";
+      case StructureType::eAccelerationStructureGeometryInstancesDataKHR        : return "AccelerationStructureGeometryInstancesDataKHR";
+      case StructureType::eAccelerationStructureGeometryTrianglesDataKHR        : return "AccelerationStructureGeometryTrianglesDataKHR";
+      case StructureType::eAccelerationStructureGeometryKHR                     : return "AccelerationStructureGeometryKHR";
+      case StructureType::eAccelerationStructureVersionInfoKHR                  : return "AccelerationStructureVersionInfoKHR";
+      case StructureType::eCopyAccelerationStructureInfoKHR                     : return "CopyAccelerationStructureInfoKHR";
+      case StructureType::eCopyAccelerationStructureToMemoryInfoKHR             : return "CopyAccelerationStructureToMemoryInfoKHR";
+      case StructureType::eCopyMemoryToAccelerationStructureInfoKHR             : return "CopyMemoryToAccelerationStructureInfoKHR";
+      case StructureType::ePhysicalDeviceAccelerationStructureFeaturesKHR       : return "PhysicalDeviceAccelerationStructureFeaturesKHR";
+      case StructureType::ePhysicalDeviceAccelerationStructurePropertiesKHR     : return "PhysicalDeviceAccelerationStructurePropertiesKHR";
+      case StructureType::eAccelerationStructureCreateInfoKHR                   : return "AccelerationStructureCreateInfoKHR";
+      case StructureType::eAccelerationStructureBuildSizesInfoKHR               : return "AccelerationStructureBuildSizesInfoKHR";
+      case StructureType::ePhysicalDeviceRayTracingPipelineFeaturesKHR          : return "PhysicalDeviceRayTracingPipelineFeaturesKHR";
+      case StructureType::ePhysicalDeviceRayTracingPipelinePropertiesKHR        : return "PhysicalDeviceRayTracingPipelinePropertiesKHR";
+      case StructureType::eRayTracingPipelineCreateInfoKHR                      : return "RayTracingPipelineCreateInfoKHR";
+      case StructureType::eRayTracingShaderGroupCreateInfoKHR                   : return "RayTracingShaderGroupCreateInfoKHR";
+      case StructureType::eRayTracingPipelineInterfaceCreateInfoKHR             : return "RayTracingPipelineInterfaceCreateInfoKHR";
+      case StructureType::ePhysicalDeviceRayQueryFeaturesKHR                    : return "PhysicalDeviceRayQueryFeaturesKHR";
+      case StructureType::ePipelineCoverageModulationStateCreateInfoNV          : return "PipelineCoverageModulationStateCreateInfoNV";
+      case StructureType::ePhysicalDeviceShaderSmBuiltinsFeaturesNV             : return "PhysicalDeviceShaderSmBuiltinsFeaturesNV";
+      case StructureType::ePhysicalDeviceShaderSmBuiltinsPropertiesNV           : return "PhysicalDeviceShaderSmBuiltinsPropertiesNV";
+      case StructureType::eDrmFormatModifierPropertiesListEXT                   : return "DrmFormatModifierPropertiesListEXT";
+      case StructureType::ePhysicalDeviceImageDrmFormatModifierInfoEXT          : return "PhysicalDeviceImageDrmFormatModifierInfoEXT";
+      case StructureType::eImageDrmFormatModifierListCreateInfoEXT              : return "ImageDrmFormatModifierListCreateInfoEXT";
+      case StructureType::eImageDrmFormatModifierExplicitCreateInfoEXT          : return "ImageDrmFormatModifierExplicitCreateInfoEXT";
+      case StructureType::eImageDrmFormatModifierPropertiesEXT                  : return "ImageDrmFormatModifierPropertiesEXT";
+      case StructureType::eDrmFormatModifierPropertiesList2EXT                  : return "DrmFormatModifierPropertiesList2EXT";
+      case StructureType::eValidationCacheCreateInfoEXT                         : return "ValidationCacheCreateInfoEXT";
+      case StructureType::eShaderModuleValidationCacheCreateInfoEXT             : return "ShaderModuleValidationCacheCreateInfoEXT";
       case StructureType::ePipelineViewportShadingRateImageStateCreateInfoNV    : return "PipelineViewportShadingRateImageStateCreateInfoNV";
       case StructureType::ePhysicalDeviceShadingRateImageFeaturesNV             : return "PhysicalDeviceShadingRateImageFeaturesNV";
       case StructureType::ePhysicalDeviceShadingRateImagePropertiesNV           : return "PhysicalDeviceShadingRateImagePropertiesNV";
@@ -5915,9 +5913,6 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
       case StructureType::ePhysicalDeviceRayTracingInvocationReorderFeaturesNV         : return "PhysicalDeviceRayTracingInvocationReorderFeaturesNV";
       case StructureType::ePhysicalDeviceRayTracingInvocationReorderPropertiesNV       : return "PhysicalDeviceRayTracingInvocationReorderPropertiesNV";
       case StructureType::ePhysicalDeviceCooperativeVectorFeaturesNV                   : return "PhysicalDeviceCooperativeVectorFeaturesNV";
-      case StructureType::ePhysicalDeviceCooperativeVectorPropertiesNV                 : return "PhysicalDeviceCooperativeVectorPropertiesNV";
-      case StructureType::eCooperativeVectorPropertiesNV                               : return "CooperativeVectorPropertiesNV";
-      case StructureType::eConvertCooperativeVectorMatrixInfoNV                        : return "ConvertCooperativeVectorMatrixInfoNV";
       case StructureType::ePhysicalDeviceExtendedSparseAddressSpaceFeaturesNV          : return "PhysicalDeviceExtendedSparseAddressSpaceFeaturesNV";
       case StructureType::ePhysicalDeviceExtendedSparseAddressSpacePropertiesNV        : return "PhysicalDeviceExtendedSparseAddressSpacePropertiesNV";
       case StructureType::ePhysicalDeviceMutableDescriptorTypeFeaturesEXT              : return "PhysicalDeviceMutableDescriptorTypeFeaturesEXT";
@@ -6214,6 +6209,7 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
       case StructureType::eDataGraphPipelineSessionNeuralStatisticsCreateInfoARM: return "DataGraphPipelineSessionNeuralStatisticsCreateInfoARM";
       case StructureType::ePhysicalDeviceDataGraphNeuralAcceleratorStatisticsFeaturesARM:
         return "PhysicalDeviceDataGraphNeuralAcceleratorStatisticsFeaturesARM";
+      case StructureType::ePhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT     : return "PhysicalDeviceExternalSemaphoreDrmSyncobjFeaturesEXT";
       case StructureType::ePhysicalDevicePrimitiveRestartIndexFeaturesEXT           : return "PhysicalDevicePrimitiveRestartIndexFeaturesEXT";
       case StructureType::ePhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT: return "PhysicalDeviceVertexAddressBindingUnrestrictedFeaturesEXT";
       case StructureType::ePhysicalDeviceMaintenance12FeaturesKHR                   : return "PhysicalDeviceMaintenance12FeaturesKHR";
@@ -6221,6 +6217,11 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
       case StructureType::ePhysicalDeviceImageTilingControlFeaturesEXT              : return "PhysicalDeviceImageTilingControlFeaturesEXT";
       case StructureType::eImageTilingControlCreateInfoEXT                          : return "ImageTilingControlCreateInfoEXT";
       case StructureType::ePhysicalDeviceCooperativeMatrixDecodeVectorFeaturesNV    : return "PhysicalDeviceCooperativeMatrixDecodeVectorFeaturesNV";
+      case StructureType::ePhysicalDeviceCooperativeVectorFeaturesEXT               : return "PhysicalDeviceCooperativeVectorFeaturesEXT";
+      case StructureType::ePhysicalDeviceCooperativeVectorPropertiesEXT             : return "PhysicalDeviceCooperativeVectorPropertiesEXT";
+      case StructureType::eCooperativeVectorPropertiesEXT                           : return "CooperativeVectorPropertiesEXT";
+      case StructureType::eConvertCooperativeVectorMatrixInfoEXT                    : return "ConvertCooperativeVectorMatrixInfoEXT";
+      case StructureType::ePhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT : return "PhysicalDeviceShaderEarlyAndLateFragmentTestsFeaturesEXT";
       case StructureType::ePhysicalDevicePrivateDataBaseHandleFeaturesNV            : return "PhysicalDevicePrivateDataBaseHandleFeaturesNV";
       case StructureType::ePhysicalDeviceInfoPropertiesINTEL                        : return "PhysicalDeviceInfoPropertiesINTEL";
       case StructureType::ePhysicalDeviceBufferDeviceAddressAllocationAlignmentFeaturesVALVE:
@@ -6228,6 +6229,8 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
       case StructureType::ePhysicalDeviceBufferDeviceAddressAllocationAlignmentPropertiesVALVE:
         return "PhysicalDeviceBufferDeviceAddressAllocationAlignmentPropertiesVALVE";
       case StructureType::eBufferDeviceAddressAlignmentAllocateInfoVALVE: return "BufferDeviceAddressAlignmentAllocateInfoVALVE";
+      case StructureType::ePhysicalDeviceYcbcrImageMipmapsFeaturesNV    : return "PhysicalDeviceYcbcrImageMipmapsFeaturesNV";
+      case StructureType::eYcbcrImageMipmapsImageFormatPropertiesNV     : return "YcbcrImageMipmapsImageFormatPropertiesNV";
       case StructureType::ePhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE : return "PhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE";
       case StructureType::eHdrSmpteSt209450GOOGLE                       : return "HdrSmpteSt209450GOOGLE";
       case StructureType::eSurfaceCapabilitiesHdrSmpteSt209450GOOGLE    : return "SurfaceCapabilitiesHdrSmpteSt209450GOOGLE";
@@ -8176,7 +8179,8 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
 #if defined( VK_USE_PLATFORM_FUCHSIA )
       case ExternalSemaphoreHandleTypeFlagBits::eZirconEventFUCHSIA: return "ZirconEventFUCHSIA";
 #endif /*VK_USE_PLATFORM_FUCHSIA*/
-      default: return "invalid ( " + toHexString( static_cast<uint32_t>( value ) ) + " )";
+      case ExternalSemaphoreHandleTypeFlagBits::eDrmSyncobjEXT: return "DrmSyncobjEXT";
+      default                                                 : return "invalid ( " + toHexString( static_cast<uint32_t>( value ) ) + " )";
     }
   }
 
@@ -8394,53 +8398,53 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
   {
     switch ( value )
     {
-      case PipelineStageFlagBits2::eNone                            : return "None";
-      case PipelineStageFlagBits2::eTopOfPipe                       : return "TopOfPipe";
-      case PipelineStageFlagBits2::eDrawIndirect                    : return "DrawIndirect";
-      case PipelineStageFlagBits2::eVertexInput                     : return "VertexInput";
-      case PipelineStageFlagBits2::eVertexShader                    : return "VertexShader";
-      case PipelineStageFlagBits2::eTessellationControlShader       : return "TessellationControlShader";
-      case PipelineStageFlagBits2::eTessellationEvaluationShader    : return "TessellationEvaluationShader";
-      case PipelineStageFlagBits2::eGeometryShader                  : return "GeometryShader";
-      case PipelineStageFlagBits2::eFragmentShader                  : return "FragmentShader";
-      case PipelineStageFlagBits2::eEarlyFragmentTests              : return "EarlyFragmentTests";
-      case PipelineStageFlagBits2::eLateFragmentTests               : return "LateFragmentTests";
-      case PipelineStageFlagBits2::eColorAttachmentOutput           : return "ColorAttachmentOutput";
-      case PipelineStageFlagBits2::eComputeShader                   : return "ComputeShader";
-      case PipelineStageFlagBits2::eAllTransfer                     : return "AllTransfer";
-      case PipelineStageFlagBits2::eBottomOfPipe                    : return "BottomOfPipe";
-      case PipelineStageFlagBits2::eHost                            : return "Host";
-      case PipelineStageFlagBits2::eAllGraphics                     : return "AllGraphics";
-      case PipelineStageFlagBits2::eAllCommands                     : return "AllCommands";
-      case PipelineStageFlagBits2::eCopy                            : return "Copy";
-      case PipelineStageFlagBits2::eResolve                         : return "Resolve";
-      case PipelineStageFlagBits2::eBlit                            : return "Blit";
-      case PipelineStageFlagBits2::eClear                           : return "Clear";
-      case PipelineStageFlagBits2::eIndexInput                      : return "IndexInput";
-      case PipelineStageFlagBits2::eVertexAttributeInput            : return "VertexAttributeInput";
-      case PipelineStageFlagBits2::ePreRasterizationShaders         : return "PreRasterizationShaders";
-      case PipelineStageFlagBits2::eVideoDecodeKHR                  : return "VideoDecodeKHR";
-      case PipelineStageFlagBits2::eVideoEncodeKHR                  : return "VideoEncodeKHR";
-      case PipelineStageFlagBits2::eTransformFeedbackEXT            : return "TransformFeedbackEXT";
-      case PipelineStageFlagBits2::eConditionalRenderingEXT         : return "ConditionalRenderingEXT";
-      case PipelineStageFlagBits2::eCommandPreprocessEXT            : return "CommandPreprocessEXT";
-      case PipelineStageFlagBits2::eFragmentShadingRateAttachmentKHR: return "FragmentShadingRateAttachmentKHR";
-      case PipelineStageFlagBits2::eAccelerationStructureBuildKHR   : return "AccelerationStructureBuildKHR";
-      case PipelineStageFlagBits2::eRayTracingShaderKHR             : return "RayTracingShaderKHR";
-      case PipelineStageFlagBits2::eFragmentDensityProcessEXT       : return "FragmentDensityProcessEXT";
-      case PipelineStageFlagBits2::eTaskShaderEXT                   : return "TaskShaderEXT";
-      case PipelineStageFlagBits2::eMeshShaderEXT                   : return "MeshShaderEXT";
-      case PipelineStageFlagBits2::eSubpassShaderHUAWEI             : return "SubpassShaderHUAWEI";
-      case PipelineStageFlagBits2::eInvocationMaskHUAWEI            : return "InvocationMaskHUAWEI";
-      case PipelineStageFlagBits2::eAccelerationStructureCopyKHR    : return "AccelerationStructureCopyKHR";
-      case PipelineStageFlagBits2::eMicromapBuildEXT                : return "MicromapBuildEXT";
-      case PipelineStageFlagBits2::eClusterCullingShaderHUAWEI      : return "ClusterCullingShaderHUAWEI";
-      case PipelineStageFlagBits2::eOpticalFlowNV                   : return "OpticalFlowNV";
-      case PipelineStageFlagBits2::eConvertCooperativeVectorMatrixNV: return "ConvertCooperativeVectorMatrixNV";
-      case PipelineStageFlagBits2::eDataGraphARM                    : return "DataGraphARM";
-      case PipelineStageFlagBits2::eCopyIndirectKHR                 : return "CopyIndirectKHR";
-      case PipelineStageFlagBits2::eMemoryDecompressionEXT          : return "MemoryDecompressionEXT";
-      default                                                       : return "invalid ( " + toHexString( static_cast<uint32_t>( value ) ) + " )";
+      case PipelineStageFlagBits2::eNone                             : return "None";
+      case PipelineStageFlagBits2::eTopOfPipe                        : return "TopOfPipe";
+      case PipelineStageFlagBits2::eDrawIndirect                     : return "DrawIndirect";
+      case PipelineStageFlagBits2::eVertexInput                      : return "VertexInput";
+      case PipelineStageFlagBits2::eVertexShader                     : return "VertexShader";
+      case PipelineStageFlagBits2::eTessellationControlShader        : return "TessellationControlShader";
+      case PipelineStageFlagBits2::eTessellationEvaluationShader     : return "TessellationEvaluationShader";
+      case PipelineStageFlagBits2::eGeometryShader                   : return "GeometryShader";
+      case PipelineStageFlagBits2::eFragmentShader                   : return "FragmentShader";
+      case PipelineStageFlagBits2::eEarlyFragmentTests               : return "EarlyFragmentTests";
+      case PipelineStageFlagBits2::eLateFragmentTests                : return "LateFragmentTests";
+      case PipelineStageFlagBits2::eColorAttachmentOutput            : return "ColorAttachmentOutput";
+      case PipelineStageFlagBits2::eComputeShader                    : return "ComputeShader";
+      case PipelineStageFlagBits2::eAllTransfer                      : return "AllTransfer";
+      case PipelineStageFlagBits2::eBottomOfPipe                     : return "BottomOfPipe";
+      case PipelineStageFlagBits2::eHost                             : return "Host";
+      case PipelineStageFlagBits2::eAllGraphics                      : return "AllGraphics";
+      case PipelineStageFlagBits2::eAllCommands                      : return "AllCommands";
+      case PipelineStageFlagBits2::eCopy                             : return "Copy";
+      case PipelineStageFlagBits2::eResolve                          : return "Resolve";
+      case PipelineStageFlagBits2::eBlit                             : return "Blit";
+      case PipelineStageFlagBits2::eClear                            : return "Clear";
+      case PipelineStageFlagBits2::eIndexInput                       : return "IndexInput";
+      case PipelineStageFlagBits2::eVertexAttributeInput             : return "VertexAttributeInput";
+      case PipelineStageFlagBits2::ePreRasterizationShaders          : return "PreRasterizationShaders";
+      case PipelineStageFlagBits2::eVideoDecodeKHR                   : return "VideoDecodeKHR";
+      case PipelineStageFlagBits2::eVideoEncodeKHR                   : return "VideoEncodeKHR";
+      case PipelineStageFlagBits2::eTransformFeedbackEXT             : return "TransformFeedbackEXT";
+      case PipelineStageFlagBits2::eConditionalRenderingEXT          : return "ConditionalRenderingEXT";
+      case PipelineStageFlagBits2::eCommandPreprocessEXT             : return "CommandPreprocessEXT";
+      case PipelineStageFlagBits2::eFragmentShadingRateAttachmentKHR : return "FragmentShadingRateAttachmentKHR";
+      case PipelineStageFlagBits2::eAccelerationStructureBuildKHR    : return "AccelerationStructureBuildKHR";
+      case PipelineStageFlagBits2::eRayTracingShaderKHR              : return "RayTracingShaderKHR";
+      case PipelineStageFlagBits2::eFragmentDensityProcessEXT        : return "FragmentDensityProcessEXT";
+      case PipelineStageFlagBits2::eTaskShaderEXT                    : return "TaskShaderEXT";
+      case PipelineStageFlagBits2::eMeshShaderEXT                    : return "MeshShaderEXT";
+      case PipelineStageFlagBits2::eSubpassShaderHUAWEI              : return "SubpassShaderHUAWEI";
+      case PipelineStageFlagBits2::eInvocationMaskHUAWEI             : return "InvocationMaskHUAWEI";
+      case PipelineStageFlagBits2::eAccelerationStructureCopyKHR     : return "AccelerationStructureCopyKHR";
+      case PipelineStageFlagBits2::eMicromapBuildEXT                 : return "MicromapBuildEXT";
+      case PipelineStageFlagBits2::eClusterCullingShaderHUAWEI       : return "ClusterCullingShaderHUAWEI";
+      case PipelineStageFlagBits2::eOpticalFlowNV                    : return "OpticalFlowNV";
+      case PipelineStageFlagBits2::eDataGraphARM                     : return "DataGraphARM";
+      case PipelineStageFlagBits2::eCopyIndirectKHR                  : return "CopyIndirectKHR";
+      case PipelineStageFlagBits2::eMemoryDecompressionEXT           : return "MemoryDecompressionEXT";
+      case PipelineStageFlagBits2::eConvertCooperativeVectorMatrixEXT: return "ConvertCooperativeVectorMatrixEXT";
+      default                                                        : return "invalid ( " + toHexString( static_cast<uint32_t>( value ) ) + " )";
     }
   }
 
@@ -11138,18 +11142,6 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
 
   //=== VK_NV_cooperative_vector ===
 
-  VULKAN_HPP_INLINE VULKAN_HPP_CONSTEXPR_20 std::string to_string( CooperativeVectorMatrixLayoutNV value )
-  {
-    switch ( value )
-    {
-      case CooperativeVectorMatrixLayoutNV::eRowMajor          : return "RowMajor";
-      case CooperativeVectorMatrixLayoutNV::eColumnMajor       : return "ColumnMajor";
-      case CooperativeVectorMatrixLayoutNV::eInferencingOptimal: return "InferencingOptimal";
-      case CooperativeVectorMatrixLayoutNV::eTrainingOptimal   : return "TrainingOptimal";
-      default                                                  : return "invalid ( " + toHexString( static_cast<uint32_t>( value ) ) + " )";
-    }
-  }
-
   VULKAN_HPP_INLINE VULKAN_HPP_CONSTEXPR_20 std::string to_string( ComponentTypeKHR value )
   {
     switch ( value )
@@ -11166,8 +11158,6 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
       case ComponentTypeKHR::eUint32               : return "Uint32";
       case ComponentTypeKHR::eUint64               : return "Uint64";
       case ComponentTypeKHR::eBfloat16             : return "Bfloat16";
-      case ComponentTypeKHR::eSint8PackedNV        : return "Sint8PackedNV";
-      case ComponentTypeKHR::eUint8PackedNV        : return "Uint8PackedNV";
       case ComponentTypeKHR::eFloat8E4M3EXT        : return "Float8E4M3EXT";
       case ComponentTypeKHR::eFloat8E5M2EXT        : return "Float8E5M2EXT";
       case ComponentTypeKHR::eFloat6E2M3EXT        : return "Float6E2M3EXT";
@@ -11175,6 +11165,8 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
       case ComponentTypeKHR::eFloat4E2M1EXT        : return "Float4E2M1EXT";
       case ComponentTypeKHR::eFloat8UnsignedE8M0EXT: return "Float8UnsignedE8M0EXT";
       case ComponentTypeKHR::eMxint8EXT            : return "Mxint8EXT";
+      case ComponentTypeKHR::eSint8PackedEXT       : return "Sint8PackedEXT";
+      case ComponentTypeKHR::eUint8PackedEXT       : return "Uint8PackedEXT";
       default                                      : return "invalid ( " + toHexString( static_cast<uint32_t>( value ) ) + " )";
     }
   }
@@ -12103,6 +12095,20 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
       case ImageTilingControlEXT::eMinSize       : return "MinSize";
       case ImageTilingControlEXT::eMaxPerformance: return "MaxPerformance";
       default                                    : return "invalid ( " + toHexString( static_cast<uint32_t>( value ) ) + " )";
+    }
+  }
+
+  //=== VK_EXT_cooperative_vector ===
+
+  VULKAN_HPP_INLINE VULKAN_HPP_CONSTEXPR_20 std::string to_string( CooperativeVectorMatrixLayoutEXT value )
+  {
+    switch ( value )
+    {
+      case CooperativeVectorMatrixLayoutEXT::eRowMajor          : return "RowMajor";
+      case CooperativeVectorMatrixLayoutEXT::eColumnMajor       : return "ColumnMajor";
+      case CooperativeVectorMatrixLayoutEXT::eInferencingOptimal: return "InferencingOptimal";
+      case CooperativeVectorMatrixLayoutEXT::eTrainingOptimal   : return "TrainingOptimal";
+      default                                                   : return "invalid ( " + toHexString( static_cast<uint32_t>( value ) ) + " )";
     }
   }
 

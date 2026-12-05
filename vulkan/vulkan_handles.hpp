@@ -7924,9 +7924,9 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
     template <typename Dispatch = VULKAN_HPP_DEFAULT_DISPATCHER_TYPE>
     requires( IS_DISPATCHED( vkCmdConvertCooperativeVectorMatrixNV ) )
 #endif
-    void convertCooperativeVectorMatrixNV( uint32_t                                     infoCount,
-                                           ConvertCooperativeVectorMatrixInfoNV const * pInfos,
-                                           Dispatch const & d                           VULKAN_HPP_DEFAULT_DISPATCHER_ASSIGNMENT ) const VULKAN_HPP_NOEXCEPT;
+    void convertCooperativeVectorMatrixNV( uint32_t                                      infoCount,
+                                           ConvertCooperativeVectorMatrixInfoEXT const * pInfos,
+                                           Dispatch const & d                            VULKAN_HPP_DEFAULT_DISPATCHER_ASSIGNMENT ) const VULKAN_HPP_NOEXCEPT;
 #ifndef VULKAN_HPP_DISABLE_ENHANCED_MODE
     // wrapper function for command vkCmdConvertCooperativeVectorMatrixNV, see
     // https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdConvertCooperativeVectorMatrixNV.html
@@ -7937,7 +7937,7 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
     template <typename Dispatch = VULKAN_HPP_DEFAULT_DISPATCHER_TYPE>
     requires( IS_DISPATCHED( vkCmdConvertCooperativeVectorMatrixNV ) )
 #  endif
-    void convertCooperativeVectorMatrixNV( ArrayProxy<ConvertCooperativeVectorMatrixInfoNV const> const & infos,
+    void convertCooperativeVectorMatrixNV( ArrayProxy<ConvertCooperativeVectorMatrixInfoEXT const> const & infos,
                                            Dispatch const & d VULKAN_HPP_DEFAULT_DISPATCHER_ASSIGNMENT ) const VULKAN_HPP_NOEXCEPT;
 #endif /* VULKAN_HPP_DISABLE_ENHANCED_MODE */
 
@@ -8511,6 +8511,34 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
     requires( IS_DISPATCHED( vkCmdSetPrimitiveRestartIndexEXT ) )
 #endif
     void setPrimitiveRestartIndexEXT( uint32_t primitiveRestartIndex, Dispatch const & d VULKAN_HPP_DEFAULT_DISPATCHER_ASSIGNMENT ) const VULKAN_HPP_NOEXCEPT;
+
+    //=== VK_EXT_cooperative_vector ===
+
+    // wrapper function for command vkCmdConvertCooperativeVectorMatrixEXT, see
+    // https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdConvertCooperativeVectorMatrixEXT.html
+#if VULKAN_HPP_CPP_VERSION < 20
+    template <typename Dispatch                                                                            = VULKAN_HPP_DEFAULT_DISPATCHER_TYPE,
+              typename std::enable_if<IS_DISPATCHED( vkCmdConvertCooperativeVectorMatrixEXT ), bool>::type = true>
+#else
+    template <typename Dispatch = VULKAN_HPP_DEFAULT_DISPATCHER_TYPE>
+    requires( IS_DISPATCHED( vkCmdConvertCooperativeVectorMatrixEXT ) )
+#endif
+    void convertCooperativeVectorMatrixEXT( uint32_t                                      infoCount,
+                                            ConvertCooperativeVectorMatrixInfoEXT const * pInfos,
+                                            Dispatch const & d                            VULKAN_HPP_DEFAULT_DISPATCHER_ASSIGNMENT ) const VULKAN_HPP_NOEXCEPT;
+#ifndef VULKAN_HPP_DISABLE_ENHANCED_MODE
+    // wrapper function for command vkCmdConvertCooperativeVectorMatrixEXT, see
+    // https://registry.khronos.org/vulkan/specs/latest/man/html/vkCmdConvertCooperativeVectorMatrixEXT.html
+#  if VULKAN_HPP_CPP_VERSION < 20
+    template <typename Dispatch                                                                            = VULKAN_HPP_DEFAULT_DISPATCHER_TYPE,
+              typename std::enable_if<IS_DISPATCHED( vkCmdConvertCooperativeVectorMatrixEXT ), bool>::type = true>
+#  else
+    template <typename Dispatch = VULKAN_HPP_DEFAULT_DISPATCHER_TYPE>
+    requires( IS_DISPATCHED( vkCmdConvertCooperativeVectorMatrixEXT ) )
+#  endif
+    void convertCooperativeVectorMatrixEXT( ArrayProxy<ConvertCooperativeVectorMatrixInfoEXT const> const & infos,
+                                            Dispatch const & d VULKAN_HPP_DEFAULT_DISPATCHER_ASSIGNMENT ) const VULKAN_HPP_NOEXCEPT;
+#endif /* VULKAN_HPP_DISABLE_ENHANCED_MODE */
 
     operator VkCommandBuffer() const VULKAN_HPP_NOEXCEPT
     {
@@ -24039,7 +24067,7 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
     template <typename Dispatch = VULKAN_HPP_DEFAULT_DISPATCHER_TYPE>
     requires( IS_DISPATCHED( vkConvertCooperativeVectorMatrixNV ) )
 #endif
-    VULKAN_HPP_NODISCARD Result convertCooperativeVectorMatrixNV( ConvertCooperativeVectorMatrixInfoNV const * pInfo,
+    VULKAN_HPP_NODISCARD Result convertCooperativeVectorMatrixNV( ConvertCooperativeVectorMatrixInfoEXT const * pInfo,
                                                                   Dispatch const & d VULKAN_HPP_DEFAULT_DISPATCHER_ASSIGNMENT ) const VULKAN_HPP_NOEXCEPT;
 #ifndef VULKAN_HPP_DISABLE_ENHANCED_MODE
     // wrapper function for command vkConvertCooperativeVectorMatrixNV, see
@@ -24051,8 +24079,9 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
     template <typename Dispatch = VULKAN_HPP_DEFAULT_DISPATCHER_TYPE>
     requires( IS_DISPATCHED( vkConvertCooperativeVectorMatrixNV ) )
 #  endif
-    VULKAN_HPP_NODISCARD Result convertCooperativeVectorMatrixNV( ConvertCooperativeVectorMatrixInfoNV const & info,
-                                                                  Dispatch const & d                           VULKAN_HPP_DEFAULT_DISPATCHER_ASSIGNMENT ) const;
+    VULKAN_HPP_NODISCARD_WHEN_NO_EXCEPTIONS
+      typename ResultValueType<void>::type convertCooperativeVectorMatrixNV( ConvertCooperativeVectorMatrixInfoEXT const & info,
+                                                                             Dispatch const & d VULKAN_HPP_DEFAULT_DISPATCHER_ASSIGNMENT ) const;
 #endif /* VULKAN_HPP_DISABLE_ENHANCED_MODE */
 
     //=== VK_NV_low_latency2 ===
@@ -25355,6 +25384,34 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
     requires( IS_DISPATCHED( vkGetDeviceInternalHandleNV ) )
 #  endif
     VULKAN_HPP_NODISCARD InternalHandleNV getInternalHandleNV( Dispatch const & d VULKAN_HPP_DEFAULT_DISPATCHER_ASSIGNMENT ) const VULKAN_HPP_NOEXCEPT;
+#endif /* VULKAN_HPP_DISABLE_ENHANCED_MODE */
+
+    //=== VK_EXT_cooperative_vector ===
+
+    // wrapper function for command vkConvertCooperativeVectorMatrixEXT, see
+    // https://registry.khronos.org/vulkan/specs/latest/man/html/vkConvertCooperativeVectorMatrixEXT.html
+#if VULKAN_HPP_CPP_VERSION < 20
+    template <typename Dispatch                                                                         = VULKAN_HPP_DEFAULT_DISPATCHER_TYPE,
+              typename std::enable_if<IS_DISPATCHED( vkConvertCooperativeVectorMatrixEXT ), bool>::type = true>
+#else
+    template <typename Dispatch = VULKAN_HPP_DEFAULT_DISPATCHER_TYPE>
+    requires( IS_DISPATCHED( vkConvertCooperativeVectorMatrixEXT ) )
+#endif
+    VULKAN_HPP_NODISCARD Result convertCooperativeVectorMatrixEXT( ConvertCooperativeVectorMatrixInfoEXT const * pInfo,
+                                                                   Dispatch const & d VULKAN_HPP_DEFAULT_DISPATCHER_ASSIGNMENT ) const VULKAN_HPP_NOEXCEPT;
+#ifndef VULKAN_HPP_DISABLE_ENHANCED_MODE
+    // wrapper function for command vkConvertCooperativeVectorMatrixEXT, see
+    // https://registry.khronos.org/vulkan/specs/latest/man/html/vkConvertCooperativeVectorMatrixEXT.html
+#  if VULKAN_HPP_CPP_VERSION < 20
+    template <typename Dispatch                                                                         = VULKAN_HPP_DEFAULT_DISPATCHER_TYPE,
+              typename std::enable_if<IS_DISPATCHED( vkConvertCooperativeVectorMatrixEXT ), bool>::type = true>
+#  else
+    template <typename Dispatch = VULKAN_HPP_DEFAULT_DISPATCHER_TYPE>
+    requires( IS_DISPATCHED( vkConvertCooperativeVectorMatrixEXT ) )
+#  endif
+    VULKAN_HPP_NODISCARD_WHEN_NO_EXCEPTIONS
+      typename ResultValueType<void>::type convertCooperativeVectorMatrixEXT( ConvertCooperativeVectorMatrixInfoEXT const & info,
+                                                                              Dispatch const & d VULKAN_HPP_DEFAULT_DISPATCHER_ASSIGNMENT ) const;
 #endif /* VULKAN_HPP_DISABLE_ENHANCED_MODE */
 
     operator VkDevice() const VULKAN_HPP_NOEXCEPT
@@ -29950,41 +30007,41 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
     template <typename Dispatch = VULKAN_HPP_DEFAULT_DISPATCHER_TYPE>
     requires( IS_DISPATCHED( vkGetPhysicalDeviceCooperativeVectorPropertiesNV ) )
 #endif
-    VULKAN_HPP_NODISCARD Result getCooperativeVectorPropertiesNV( uint32_t *                      pPropertyCount,
-                                                                  CooperativeVectorPropertiesNV * pProperties,
+    VULKAN_HPP_NODISCARD Result getCooperativeVectorPropertiesNV( uint32_t *                       pPropertyCount,
+                                                                  CooperativeVectorPropertiesEXT * pProperties,
                                                                   Dispatch const & d VULKAN_HPP_DEFAULT_DISPATCHER_ASSIGNMENT ) const VULKAN_HPP_NOEXCEPT;
 #ifndef VULKAN_HPP_DISABLE_ENHANCED_MODE
     // wrapper function for command vkGetPhysicalDeviceCooperativeVectorPropertiesNV, see
     // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetPhysicalDeviceCooperativeVectorPropertiesNV.html
 #  if VULKAN_HPP_CPP_VERSION < 20
     template <
-      typename CooperativeVectorPropertiesNVAllocator = std::allocator<CooperativeVectorPropertiesNV>,
-      typename Dispatch                               = VULKAN_HPP_DEFAULT_DISPATCHER_TYPE,
-      typename std::enable_if<std::is_same<typename CooperativeVectorPropertiesNVAllocator::value_type, CooperativeVectorPropertiesNV>::value, int>::type = 0,
+      typename CooperativeVectorPropertiesEXTAllocator = std::allocator<CooperativeVectorPropertiesEXT>,
+      typename Dispatch                                = VULKAN_HPP_DEFAULT_DISPATCHER_TYPE,
+      typename std::enable_if<std::is_same<typename CooperativeVectorPropertiesEXTAllocator::value_type, CooperativeVectorPropertiesEXT>::value, int>::type = 0,
       typename std::enable_if<IS_DISPATCHED( vkGetPhysicalDeviceCooperativeVectorPropertiesNV ), bool>::type = true>
 #  else
-    template <IsAllocator<CooperativeVectorPropertiesNV> CooperativeVectorPropertiesNVAllocator = std::allocator<CooperativeVectorPropertiesNV>,
-              typename Dispatch                                                                 = VULKAN_HPP_DEFAULT_DISPATCHER_TYPE>
+    template <IsAllocator<CooperativeVectorPropertiesEXT> CooperativeVectorPropertiesEXTAllocator = std::allocator<CooperativeVectorPropertiesEXT>,
+              typename Dispatch                                                                   = VULKAN_HPP_DEFAULT_DISPATCHER_TYPE>
     requires( IS_DISPATCHED( vkGetPhysicalDeviceCooperativeVectorPropertiesNV ) )
 #  endif
-    VULKAN_HPP_NODISCARD typename ResultValueType<std::vector<CooperativeVectorPropertiesNV, CooperativeVectorPropertiesNVAllocator>>::type
+    VULKAN_HPP_NODISCARD typename ResultValueType<std::vector<CooperativeVectorPropertiesEXT, CooperativeVectorPropertiesEXTAllocator>>::type
       getCooperativeVectorPropertiesNV( Dispatch const & d VULKAN_HPP_DEFAULT_DISPATCHER_ASSIGNMENT ) const;
     // wrapper function for command vkGetPhysicalDeviceCooperativeVectorPropertiesNV, see
     // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetPhysicalDeviceCooperativeVectorPropertiesNV.html
 #  if VULKAN_HPP_CPP_VERSION < 20
     template <
-      typename CooperativeVectorPropertiesNVAllocator = std::allocator<CooperativeVectorPropertiesNV>,
-      typename Dispatch                               = VULKAN_HPP_DEFAULT_DISPATCHER_TYPE,
-      typename std::enable_if<std::is_same<typename CooperativeVectorPropertiesNVAllocator::value_type, CooperativeVectorPropertiesNV>::value, int>::type = 0,
+      typename CooperativeVectorPropertiesEXTAllocator = std::allocator<CooperativeVectorPropertiesEXT>,
+      typename Dispatch                                = VULKAN_HPP_DEFAULT_DISPATCHER_TYPE,
+      typename std::enable_if<std::is_same<typename CooperativeVectorPropertiesEXTAllocator::value_type, CooperativeVectorPropertiesEXT>::value, int>::type = 0,
       typename std::enable_if<IS_DISPATCHED( vkGetPhysicalDeviceCooperativeVectorPropertiesNV ), bool>::type = true>
 #  else
-    template <IsAllocator<CooperativeVectorPropertiesNV> CooperativeVectorPropertiesNVAllocator = std::allocator<CooperativeVectorPropertiesNV>,
-              typename Dispatch                                                                 = VULKAN_HPP_DEFAULT_DISPATCHER_TYPE>
+    template <IsAllocator<CooperativeVectorPropertiesEXT> CooperativeVectorPropertiesEXTAllocator = std::allocator<CooperativeVectorPropertiesEXT>,
+              typename Dispatch                                                                   = VULKAN_HPP_DEFAULT_DISPATCHER_TYPE>
     requires( IS_DISPATCHED( vkGetPhysicalDeviceCooperativeVectorPropertiesNV ) )
 #  endif
-    VULKAN_HPP_NODISCARD typename ResultValueType<std::vector<CooperativeVectorPropertiesNV, CooperativeVectorPropertiesNVAllocator>>::type
-      getCooperativeVectorPropertiesNV( CooperativeVectorPropertiesNVAllocator const & cooperativeVectorPropertiesNVAllocator,
-                                        Dispatch const & d                             VULKAN_HPP_DEFAULT_DISPATCHER_ASSIGNMENT ) const;
+    VULKAN_HPP_NODISCARD typename ResultValueType<std::vector<CooperativeVectorPropertiesEXT, CooperativeVectorPropertiesEXTAllocator>>::type
+      getCooperativeVectorPropertiesNV( CooperativeVectorPropertiesEXTAllocator const & cooperativeVectorPropertiesEXTAllocator,
+                                        Dispatch const & d                              VULKAN_HPP_DEFAULT_DISPATCHER_ASSIGNMENT ) const;
 #endif /* VULKAN_HPP_DISABLE_ENHANCED_MODE */
 
     //=== VK_KHR_cooperative_matrix ===
@@ -30530,6 +30587,54 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
     requires( IS_DISPATCHED( vkGetPhysicalDeviceInternalHandleNV ) )
 #  endif
     VULKAN_HPP_NODISCARD InternalHandleNV getInternalHandleNV( Dispatch const & d VULKAN_HPP_DEFAULT_DISPATCHER_ASSIGNMENT ) const VULKAN_HPP_NOEXCEPT;
+#endif /* VULKAN_HPP_DISABLE_ENHANCED_MODE */
+
+    //=== VK_EXT_cooperative_vector ===
+
+    // wrapper function for command vkGetPhysicalDeviceCooperativeVectorPropertiesEXT, see
+    // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetPhysicalDeviceCooperativeVectorPropertiesEXT.html
+#if VULKAN_HPP_CPP_VERSION < 20
+    template <typename Dispatch                                                                                       = VULKAN_HPP_DEFAULT_DISPATCHER_TYPE,
+              typename std::enable_if<IS_DISPATCHED( vkGetPhysicalDeviceCooperativeVectorPropertiesEXT ), bool>::type = true>
+#else
+    template <typename Dispatch = VULKAN_HPP_DEFAULT_DISPATCHER_TYPE>
+    requires( IS_DISPATCHED( vkGetPhysicalDeviceCooperativeVectorPropertiesEXT ) )
+#endif
+    VULKAN_HPP_NODISCARD Result getCooperativeVectorPropertiesEXT( uint32_t *                       pPropertyCount,
+                                                                   CooperativeVectorPropertiesEXT * pProperties,
+                                                                   Dispatch const & d VULKAN_HPP_DEFAULT_DISPATCHER_ASSIGNMENT ) const VULKAN_HPP_NOEXCEPT;
+#ifndef VULKAN_HPP_DISABLE_ENHANCED_MODE
+    // wrapper function for command vkGetPhysicalDeviceCooperativeVectorPropertiesEXT, see
+    // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetPhysicalDeviceCooperativeVectorPropertiesEXT.html
+#  if VULKAN_HPP_CPP_VERSION < 20
+    template <
+      typename CooperativeVectorPropertiesEXTAllocator = std::allocator<CooperativeVectorPropertiesEXT>,
+      typename Dispatch                                = VULKAN_HPP_DEFAULT_DISPATCHER_TYPE,
+      typename std::enable_if<std::is_same<typename CooperativeVectorPropertiesEXTAllocator::value_type, CooperativeVectorPropertiesEXT>::value, int>::type = 0,
+      typename std::enable_if<IS_DISPATCHED( vkGetPhysicalDeviceCooperativeVectorPropertiesEXT ), bool>::type = true>
+#  else
+    template <IsAllocator<CooperativeVectorPropertiesEXT> CooperativeVectorPropertiesEXTAllocator = std::allocator<CooperativeVectorPropertiesEXT>,
+              typename Dispatch                                                                   = VULKAN_HPP_DEFAULT_DISPATCHER_TYPE>
+    requires( IS_DISPATCHED( vkGetPhysicalDeviceCooperativeVectorPropertiesEXT ) )
+#  endif
+    VULKAN_HPP_NODISCARD typename ResultValueType<std::vector<CooperativeVectorPropertiesEXT, CooperativeVectorPropertiesEXTAllocator>>::type
+      getCooperativeVectorPropertiesEXT( Dispatch const & d VULKAN_HPP_DEFAULT_DISPATCHER_ASSIGNMENT ) const;
+    // wrapper function for command vkGetPhysicalDeviceCooperativeVectorPropertiesEXT, see
+    // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetPhysicalDeviceCooperativeVectorPropertiesEXT.html
+#  if VULKAN_HPP_CPP_VERSION < 20
+    template <
+      typename CooperativeVectorPropertiesEXTAllocator = std::allocator<CooperativeVectorPropertiesEXT>,
+      typename Dispatch                                = VULKAN_HPP_DEFAULT_DISPATCHER_TYPE,
+      typename std::enable_if<std::is_same<typename CooperativeVectorPropertiesEXTAllocator::value_type, CooperativeVectorPropertiesEXT>::value, int>::type = 0,
+      typename std::enable_if<IS_DISPATCHED( vkGetPhysicalDeviceCooperativeVectorPropertiesEXT ), bool>::type = true>
+#  else
+    template <IsAllocator<CooperativeVectorPropertiesEXT> CooperativeVectorPropertiesEXTAllocator = std::allocator<CooperativeVectorPropertiesEXT>,
+              typename Dispatch                                                                   = VULKAN_HPP_DEFAULT_DISPATCHER_TYPE>
+    requires( IS_DISPATCHED( vkGetPhysicalDeviceCooperativeVectorPropertiesEXT ) )
+#  endif
+    VULKAN_HPP_NODISCARD typename ResultValueType<std::vector<CooperativeVectorPropertiesEXT, CooperativeVectorPropertiesEXTAllocator>>::type
+      getCooperativeVectorPropertiesEXT( CooperativeVectorPropertiesEXTAllocator const & cooperativeVectorPropertiesEXTAllocator,
+                                         Dispatch const & d                              VULKAN_HPP_DEFAULT_DISPATCHER_ASSIGNMENT ) const;
 #endif /* VULKAN_HPP_DISABLE_ENHANCED_MODE */
 
     operator VkPhysicalDevice() const VULKAN_HPP_NOEXCEPT

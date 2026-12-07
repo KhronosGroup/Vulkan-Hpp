@@ -17,19 +17,18 @@
 // unknown compiler... just ignore the warnings for yourselves ;)
 #endif
 
-
 #ifdef VULKAN_HPP_USE_CXX_MODULE
 import vulkan;
 #else
-# include <vulkan/vulkan.hpp>
-  VULKAN_HPP_DEFAULT_DISPATCH_LOADER_DYNAMIC_STORAGE
+#  include <vulkan/vulkan.hpp>
+VULKAN_HPP_DEFAULT_DISPATCH_LOADER_DYNAMIC_STORAGE
 #endif
 
 int main()
 {
   vk::PhysicalDevice physicalDevice;
 
-  auto features = physicalDevice.getFeatures2<vk::PhysicalDeviceFeatures2, vk::PhysicalDevicePortabilitySubsetFeaturesKHR>();
-  auto properties = physicalDevice.getProperties2<vk::PhysicalDeviceProperties2, vk::PhysicalDevicePortabilitySubsetPropertiesKHR>();
+  auto features   = physicalDevice.getFeatures2<vk::PhysicalDeviceFeatures2, vk::PhysicalDeviceShaderEnqueueFeaturesAMDX>();
+  auto properties = physicalDevice.getProperties2<vk::PhysicalDeviceProperties2, vk::PhysicalDeviceShaderEnqueuePropertiesAMDX>();
   return 0;
 }

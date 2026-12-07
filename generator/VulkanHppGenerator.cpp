@@ -5954,17 +5954,6 @@ std::string VulkanHppGenerator::generateDestroyCommand( std::string const & name
       destroyCommandString.replace( pos, commandName.length(), shortenedName );
       pos = destroyCommandString.find( commandName, pos );
     }
-    // we need to remove the default argument for the first argument, to prevent ambiguities!
-    assert( 1 < command.params.size() );
-    pos = destroyCommandString.find( command.params[1].name );  // skip the standard version of the function
-    assert( pos != std::string::npos );
-    pos = destroyCommandString.find( command.params[1].name, pos + 1 );  // get the argument to destroy in the advanced version
-    assert( pos != std::string::npos );
-    pos = destroyCommandString.find( " VULKAN_HPP_DEFAULT_ASSIGNMENT( {} )", pos );
-    if ( pos != std::string::npos )
-    {
-      destroyCommandString.erase( pos, strlen( " VULKAN_HPP_DEFAULT_ASSIGNMENT( {} )" ) );
-    }
     return "\n" + destroyCommandString;
   }
   return "";
@@ -13042,15 +13031,9 @@ bool VulkanHppGenerator::isDestructor( std::string const & commandName ) const
   }
   else if ( commandName.starts_with( "vkFree" ) )
   {
-#if !defined( NDEBUG )
-    if ( commandName != "vkFreeMemory" )
-    {
-      std::string handleName = "Vk" + commandName.substr( 6 );
-      assert( containsByName( m_vkxml.types.handles, handleName ) ||
-              ( handleName.ends_with( "s" ) && containsByName( m_vkxml.types.handles, stripPostfix( handleName, "s" ) ) ) );
-    }
-#endif
-    return true;
+    std::string handleName = ( commandName == "vkFreeMemory" ) ? "VkDeviceMemory" : ( "Vk" + commandName.substr( 6 ) );
+    return containsByName( m_vkxml.types.handles, handleName ) ||
+           ( handleName.ends_with( "s" ) && containsByName( m_vkxml.types.handles, stripPostfix( handleName, "s" ) ) );
   }
   else if ( commandName.starts_with( "vkRelease" ) )
   {
@@ -13480,9 +13463,15 @@ void VulkanHppGenerator::registerDeleter( Command const & command )
     keyHandleIt->second.childrenHandles.insert( command.params[valueIndex].type.name );
 
     auto handleIt = m_handles.find( command.params[valueIndex].type.name );
-    assert( handleIt != m_handles.end() );
-    handleIt->second.deleteCommand  = command.name;
-    handleIt->second.destructorType = key;
+    if ( handleIt != m_handles.end() )
+    {
+      handleIt->second.deleteCommand  = command.name;
+      handleIt->second.destructorType = key;
+    }
+    else
+    {
+      assert( command.name == "vkFreeEXT" );
+    }
   }
 }
 

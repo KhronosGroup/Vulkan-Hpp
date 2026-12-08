@@ -17,7 +17,7 @@ export module vulkan;
 
 import std;
 
-VULKAN_HPP_STATIC_ASSERT( VK_HEADER_VERSION == 369, "Wrong VK_HEADER_VERSION!" );
+VULKAN_HPP_STATIC_ASSERT( VK_HEADER_VERSION == 370, "Wrong VK_HEADER_VERSION!" );
 
 #include "vulkan/vulkan.hpp"
 #include "vulkan/vulkan_extension_inspection.hpp"
@@ -1326,4 +1326,9 @@ export {
 
   //=== VK_EXT_primitive_restart_index ===
   using ::PFN_vkCmdSetPrimitiveRestartIndexEXT;
+
+  //=== VK_EXT_cooperative_vector ===
+  using ::PFN_vkCmdConvertCooperativeVectorMatrixEXT;
+  using ::PFN_vkConvertCooperativeVectorMatrixEXT;
+  using ::PFN_vkGetPhysicalDeviceCooperativeVectorPropertiesEXT;
 }

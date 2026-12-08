@@ -126,7 +126,9 @@ struct TypeEnum
   std::map<std::string, int> aliases    = {};
   std::string                bitwidth   = {};
   std::string                category   = {};
+  bool                       noDiscard  = {};
   std::set<std::string>      requiredBy = {};
+  std::string                requires_  = {};
   std::vector<EnumValue>     values     = {};
   int                        xmlLine    = {};
 };

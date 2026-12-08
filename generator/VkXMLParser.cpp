@@ -115,13 +115,13 @@ Tags                          parseTags( tinyxml2::XMLElement const * element );
 std::string                   parseText( tinyxml2::XMLElement const * element );
 Type                          parseType( tinyxml2::XMLElement const * element );
 TypeBaseType                  parseTypeBaseType( tinyxml2::XMLElement const * element, std::map<std::string, std::string> const & attributes );
-BitmaskVariant                parseTypeBitmask( tinyxml2::XMLElement const * element, std::map<std::string, std::string> const & attributes, std::string const & api );
-TypeDefine                    parseTypeDefine( tinyxml2::XMLElement const * element, std::map<std::string, std::string> const & attributes );
-EnumVariant                   parseTypeEnum( tinyxml2::XMLElement const * element, std::map<std::string, std::string> const & attributes );
-TypeFuncPointer               parseTypeFuncPointer( tinyxml2::XMLElement const * element, std::map<std::string, std::string> const & attributes );
-HandleVariant                 parseTypeHandle( tinyxml2::XMLElement const * element, std::map<std::string, std::string> const & attributes );
-StructVariant parseTypeStruct( tinyxml2::XMLElement const * element, std::map<std::string, std::string> const & attributes, std::string const & api );
-UnionVariant  parseTypeUnion( tinyxml2::XMLElement const * element, std::map<std::string, std::string> const & attributes );
+BitmaskVariant  parseTypeBitmask( tinyxml2::XMLElement const * element, std::map<std::string, std::string> const & attributes, std::string const & api );
+TypeDefine      parseTypeDefine( tinyxml2::XMLElement const * element, std::map<std::string, std::string> const & attributes );
+EnumVariant     parseTypeEnum( tinyxml2::XMLElement const * element, std::map<std::string, std::string> const & attributes );
+TypeFuncPointer parseTypeFuncPointer( tinyxml2::XMLElement const * element, std::map<std::string, std::string> const & attributes );
+HandleVariant   parseTypeHandle( tinyxml2::XMLElement const * element, std::map<std::string, std::string> const & attributes );
+StructVariant   parseTypeStruct( tinyxml2::XMLElement const * element, std::map<std::string, std::string> const & attributes, std::string const & api );
+UnionVariant    parseTypeUnion( tinyxml2::XMLElement const * element, std::map<std::string, std::string> const & attributes );
 std::pair<Types, std::set<std::string>> parseTypes( tinyxml2::XMLElement const * element, std::string const & api );
 TypeVariant                             parseTypesType( tinyxml2::XMLElement const * element, std::string const & api );
 UnionMember                             parseUnionMember( tinyxml2::XMLElement const * element );
@@ -3871,6 +3871,10 @@ Vkxml parseRegistry( tinyxml2::XMLElement const * element, std::string const & a
   for ( auto const & e : vkxml.types.enums )
   {
     checkForError( "vk.xml", !e.requiredBy.empty(), e.xmlLine, "enum <" + e.name + "> is not required by any type" );
+    checkForError( "vk.xml",
+                   e.requires_.empty() || containsByName( vkxml.types.defines, e.requires_ ),
+                   e.xmlLine,
+                   "enum <" + e.name + "> requires unknown define <" + e.requires_ + ">" );
   }
   for ( auto const & funcPointer : vkxml.types.funcPointers )
   {
@@ -5143,7 +5147,8 @@ EnumVariant parseTypeEnum( tinyxml2::XMLElement const * element, std::map<std::s
   else
   {
     int const line = element->GetLineNum();
-    checkAttributes( "vk.xml", line, attributes, { { "category", { "enum" } }, { "name", {} } }, {} );
+    checkAttributes(
+      "vk.xml", line, attributes, { { "category", { "enum" } }, { "name", {} } }, { { "nodiscard", { "true" } }, { "requires", { "VKAPI_NODISCARD" } } } );
     checkElements( "vk.xml", line, getChildElements( element ), {} );
 
     TypeEnum typeEnum{ .xmlLine = line };
@@ -5153,6 +5158,16 @@ EnumVariant parseTypeEnum( tinyxml2::XMLElement const * element, std::map<std::s
       {
         checkNoList( "vk.xml", attribute.second, line );
         typeEnum.name = attribute.second;
+      }
+      else if ( attribute.first == "nodiscard" )
+      {
+        checkNoList( "vk.xml", attribute.second, line );
+        typeEnum.noDiscard = ( attribute.second == "true" );
+      }
+      else if ( attribute.first == "requires" )
+      {
+        checkNoList( "vk.xml", attribute.second, line );
+        typeEnum.requires_ = attribute.second;
       }
     }
 

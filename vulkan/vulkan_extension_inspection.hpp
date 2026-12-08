@@ -208,9 +208,6 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
                                                             "VK_EXT_validation_cache",
                                                             "VK_EXT_descriptor_indexing",
                                                             "VK_EXT_shader_viewport_index_layer",
-#if defined( VK_ENABLE_BETA_EXTENSIONS )
-                                                            "VK_KHR_portability_subset",
-#endif /*VK_ENABLE_BETA_EXTENSIONS*/
                                                             "VK_NV_shading_rate_image",
                                                             "VK_NV_ray_tracing",
                                                             "VK_NV_representative_fragment_test",
@@ -556,14 +553,18 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
                                                             "VK_VALVE_shader_mixed_float_dot_product",
                                                             "VK_SEC_throttle_hint",
                                                             "VK_ARM_data_graph_neural_accelerator_statistics",
+                                                            "VK_EXT_external_semaphore_drm_syncobj",
                                                             "VK_EXT_primitive_restart_index",
                                                             "VK_EXT_vertex_address_binding_unrestricted",
                                                             "VK_KHR_maintenance12",
                                                             "VK_EXT_image_tiling_control",
                                                             "VK_NV_cooperative_matrix_decode_vector",
+                                                            "VK_EXT_cooperative_vector",
+                                                            "VK_EXT_shader_early_and_late_fragment_tests",
                                                             "VK_NV_private_data_base_handle",
                                                             "VK_INTEL_device_info",
                                                             "VK_VALVE_buffer_device_address_allocation_alignment",
+                                                            "VK_NV_ycbcr_image_mipmaps",
                                                             "VK_GOOGLE_hdr_smpte_st_209450_metadata" };
     return deviceExtensions;
   }
@@ -1267,17 +1268,7 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
               "VK_KHR_get_physical_device_properties2",
               "VK_KHR_maintenance3",
             } } },
-          { "VK_VERSION_1_1", { {} } } } }
-#if defined( VK_ENABLE_BETA_EXTENSIONS )
-      ,
-      { "VK_KHR_portability_subset",
-        { { "VK_VERSION_1_0",
-            { {
-              "VK_KHR_get_physical_device_properties2",
-            } } },
-          { "VK_VERSION_1_1", { {} } } } }
-#endif /*VK_ENABLE_BETA_EXTENSIONS*/
-      ,
+          { "VK_VERSION_1_1", { {} } } } },
       { "VK_NV_shading_rate_image",
         { { "VK_VERSION_1_0",
             { {
@@ -3337,6 +3328,12 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
               "VK_KHR_get_physical_device_properties2",
             } } },
           { "VK_VERSION_1_1", { {} } } } },
+      { "VK_EXT_external_semaphore_drm_syncobj",
+        { { "VK_VERSION_1_0",
+            { {
+              "VK_KHR_timeline_semaphore",
+            } } },
+          { "VK_VERSION_1_2", { {} } } } },
       { "VK_EXT_primitive_restart_index",
         { { "VK_VERSION_1_0",
             { {
@@ -3365,6 +3362,18 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
             { {
               "VK_NV_cooperative_matrix2",
             } } } } },
+      { "VK_EXT_cooperative_vector",
+        { { "VK_VERSION_1_1",
+            { {
+              "VK_KHR_vulkan_memory_model",
+            } } },
+          { "VK_VERSION_1_2", { {} } } } },
+      { "VK_EXT_shader_early_and_late_fragment_tests",
+        { { "VK_VERSION_1_0",
+            { {
+              "VK_KHR_get_physical_device_properties2",
+            } } },
+          { "VK_VERSION_1_1", { {} } } } },
       { "VK_NV_private_data_base_handle",
         { { "VK_VERSION_1_0",
             { {
@@ -3383,6 +3392,12 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
               "VK_KHR_buffer_device_address",
             } } },
           { "VK_VERSION_1_2", { {} } } } },
+      { "VK_NV_ycbcr_image_mipmaps",
+        { { "VK_VERSION_1_0",
+            { {
+              "VK_KHR_sampler_ycbcr_conversion",
+            } } },
+          { "VK_VERSION_1_1", { {} } } } },
       { "VK_GOOGLE_hdr_smpte_st_209450_metadata",
         { { "VK_VERSION_1_0",
             { {
@@ -3548,6 +3563,7 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
                                                                            { "VK_EXT_pipeline_protected_access", "VK_VERSION_1_4" },
                                                                            { "VK_KHR_maintenance5", "VK_VERSION_1_4" },
                                                                            { "VK_NV_ray_tracing_invocation_reorder", "VK_EXT_ray_tracing_invocation_reorder" },
+                                                                           { "VK_NV_cooperative_vector", "VK_EXT_cooperative_vector" },
                                                                            { "VK_EXT_pipeline_library_group_handles", "VK_KHR_pipeline_library_group_handles" },
                                                                            { "VK_KHR_vertex_attribute_divisor", "VK_VERSION_1_4" },
                                                                            { "VK_KHR_load_store_op_none", "VK_VERSION_1_4" },
@@ -4094,6 +4110,10 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
     {
       return "VK_EXT_ray_tracing_invocation_reorder";
     }
+    if ( extension == "VK_NV_cooperative_vector" )
+    {
+      return "VK_EXT_cooperative_vector";
+    }
     if ( extension == "VK_EXT_pipeline_library_group_handles" )
     {
       return "VK_KHR_pipeline_library_group_handles";
@@ -4221,15 +4241,11 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
            ( extension == "VK_NV_fill_rectangle" ) || ( extension == "VK_NV_shader_sm_builtins" ) || ( extension == "VK_EXT_post_depth_coverage" ) ||
            ( extension == "VK_KHR_sampler_ycbcr_conversion" ) || ( extension == "VK_KHR_bind_memory2" ) ||
            ( extension == "VK_EXT_image_drm_format_modifier" ) || ( extension == "VK_EXT_validation_cache" ) || ( extension == "VK_EXT_descriptor_indexing" ) ||
-           ( extension == "VK_EXT_shader_viewport_index_layer" )
-#if defined( VK_ENABLE_BETA_EXTENSIONS )
-        || ( extension == "VK_KHR_portability_subset" )
-#endif /*VK_ENABLE_BETA_EXTENSIONS*/
-        || ( extension == "VK_NV_shading_rate_image" ) || ( extension == "VK_NV_ray_tracing" ) || ( extension == "VK_NV_representative_fragment_test" ) ||
-           ( extension == "VK_KHR_maintenance3" ) || ( extension == "VK_KHR_draw_indirect_count" ) || ( extension == "VK_EXT_filter_cubic" ) ||
-           ( extension == "VK_QCOM_render_pass_shader_resolve" ) || ( extension == "VK_QCOM_cooperative_matrix_conversion" ) ||
-           ( extension == "VK_QCOM_elapsed_timer_query" ) || ( extension == "VK_EXT_global_priority" ) ||
-           ( extension == "VK_KHR_shader_subgroup_extended_types" ) || ( extension == "VK_KHR_8bit_storage" ) ||
+           ( extension == "VK_EXT_shader_viewport_index_layer" ) || ( extension == "VK_NV_shading_rate_image" ) || ( extension == "VK_NV_ray_tracing" ) ||
+           ( extension == "VK_NV_representative_fragment_test" ) || ( extension == "VK_KHR_maintenance3" ) || ( extension == "VK_KHR_draw_indirect_count" ) ||
+           ( extension == "VK_EXT_filter_cubic" ) || ( extension == "VK_QCOM_render_pass_shader_resolve" ) ||
+           ( extension == "VK_QCOM_cooperative_matrix_conversion" ) || ( extension == "VK_QCOM_elapsed_timer_query" ) ||
+           ( extension == "VK_EXT_global_priority" ) || ( extension == "VK_KHR_shader_subgroup_extended_types" ) || ( extension == "VK_KHR_8bit_storage" ) ||
            ( extension == "VK_EXT_external_memory_host" ) || ( extension == "VK_AMD_buffer_marker" ) || ( extension == "VK_KHR_shader_atomic_int64" ) ||
            ( extension == "VK_KHR_shader_clock" ) || ( extension == "VK_AMD_pipeline_compiler_control" ) || ( extension == "VK_EXT_calibrated_timestamps" ) ||
            ( extension == "VK_AMD_shader_core_properties" ) || ( extension == "VK_KHR_video_decode_h265" ) || ( extension == "VK_KHR_global_priority" ) ||
@@ -4394,10 +4410,12 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
            ( extension == "VK_NV_internal_handle" ) || ( extension == "VK_KHR_extended_flags" ) || ( extension == "VK_ARM_cooperative_matrix_layouts" ) ||
            ( extension == "VK_EXT_shader_ocp_microscaling_types" ) || ( extension == "VK_VALVE_shader_mixed_float_dot_product" ) ||
            ( extension == "VK_SEC_throttle_hint" ) || ( extension == "VK_ARM_data_graph_neural_accelerator_statistics" ) ||
-           ( extension == "VK_EXT_primitive_restart_index" ) || ( extension == "VK_EXT_vertex_address_binding_unrestricted" ) ||
-           ( extension == "VK_KHR_maintenance12" ) || ( extension == "VK_EXT_image_tiling_control" ) ||
-           ( extension == "VK_NV_cooperative_matrix_decode_vector" ) || ( extension == "VK_NV_private_data_base_handle" ) ||
-           ( extension == "VK_INTEL_device_info" ) || ( extension == "VK_VALVE_buffer_device_address_allocation_alignment" ) ||
+           ( extension == "VK_EXT_external_semaphore_drm_syncobj" ) || ( extension == "VK_EXT_primitive_restart_index" ) ||
+           ( extension == "VK_EXT_vertex_address_binding_unrestricted" ) || ( extension == "VK_KHR_maintenance12" ) ||
+           ( extension == "VK_EXT_image_tiling_control" ) || ( extension == "VK_NV_cooperative_matrix_decode_vector" ) ||
+           ( extension == "VK_EXT_cooperative_vector" ) || ( extension == "VK_EXT_shader_early_and_late_fragment_tests" ) ||
+           ( extension == "VK_NV_private_data_base_handle" ) || ( extension == "VK_INTEL_device_info" ) ||
+           ( extension == "VK_VALVE_buffer_device_address_allocation_alignment" ) || ( extension == "VK_NV_ycbcr_image_mipmaps" ) ||
            ( extension == "VK_GOOGLE_hdr_smpte_st_209450_metadata" );
   }
 
@@ -4522,10 +4540,11 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
            ( extension == "VK_KHR_maintenance4" ) || ( extension == "VK_KHR_shader_subgroup_rotate" ) || ( extension == "VK_EXT_depth_clamp_zero_one" ) ||
            ( extension == "VK_QCOM_fragment_density_map_offset" ) || ( extension == "VK_NV_copy_memory_indirect" ) ||
            ( extension == "VK_NV_memory_decompression" ) || ( extension == "VK_EXT_pipeline_protected_access" ) || ( extension == "VK_KHR_maintenance5" ) ||
-           ( extension == "VK_NV_ray_tracing_invocation_reorder" ) || ( extension == "VK_EXT_pipeline_library_group_handles" ) ||
-           ( extension == "VK_KHR_vertex_attribute_divisor" ) || ( extension == "VK_KHR_load_store_op_none" ) ||
-           ( extension == "VK_KHR_shader_float_controls2" ) || ( extension == "VK_KHR_index_type_uint8" ) || ( extension == "VK_KHR_line_rasterization" ) ||
-           ( extension == "VK_KHR_shader_expect_assume" ) || ( extension == "VK_KHR_maintenance6" ) || ( extension == "VK_EXT_vertex_attribute_robustness" );
+           ( extension == "VK_NV_ray_tracing_invocation_reorder" ) || ( extension == "VK_NV_cooperative_vector" ) ||
+           ( extension == "VK_EXT_pipeline_library_group_handles" ) || ( extension == "VK_KHR_vertex_attribute_divisor" ) ||
+           ( extension == "VK_KHR_load_store_op_none" ) || ( extension == "VK_KHR_shader_float_controls2" ) || ( extension == "VK_KHR_index_type_uint8" ) ||
+           ( extension == "VK_KHR_line_rasterization" ) || ( extension == "VK_KHR_shader_expect_assume" ) || ( extension == "VK_KHR_maintenance6" ) ||
+           ( extension == "VK_EXT_vertex_attribute_robustness" );
   }
 }  // namespace VULKAN_HPP_NAMESPACE
 

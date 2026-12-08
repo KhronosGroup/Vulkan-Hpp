@@ -3107,6 +3107,30 @@ int main()
     commandBuffer.setPrimitiveRestartEnable( primitiveRestartEnable );
   }
 
+  // Promoted from VK_KHR_map_memory2
+  {
+    vk::Device        device;
+    vk::MemoryMapInfo memoryMapInfo;
+    void *            pData  = nullptr;
+    vk::Result        result = device.mapMemory2( &memoryMapInfo, &pData );
+  }
+  {
+    vk::Device        device;
+    vk::MemoryMapInfo memoryMapInfo;
+    void *            pData = device.mapMemory2( memoryMapInfo );
+  }
+
+  {
+    vk::Device          device;
+    vk::MemoryUnmapInfo memoryUnmapInfo;
+    vk::Result          result = device.unmapMemory2( &memoryUnmapInfo );
+  }
+  {
+    vk::Device          device;
+    vk::MemoryUnmapInfo memoryUnmapInfo;
+    device.unmapMemory2( memoryUnmapInfo );
+  }
+
 #if 0
   {
     vk::PhysicalDevice physicalDevice;

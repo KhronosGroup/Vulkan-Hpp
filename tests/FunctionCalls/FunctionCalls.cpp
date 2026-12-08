@@ -3131,6 +3131,46 @@ int main()
     device.unmapMemory2( memoryUnmapInfo );
   }
 
+  // Promoted from VK_KHR_maintenance5
+  {
+    vk::Device                     device;
+    vk::DeviceImageSubresourceInfo imageSubresourceInfo;
+    vk::SubresourceLayout2         subresourceLayout2;
+    device.getImageSubresourceLayout( &imageSubresourceInfo, &subresourceLayout2 );
+  }
+  {
+    vk::Device                     device;
+    vk::DeviceImageSubresourceInfo imageSubresourceInfo;
+    vk::SubresourceLayout2         subresourceLayout2 = device.getImageSubresourceLayout( imageSubresourceInfo );
+  }
+  {
+    vk::Device                                                                device;
+    vk::DeviceImageSubresourceInfo                                            imageSubresourceInfo;
+    vk::StructureChain<vk::SubresourceLayout2, vk::SubresourceHostMemcpySize> subresourceLayoutChain =
+      device.getImageSubresourceLayout<vk::SubresourceLayout2, vk::SubresourceHostMemcpySize>( imageSubresourceInfo );
+  }
+
+  {
+    vk::Device             device;
+    vk::Image              image;
+    vk::ImageSubresource2  imageSubresource2;
+    vk::SubresourceLayout2 subresourceLayout2;
+    device.getImageSubresourceLayout2( image, &imageSubresource2, &subresourceLayout2 );
+  }
+  {
+    vk::Device             device;
+    vk::Image              image;
+    vk::ImageSubresource2  imageSubresource2;
+    vk::SubresourceLayout2 subresourceLayout2 = device.getImageSubresourceLayout2( image, imageSubresource2 );
+  }
+  {
+    vk::Device                                                                device;
+    vk::Image                                                                 image;
+    vk::ImageSubresource2                                                     imageSubresource2;
+    vk::StructureChain<vk::SubresourceLayout2, vk::SubresourceHostMemcpySize> subresourceLayoutChain =
+      device.getImageSubresourceLayout2<vk::SubresourceLayout2, vk::SubresourceHostMemcpySize>( image, imageSubresource2 );
+  }
+
 #if 0
   {
     vk::PhysicalDevice physicalDevice;

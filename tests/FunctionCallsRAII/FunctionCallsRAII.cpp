@@ -1661,5 +1661,30 @@ int main()
     device.unmapMemory2( memoryUnmapInfo );
   }
 
+  // Promoted from VK_KHR_maintenance5
+  {
+    vk::raii::Device               device = nullptr;
+    vk::DeviceImageSubresourceInfo imageSubresourceInfo;
+    vk::SubresourceLayout2         subresourceLayout2 = device.getImageSubresourceLayout( imageSubresourceInfo );
+  }
+  {
+    vk::raii::Device                                                          device = nullptr;
+    vk::DeviceImageSubresourceInfo                                            imageSubresourceInfo;
+    vk::StructureChain<vk::SubresourceLayout2, vk::SubresourceHostMemcpySize> subresourceLayoutChain =
+      device.getImageSubresourceLayout<vk::SubresourceLayout2, vk::SubresourceHostMemcpySize>( imageSubresourceInfo );
+  }
+
+  {
+    vk::raii::Image        image = nullptr;
+    vk::ImageSubresource2  imageSubresource2;
+    vk::SubresourceLayout2 subresourceLayout2 = image.getSubresourceLayout2( imageSubresource2 );
+  }
+  {
+    vk::raii::Image                                                           image = nullptr;
+    vk::ImageSubresource2                                                     imageSubresource2;
+    vk::StructureChain<vk::SubresourceLayout2, vk::SubresourceHostMemcpySize> subresourceLayoutChain =
+      image.getSubresourceLayout2<vk::SubresourceLayout2, vk::SubresourceHostMemcpySize>( imageSubresource2 );
+  }
+
   return 0;
 }

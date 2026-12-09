@@ -29,13 +29,19 @@ jobs:
         brew update && brew install -y clang-format
         
     - name: Update Submodules
+      id: update_submodules
       run: |
+        pinned_commit=$(git rev-parse HEAD:Vulkan-Headers)
         cd Vulkan-Headers
         git fetch --all --tags
         VK_HEADER_GIT_TAG=$(git describe --always --tags $(git rev-list --tags) | grep 'v[0-9]\.' | head -n1)
         echo "New revision of Vulkan-Headers: $VK_HEADER_GIT_TAG"
-        git checkout $VK_HEADER_GIT_TAG
-        echo "VK_HEADER_GIT_TAG=$VK_HEADER_GIT_TAG" >> $GITHUB_ENV
+        git checkout "$VK_HEADER_GIT_TAG"
+        echo "VK_HEADER_GIT_TAG=$VK_HEADER_GIT_TAG" >> "$GITHUB_ENV"
+        selected_commit=$(git rev-parse HEAD)
+        if [ "$pinned_commit" != "$selected_commit" ]; then
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+        fi
 
     - name: Configure CMake
       run: cmake -B ${{github.workspace}}/build
@@ -48,26 +54,13 @@ jobs:
     - name: Build
       run: cmake --build ${{github.workspace}}/build --config ${{matrix.build_type}}
 
-    - name: Commit changes
-      run: |
-        git config user.name "GitHub"
-        git config user.email "noreply@github.com"
-        git add Vulkan-Headers vulkan
-        rm -rf build
-        git fetch --all --tags
-        if [ -z $(git tag | grep $VK_HEADER_GIT_TAG) ]
-        then
-          echo "Creating commit for new tag: $VK_HEADER_GIT_TAG"
-          git commit -m "Update Vulkan-Headers to $VK_HEADER_GIT_TAG" || echo 'No commit necessary!'
-        else
-          echo "Tag already exists: $VK_HEADER_GIT_TAG"
-        fi
-        git stash
-        git clean -xf
-
     - name: Create Pull Request
+      if: steps.update_submodules.outputs.changed == 'true'
       uses: peter-evans/create-pull-request@v8
       with:
+        add-paths: |
+          Vulkan-Headers
+          vulkan
         commit-message: Update Vulkan-Headers to ${{ env.VK_HEADER_GIT_TAG }}
         title: Update Vulkan-Headers to ${{ env.VK_HEADER_GIT_TAG }}
         branch: update-vulkan-headers-pr

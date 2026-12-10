@@ -1686,5 +1686,30 @@ int main()
       image.getSubresourceLayout2<vk::SubresourceLayout2, vk::SubresourceHostMemcpySize>( imageSubresource2 );
   }
 
+  // Promoted (as optional feature) from VK_EXT_host_image_copy
+  {
+    vk::raii::Device          device = nullptr;
+    vk::CopyMemoryToImageInfo copyMemoryToImageInfo;
+    device.copyMemoryToImage( copyMemoryToImageInfo );
+  }
+
+  {
+    vk::raii::Device          device = nullptr;
+    vk::CopyImageToMemoryInfo copyImageToMemoryInfo;
+    device.copyImageToMemory( copyImageToMemoryInfo );
+  }
+
+  {
+    vk::raii::Device         device = nullptr;
+    vk::CopyImageToImageInfo copyImageToImageInfo;
+    device.copyImageToImage( copyImageToImageInfo );
+  }
+
+  {
+    vk::raii::Device                               device = nullptr;
+    std::vector<vk::HostImageLayoutTransitionInfo> hostImageLayoutTransitionInfos;
+    device.transitionImageLayout( hostImageLayoutTransitionInfos );
+  }
+
   return 0;
 }

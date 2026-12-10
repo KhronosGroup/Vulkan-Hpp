@@ -3171,6 +3171,51 @@ int main()
       device.getImageSubresourceLayout2<vk::SubresourceLayout2, vk::SubresourceHostMemcpySize>( image, imageSubresource2 );
   }
 
+  // Promoted (as optional feature) from VK_EXT_host_image_copy
+  {
+    vk::Device                device;
+    vk::CopyMemoryToImageInfo copyMemoryToImageInfo;
+    vk::Result                result = device.copyMemoryToImage( &copyMemoryToImageInfo );
+  }
+  {
+    vk::Device                device;
+    vk::CopyMemoryToImageInfo copyMemoryToImageInfo;
+    device.copyMemoryToImage( copyMemoryToImageInfo );
+  }
+
+  {
+    vk::Device                device;
+    vk::CopyImageToMemoryInfo copyImageToMemoryInfo;
+    vk::Result                result = device.copyImageToMemory( &copyImageToMemoryInfo );
+  }
+  {
+    vk::Device                device;
+    vk::CopyImageToMemoryInfo copyImageToMemoryInfo;
+    device.copyImageToMemory( copyImageToMemoryInfo );
+  }
+
+  {
+    vk::Device               device;
+    vk::CopyImageToImageInfo copyImageToImageInfo;
+    vk::Result               result = device.copyImageToImage( &copyImageToImageInfo );
+  }
+  {
+    vk::Device               device;
+    vk::CopyImageToImageInfo copyImageToImageInfo;
+    device.copyImageToImage( copyImageToImageInfo );
+  }
+
+  {
+    vk::Device                                     device;
+    std::vector<vk::HostImageLayoutTransitionInfo> hostImageLayoutTransitionInfos;
+    vk::Result result = device.transitionImageLayout( static_cast<uint32_t>( hostImageLayoutTransitionInfos.size() ), hostImageLayoutTransitionInfos.data() );
+  }
+  {
+    vk::Device                                     device;
+    std::vector<vk::HostImageLayoutTransitionInfo> hostImageLayoutTransitionInfos;
+    device.transitionImageLayout( hostImageLayoutTransitionInfos );
+  }
+
 #if 0
   {
     vk::PhysicalDevice physicalDevice;

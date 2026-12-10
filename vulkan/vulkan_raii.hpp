@@ -6180,117 +6180,92 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
       static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
     };
 
-    // wrapper class for handle VkAccelerationStructureKHR, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkAccelerationStructureKHR.html
-    class AccelerationStructureKHR
+    // wrapper class for handle VkQueue, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkQueue.html
+    class Queue
     {
     public:
-      using CType   = VkAccelerationStructureKHR;
-      using CppType = VULKAN_HPP_NAMESPACE::AccelerationStructureKHR;
+      using CType   = VkQueue;
+      using CppType = VULKAN_HPP_NAMESPACE::Queue;
 
-      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eAccelerationStructureKHR;
-      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eAccelerationStructureKHR;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eQueue;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eQueue;
 
     public:
 #  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      AccelerationStructureKHR( Device const &                             device,
-                                AccelerationStructureCreateInfoKHR const & createInfo,
-                                Optional<AllocationCallbacks const>        allocator = nullptr )
+      Queue( Device const & device, uint32_t queueFamilyIndex, uint32_t queueIndex )
       {
-        *this = device.createAccelerationStructureKHR( createInfo, allocator );
+        *this = device.getQueue( queueFamilyIndex, queueIndex );
       }
 #  endif
 
 #  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      AccelerationStructureKHR( Device const &                              device,
-                                AccelerationStructureCreateInfo2KHR const & createInfo,
-                                Optional<AllocationCallbacks const>         allocator = nullptr )
+      Queue( Device const & device, DeviceQueueInfo2 const & queueInfo )
       {
-        *this = device.createAccelerationStructure2KHR( createInfo, allocator );
+        *this = device.getQueue2( queueInfo );
       }
 #  endif
 
-      AccelerationStructureKHR( Device const &                      device,
-                                VkAccelerationStructureKHR          accelerationStructure,
-                                Optional<AllocationCallbacks const> allocator = nullptr )
-        : m_device( device )
-        , m_accelerationStructureKHR( accelerationStructure )
-        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
-        , m_dispatcher( device.getDispatcher() )
-      {
-      }
+      Queue( Device const & device, VkQueue queue ) : m_queue( queue ), m_dispatcher( device.getDispatcher() ) {}
 
-      AccelerationStructureKHR( std::nullptr_t ) {}
+      Queue( std::nullptr_t ) {}
 
-      ~AccelerationStructureKHR()
+      ~Queue()
       {
         clear();
       }
 
-      AccelerationStructureKHR()                                   = delete;
-      AccelerationStructureKHR( AccelerationStructureKHR const & ) = delete;
+      Queue() = delete;
 
-      AccelerationStructureKHR( AccelerationStructureKHR && rhs ) VULKAN_HPP_NOEXCEPT
-        : m_device( exchange( rhs.m_device, {} ) )
-        , m_accelerationStructureKHR( exchange( rhs.m_accelerationStructureKHR, {} ) )
-        , m_allocator( exchange( rhs.m_allocator, {} ) )
+      Queue( Queue const & rhs ) : m_queue( rhs.m_queue ), m_dispatcher( rhs.m_dispatcher ) {}
+
+      Queue( Queue && rhs ) VULKAN_HPP_NOEXCEPT
+        : m_queue( exchange( rhs.m_queue, {} ) )
         , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
       {
       }
 
-      AccelerationStructureKHR & operator=( AccelerationStructureKHR const & ) = delete;
+      Queue & operator=( Queue const & rhs )
+      {
+        m_queue      = rhs.m_queue;
+        m_dispatcher = rhs.m_dispatcher;
+        return *this;
+      }
 
-      AccelerationStructureKHR & operator=( AccelerationStructureKHR && rhs ) VULKAN_HPP_NOEXCEPT
+      Queue & operator=( Queue && rhs ) VULKAN_HPP_NOEXCEPT
       {
         if ( this != &rhs )
         {
-          std::swap( m_device, rhs.m_device );
-          std::swap( m_accelerationStructureKHR, rhs.m_accelerationStructureKHR );
-          std::swap( m_allocator, rhs.m_allocator );
+          std::swap( m_queue, rhs.m_queue );
           std::swap( m_dispatcher, rhs.m_dispatcher );
         }
         return *this;
       }
 
-      VULKAN_HPP_NAMESPACE::AccelerationStructureKHR const & operator*() const & VULKAN_HPP_NOEXCEPT
+      VULKAN_HPP_NAMESPACE::Queue const & operator*() const & VULKAN_HPP_NOEXCEPT
       {
-        return m_accelerationStructureKHR;
+        return m_queue;
       }
 
-      VULKAN_HPP_NAMESPACE::AccelerationStructureKHR const && operator*() const && VULKAN_HPP_NOEXCEPT
+      VULKAN_HPP_NAMESPACE::Queue const && operator*() const && VULKAN_HPP_NOEXCEPT
       {
-        return std::move( m_accelerationStructureKHR );
+        return std::move( m_queue );
       }
 
-      operator VULKAN_HPP_NAMESPACE::AccelerationStructureKHR() const VULKAN_HPP_NOEXCEPT
+      operator VULKAN_HPP_NAMESPACE::Queue() const VULKAN_HPP_NOEXCEPT
       {
-        return m_accelerationStructureKHR;
+        return m_queue;
       }
 
       void clear() VULKAN_HPP_NOEXCEPT
       {
-        if ( m_accelerationStructureKHR )
-        {
-          getDispatcher()->vkDestroyAccelerationStructureKHR( static_cast<VkDevice>( m_device ),
-                                                              static_cast<VkAccelerationStructureKHR>( m_accelerationStructureKHR ),
-                                                              reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
-        }
-        m_device                   = nullptr;
-        m_accelerationStructureKHR = nullptr;
-        m_allocator                = nullptr;
-        m_dispatcher               = nullptr;
-      }
-
-      VULKAN_HPP_NAMESPACE::AccelerationStructureKHR release()
-      {
-        m_device     = nullptr;
-        m_allocator  = nullptr;
+        m_queue      = nullptr;
         m_dispatcher = nullptr;
-        return exchange( m_accelerationStructureKHR, nullptr );
       }
 
-      VULKAN_HPP_NAMESPACE::Device getDevice() const
+      VULKAN_HPP_NAMESPACE::Queue release()
       {
-        return m_device;
+        m_dispatcher = nullptr;
+        return exchange( m_queue, nullptr );
       }
 
       detail::DeviceDispatcher const * getDispatcher() const
@@ -6299,584 +6274,99 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
         return m_dispatcher;
       }
 
-      void swap( AccelerationStructureKHR & rhs ) VULKAN_HPP_NOEXCEPT
+      void swap( Queue & rhs ) VULKAN_HPP_NOEXCEPT
       {
-        std::swap( m_device, rhs.m_device );
-        std::swap( m_accelerationStructureKHR, rhs.m_accelerationStructureKHR );
-        std::swap( m_allocator, rhs.m_allocator );
-        std::swap( m_dispatcher, rhs.m_dispatcher );
-      }
-
-    private:
-      VULKAN_HPP_NAMESPACE::Device                   m_device                   = {};
-      VULKAN_HPP_NAMESPACE::AccelerationStructureKHR m_accelerationStructureKHR = {};
-      AllocationCallbacks const *                    m_allocator                = {};
-      detail::DeviceDispatcher const *               m_dispatcher               = nullptr;
-    };
-
-    template <>
-    struct isVulkanRAIIHandleType<AccelerationStructureKHR>
-    {
-      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
-    };
-
-    // wrapper class for handle VkAccelerationStructureNV, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkAccelerationStructureNV.html
-    class AccelerationStructureNV
-    {
-    public:
-      using CType   = VkAccelerationStructureNV;
-      using CppType = VULKAN_HPP_NAMESPACE::AccelerationStructureNV;
-
-      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eAccelerationStructureNV;
-      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eAccelerationStructureNV;
-
-    public:
-#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      AccelerationStructureNV( Device const &                            device,
-                               AccelerationStructureCreateInfoNV const & createInfo,
-                               Optional<AllocationCallbacks const>       allocator = nullptr )
-      {
-        *this = device.createAccelerationStructureNV( createInfo, allocator );
-      }
-#  endif
-
-      AccelerationStructureNV( Device const & device, VkAccelerationStructureNV accelerationStructure, Optional<AllocationCallbacks const> allocator = nullptr )
-        : m_device( device )
-        , m_accelerationStructureNV( accelerationStructure )
-        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
-        , m_dispatcher( device.getDispatcher() )
-      {
-      }
-
-      AccelerationStructureNV( std::nullptr_t ) {}
-
-      ~AccelerationStructureNV()
-      {
-        clear();
-      }
-
-      AccelerationStructureNV()                                  = delete;
-      AccelerationStructureNV( AccelerationStructureNV const & ) = delete;
-
-      AccelerationStructureNV( AccelerationStructureNV && rhs ) VULKAN_HPP_NOEXCEPT
-        : m_device( exchange( rhs.m_device, {} ) )
-        , m_accelerationStructureNV( exchange( rhs.m_accelerationStructureNV, {} ) )
-        , m_allocator( exchange( rhs.m_allocator, {} ) )
-        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
-      {
-      }
-
-      AccelerationStructureNV & operator=( AccelerationStructureNV const & ) = delete;
-
-      AccelerationStructureNV & operator=( AccelerationStructureNV && rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        if ( this != &rhs )
-        {
-          std::swap( m_device, rhs.m_device );
-          std::swap( m_accelerationStructureNV, rhs.m_accelerationStructureNV );
-          std::swap( m_allocator, rhs.m_allocator );
-          std::swap( m_dispatcher, rhs.m_dispatcher );
-        }
-        return *this;
-      }
-
-      VULKAN_HPP_NAMESPACE::AccelerationStructureNV const & operator*() const & VULKAN_HPP_NOEXCEPT
-      {
-        return m_accelerationStructureNV;
-      }
-
-      VULKAN_HPP_NAMESPACE::AccelerationStructureNV const && operator*() const && VULKAN_HPP_NOEXCEPT
-      {
-        return std::move( m_accelerationStructureNV );
-      }
-
-      operator VULKAN_HPP_NAMESPACE::AccelerationStructureNV() const VULKAN_HPP_NOEXCEPT
-      {
-        return m_accelerationStructureNV;
-      }
-
-      void clear() VULKAN_HPP_NOEXCEPT
-      {
-        if ( m_accelerationStructureNV )
-        {
-          getDispatcher()->vkDestroyAccelerationStructureNV( static_cast<VkDevice>( m_device ),
-                                                             static_cast<VkAccelerationStructureNV>( m_accelerationStructureNV ),
-                                                             reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
-        }
-        m_device                  = nullptr;
-        m_accelerationStructureNV = nullptr;
-        m_allocator               = nullptr;
-        m_dispatcher              = nullptr;
-      }
-
-      VULKAN_HPP_NAMESPACE::AccelerationStructureNV release()
-      {
-        m_device     = nullptr;
-        m_allocator  = nullptr;
-        m_dispatcher = nullptr;
-        return exchange( m_accelerationStructureNV, nullptr );
-      }
-
-      VULKAN_HPP_NAMESPACE::Device getDevice() const
-      {
-        return m_device;
-      }
-
-      detail::DeviceDispatcher const * getDispatcher() const
-      {
-        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
-        return m_dispatcher;
-      }
-
-      void swap( AccelerationStructureNV & rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        std::swap( m_device, rhs.m_device );
-        std::swap( m_accelerationStructureNV, rhs.m_accelerationStructureNV );
-        std::swap( m_allocator, rhs.m_allocator );
-        std::swap( m_dispatcher, rhs.m_dispatcher );
-      }
-
-      //=== VK_NV_ray_tracing ===
-
-      // wrapper function for command vkGetAccelerationStructureHandleNV, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetAccelerationStructureHandleNV.html
-      VULKAN_HPP_NODISCARD Result getHandle( size_t dataSize, void * pData ) const VULKAN_HPP_NOEXCEPT;
-
-      // wrapper function for command vkGetAccelerationStructureHandleNV, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetAccelerationStructureHandleNV.html
-      template <typename DataType>
-      VULKAN_HPP_NODISCARD typename ResultValueType<std::vector<DataType>>::type getHandle( size_t dataSize ) const;
-
-      // wrapper function for command vkGetAccelerationStructureHandleNV, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetAccelerationStructureHandleNV.html
-      template <typename DataType>
-      VULKAN_HPP_NODISCARD typename ResultValueType<DataType>::type getHandle() const;
-
-    private:
-      VULKAN_HPP_NAMESPACE::Device                  m_device                  = {};
-      VULKAN_HPP_NAMESPACE::AccelerationStructureNV m_accelerationStructureNV = {};
-      AllocationCallbacks const *                   m_allocator               = {};
-      detail::DeviceDispatcher const *              m_dispatcher              = nullptr;
-    };
-
-    template <>
-    struct isVulkanRAIIHandleType<AccelerationStructureNV>
-    {
-      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
-    };
-
-    // wrapper class for handle VkBuffer, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkBuffer.html
-    class Buffer
-    {
-    public:
-      using CType   = VkBuffer;
-      using CppType = VULKAN_HPP_NAMESPACE::Buffer;
-
-      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eBuffer;
-      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eBuffer;
-
-    public:
-#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      Buffer( Device const & device, BufferCreateInfo const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
-      {
-        *this = device.createBuffer( createInfo, allocator );
-      }
-#  endif
-
-      Buffer( Device const & device, VkBuffer buffer, Optional<AllocationCallbacks const> allocator = nullptr )
-        : m_device( device ), m_buffer( buffer ), m_allocator( static_cast<const AllocationCallbacks *>( allocator ) ), m_dispatcher( device.getDispatcher() )
-      {
-      }
-
-      Buffer( std::nullptr_t ) {}
-
-      ~Buffer()
-      {
-        clear();
-      }
-
-      Buffer()                 = delete;
-      Buffer( Buffer const & ) = delete;
-
-      Buffer( Buffer && rhs ) VULKAN_HPP_NOEXCEPT
-        : m_device( exchange( rhs.m_device, {} ) )
-        , m_buffer( exchange( rhs.m_buffer, {} ) )
-        , m_allocator( exchange( rhs.m_allocator, {} ) )
-        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
-      {
-      }
-
-      Buffer & operator=( Buffer const & ) = delete;
-
-      Buffer & operator=( Buffer && rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        if ( this != &rhs )
-        {
-          std::swap( m_device, rhs.m_device );
-          std::swap( m_buffer, rhs.m_buffer );
-          std::swap( m_allocator, rhs.m_allocator );
-          std::swap( m_dispatcher, rhs.m_dispatcher );
-        }
-        return *this;
-      }
-
-      VULKAN_HPP_NAMESPACE::Buffer const & operator*() const & VULKAN_HPP_NOEXCEPT
-      {
-        return m_buffer;
-      }
-
-      VULKAN_HPP_NAMESPACE::Buffer const && operator*() const && VULKAN_HPP_NOEXCEPT
-      {
-        return std::move( m_buffer );
-      }
-
-      operator VULKAN_HPP_NAMESPACE::Buffer() const VULKAN_HPP_NOEXCEPT
-      {
-        return m_buffer;
-      }
-
-      void clear() VULKAN_HPP_NOEXCEPT
-      {
-        if ( m_buffer )
-        {
-          getDispatcher()->vkDestroyBuffer(
-            static_cast<VkDevice>( m_device ), static_cast<VkBuffer>( m_buffer ), reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
-        }
-        m_device     = nullptr;
-        m_buffer     = nullptr;
-        m_allocator  = nullptr;
-        m_dispatcher = nullptr;
-      }
-
-      VULKAN_HPP_NAMESPACE::Buffer release()
-      {
-        m_device     = nullptr;
-        m_allocator  = nullptr;
-        m_dispatcher = nullptr;
-        return exchange( m_buffer, nullptr );
-      }
-
-      VULKAN_HPP_NAMESPACE::Device getDevice() const
-      {
-        return m_device;
-      }
-
-      detail::DeviceDispatcher const * getDispatcher() const
-      {
-        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
-        return m_dispatcher;
-      }
-
-      void swap( Buffer & rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        std::swap( m_device, rhs.m_device );
-        std::swap( m_buffer, rhs.m_buffer );
-        std::swap( m_allocator, rhs.m_allocator );
+        std::swap( m_queue, rhs.m_queue );
         std::swap( m_dispatcher, rhs.m_dispatcher );
       }
 
       //=== VK_VERSION_1_0 ===
 
-      // wrapper function for command vkBindBufferMemory, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkBindBufferMemory.html
-      typename ResultValueType<void>::type bindMemory( VULKAN_HPP_NAMESPACE::DeviceMemory memory, DeviceSize memoryOffset ) const;
+      // wrapper function for command vkQueueSubmit, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkQueueSubmit.html
+      typename ResultValueType<void>::type submit( ArrayProxy<SubmitInfo const> const & submits,
+                                                   VULKAN_HPP_NAMESPACE::Fence fence    VULKAN_HPP_DEFAULT_ASSIGNMENT( {} ) ) const;
 
-      // wrapper function for command vkGetBufferMemoryRequirements, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetBufferMemoryRequirements.html
-      VULKAN_HPP_NODISCARD MemoryRequirements getMemoryRequirements() const VULKAN_HPP_NOEXCEPT;
+      // wrapper function for command vkQueueWaitIdle, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkQueueWaitIdle.html
+      typename ResultValueType<void>::type waitIdle() const;
 
-    protected:
-      Buffer( VULKAN_HPP_NAMESPACE::Device     device,
-              VULKAN_HPP_NAMESPACE::Buffer     buffer,
-              AllocationCallbacks const *      allocator,
-              detail::DeviceDispatcher const * dispatcher ) VULKAN_HPP_NOEXCEPT
-        : m_device( exchange( device, {} ) )
-        , m_buffer( exchange( buffer, {} ) )
-        , m_allocator( exchange( allocator, {} ) )
-        , m_dispatcher( exchange( dispatcher, nullptr ) )
-      {
-      }
+      // wrapper function for command vkQueueBindSparse, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkQueueBindSparse.html
+      typename ResultValueType<void>::type bindSparse( ArrayProxy<BindSparseInfo const> const & bindInfo,
+                                                       VULKAN_HPP_NAMESPACE::Fence fence        VULKAN_HPP_DEFAULT_ASSIGNMENT( {} ) ) const;
+
+      //=== VK_VERSION_1_3 ===
+
+      // wrapper function for command vkQueueSubmit2, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkQueueSubmit2.html
+      typename ResultValueType<void>::type submit2( ArrayProxy<SubmitInfo2 const> const & submits,
+                                                    VULKAN_HPP_NAMESPACE::Fence fence     VULKAN_HPP_DEFAULT_ASSIGNMENT( {} ) ) const;
+
+      //=== VK_KHR_swapchain ===
+
+      // wrapper function for command vkQueuePresentKHR, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkQueuePresentKHR.html
+      VULKAN_HPP_NODISCARD Result presentKHR( PresentInfoKHR const & presentInfo ) const;
+
+      //=== VK_EXT_debug_utils ===
+
+      // wrapper function for command vkQueueBeginDebugUtilsLabelEXT, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkQueueBeginDebugUtilsLabelEXT.html
+      void beginDebugUtilsLabelEXT( DebugUtilsLabelEXT const & labelInfo ) const VULKAN_HPP_NOEXCEPT;
+
+      // wrapper function for command vkQueueEndDebugUtilsLabelEXT, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkQueueEndDebugUtilsLabelEXT.html
+      void endDebugUtilsLabelEXT() const VULKAN_HPP_NOEXCEPT;
+
+      // wrapper function for command vkQueueInsertDebugUtilsLabelEXT, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkQueueInsertDebugUtilsLabelEXT.html
+      void insertDebugUtilsLabelEXT( DebugUtilsLabelEXT const & labelInfo ) const VULKAN_HPP_NOEXCEPT;
+
+      //=== VK_NV_device_diagnostic_checkpoints ===
+
+      // wrapper function for command vkGetQueueCheckpointDataNV, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetQueueCheckpointDataNV.html
+      VULKAN_HPP_NODISCARD std::vector<CheckpointDataNV> getCheckpointDataNV() const;
+
+      // wrapper function for command vkGetQueueCheckpointData2NV, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetQueueCheckpointData2NV.html
+      VULKAN_HPP_NODISCARD std::vector<CheckpointData2NV> getCheckpointData2NV() const;
+
+      //=== VK_INTEL_performance_query ===
+
+      // wrapper function for command vkQueueSetPerformanceConfigurationINTEL, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkQueueSetPerformanceConfigurationINTEL.html
+      typename ResultValueType<void>::type setPerformanceConfigurationINTEL( VULKAN_HPP_NAMESPACE::PerformanceConfigurationINTEL configuration ) const;
+
+      //=== VK_QCOM_queue_perf_hint ===
+
+      // wrapper function for command vkQueueSetPerfHintQCOM, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkQueueSetPerfHintQCOM.html
+      typename ResultValueType<void>::type setPerfHintQCOM( PerfHintInfoQCOM const & perfHintInfo ) const;
+
+      //=== VK_NV_low_latency ===
+
+      // wrapper function for command vkQueueNotifyOutOfBandLegacyNV, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkQueueNotifyOutOfBandLegacyNV.html
+      void notifyOutOfBandLegacyNV( uint32_t queueType ) const VULKAN_HPP_NOEXCEPT;
+
+      //=== VK_KHR_synchronization2 ===
+
+      // wrapper function for command vkQueueSubmit2KHR, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkQueueSubmit2KHR.html
+      typename ResultValueType<void>::type submit2KHR( ArrayProxy<SubmitInfo2 const> const & submits,
+                                                       VULKAN_HPP_NAMESPACE::Fence fence     VULKAN_HPP_DEFAULT_ASSIGNMENT( {} ) ) const;
+
+      //=== VK_NV_low_latency2 ===
+
+      // wrapper function for command vkQueueNotifyOutOfBandNV, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkQueueNotifyOutOfBandNV.html
+      void notifyOutOfBandNV( OutOfBandQueueTypeInfoNV const & queueTypeInfo ) const VULKAN_HPP_NOEXCEPT;
+
+      //=== VK_NV_internal_handle ===
+
+      // wrapper function for command vkGetQueueInternalHandleNV, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetQueueInternalHandleNV.html
+      VULKAN_HPP_NODISCARD InternalHandleNV getInternalHandleNV() const VULKAN_HPP_NOEXCEPT;
 
     private:
-      VULKAN_HPP_NAMESPACE::Device     m_device     = {};
-      VULKAN_HPP_NAMESPACE::Buffer     m_buffer     = {};
-      AllocationCallbacks const *      m_allocator  = {};
+      VULKAN_HPP_NAMESPACE::Queue      m_queue      = {};
       detail::DeviceDispatcher const * m_dispatcher = nullptr;
     };
 
     template <>
-    struct isVulkanRAIIHandleType<Buffer>
-    {
-      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
-    };
-
-    // wrapper class for handle VkBufferCollectionFUCHSIA, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkBufferCollectionFUCHSIA.html
-#  if defined( VK_USE_PLATFORM_FUCHSIA )
-    class BufferCollectionFUCHSIA
-    {
-    public:
-      using CType   = VkBufferCollectionFUCHSIA;
-      using CppType = VULKAN_HPP_NAMESPACE::BufferCollectionFUCHSIA;
-
-      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eBufferCollectionFUCHSIA;
-      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eBufferCollectionFUCHSIA;
-
-    public:
-#    if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      BufferCollectionFUCHSIA( Device const &                            device,
-                               BufferCollectionCreateInfoFUCHSIA const & createInfo,
-                               Optional<AllocationCallbacks const>       allocator = nullptr )
-      {
-        *this = device.createBufferCollectionFUCHSIA( createInfo, allocator );
-      }
-#    endif
-
-      BufferCollectionFUCHSIA( Device const & device, VkBufferCollectionFUCHSIA collection, Optional<AllocationCallbacks const> allocator = nullptr )
-        : m_device( device )
-        , m_bufferCollectionFUCHSIA( collection )
-        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
-        , m_dispatcher( device.getDispatcher() )
-      {
-      }
-
-      BufferCollectionFUCHSIA( std::nullptr_t ) {}
-
-      ~BufferCollectionFUCHSIA()
-      {
-        clear();
-      }
-
-      BufferCollectionFUCHSIA()                                  = delete;
-      BufferCollectionFUCHSIA( BufferCollectionFUCHSIA const & ) = delete;
-
-      BufferCollectionFUCHSIA( BufferCollectionFUCHSIA && rhs ) VULKAN_HPP_NOEXCEPT
-        : m_device( exchange( rhs.m_device, {} ) )
-        , m_bufferCollectionFUCHSIA( exchange( rhs.m_bufferCollectionFUCHSIA, {} ) )
-        , m_allocator( exchange( rhs.m_allocator, {} ) )
-        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
-      {
-      }
-
-      BufferCollectionFUCHSIA & operator=( BufferCollectionFUCHSIA const & ) = delete;
-
-      BufferCollectionFUCHSIA & operator=( BufferCollectionFUCHSIA && rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        if ( this != &rhs )
-        {
-          std::swap( m_device, rhs.m_device );
-          std::swap( m_bufferCollectionFUCHSIA, rhs.m_bufferCollectionFUCHSIA );
-          std::swap( m_allocator, rhs.m_allocator );
-          std::swap( m_dispatcher, rhs.m_dispatcher );
-        }
-        return *this;
-      }
-
-      VULKAN_HPP_NAMESPACE::BufferCollectionFUCHSIA const & operator*() const & VULKAN_HPP_NOEXCEPT
-      {
-        return m_bufferCollectionFUCHSIA;
-      }
-
-      VULKAN_HPP_NAMESPACE::BufferCollectionFUCHSIA const && operator*() const && VULKAN_HPP_NOEXCEPT
-      {
-        return std::move( m_bufferCollectionFUCHSIA );
-      }
-
-      operator VULKAN_HPP_NAMESPACE::BufferCollectionFUCHSIA() const VULKAN_HPP_NOEXCEPT
-      {
-        return m_bufferCollectionFUCHSIA;
-      }
-
-      void clear() VULKAN_HPP_NOEXCEPT
-      {
-        if ( m_bufferCollectionFUCHSIA )
-        {
-          getDispatcher()->vkDestroyBufferCollectionFUCHSIA( static_cast<VkDevice>( m_device ),
-                                                             static_cast<VkBufferCollectionFUCHSIA>( m_bufferCollectionFUCHSIA ),
-                                                             reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
-        }
-        m_device                  = nullptr;
-        m_bufferCollectionFUCHSIA = nullptr;
-        m_allocator               = nullptr;
-        m_dispatcher              = nullptr;
-      }
-
-      VULKAN_HPP_NAMESPACE::BufferCollectionFUCHSIA release()
-      {
-        m_device     = nullptr;
-        m_allocator  = nullptr;
-        m_dispatcher = nullptr;
-        return exchange( m_bufferCollectionFUCHSIA, nullptr );
-      }
-
-      VULKAN_HPP_NAMESPACE::Device getDevice() const
-      {
-        return m_device;
-      }
-
-      detail::DeviceDispatcher const * getDispatcher() const
-      {
-        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
-        return m_dispatcher;
-      }
-
-      void swap( BufferCollectionFUCHSIA & rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        std::swap( m_device, rhs.m_device );
-        std::swap( m_bufferCollectionFUCHSIA, rhs.m_bufferCollectionFUCHSIA );
-        std::swap( m_allocator, rhs.m_allocator );
-        std::swap( m_dispatcher, rhs.m_dispatcher );
-      }
-
-      //=== VK_FUCHSIA_buffer_collection ===
-
-      // wrapper function for command vkSetBufferCollectionImageConstraintsFUCHSIA, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkSetBufferCollectionImageConstraintsFUCHSIA.html
-      typename ResultValueType<void>::type setImageConstraints( ImageConstraintsInfoFUCHSIA const & imageConstraintsInfo ) const;
-
-      // wrapper function for command vkSetBufferCollectionBufferConstraintsFUCHSIA, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkSetBufferCollectionBufferConstraintsFUCHSIA.html
-      typename ResultValueType<void>::type setBufferConstraints( BufferConstraintsInfoFUCHSIA const & bufferConstraintsInfo ) const;
-
-      // wrapper function for command vkGetBufferCollectionPropertiesFUCHSIA, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetBufferCollectionPropertiesFUCHSIA.html
-      VULKAN_HPP_NODISCARD typename ResultValueType<BufferCollectionPropertiesFUCHSIA>::type getProperties() const;
-
-    private:
-      VULKAN_HPP_NAMESPACE::Device                  m_device                  = {};
-      VULKAN_HPP_NAMESPACE::BufferCollectionFUCHSIA m_bufferCollectionFUCHSIA = {};
-      AllocationCallbacks const *                   m_allocator               = {};
-      detail::DeviceDispatcher const *              m_dispatcher              = nullptr;
-    };
-
-    template <>
-    struct isVulkanRAIIHandleType<BufferCollectionFUCHSIA>
-    {
-      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
-    };
-
-#  endif /*VK_USE_PLATFORM_FUCHSIA*/
-
-    // wrapper class for handle VkBufferView, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkBufferView.html
-    class BufferView
-    {
-    public:
-      using CType   = VkBufferView;
-      using CppType = VULKAN_HPP_NAMESPACE::BufferView;
-
-      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eBufferView;
-      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eBufferView;
-
-    public:
-#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      BufferView( Device const & device, BufferViewCreateInfo const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
-      {
-        *this = device.createBufferView( createInfo, allocator );
-      }
-#  endif
-
-      BufferView( Device const & device, VkBufferView bufferView, Optional<AllocationCallbacks const> allocator = nullptr )
-        : m_device( device )
-        , m_bufferView( bufferView )
-        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
-        , m_dispatcher( device.getDispatcher() )
-      {
-      }
-
-      BufferView( std::nullptr_t ) {}
-
-      ~BufferView()
-      {
-        clear();
-      }
-
-      BufferView()                     = delete;
-      BufferView( BufferView const & ) = delete;
-
-      BufferView( BufferView && rhs ) VULKAN_HPP_NOEXCEPT
-        : m_device( exchange( rhs.m_device, {} ) )
-        , m_bufferView( exchange( rhs.m_bufferView, {} ) )
-        , m_allocator( exchange( rhs.m_allocator, {} ) )
-        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
-      {
-      }
-
-      BufferView & operator=( BufferView const & ) = delete;
-
-      BufferView & operator=( BufferView && rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        if ( this != &rhs )
-        {
-          std::swap( m_device, rhs.m_device );
-          std::swap( m_bufferView, rhs.m_bufferView );
-          std::swap( m_allocator, rhs.m_allocator );
-          std::swap( m_dispatcher, rhs.m_dispatcher );
-        }
-        return *this;
-      }
-
-      VULKAN_HPP_NAMESPACE::BufferView const & operator*() const & VULKAN_HPP_NOEXCEPT
-      {
-        return m_bufferView;
-      }
-
-      VULKAN_HPP_NAMESPACE::BufferView const && operator*() const && VULKAN_HPP_NOEXCEPT
-      {
-        return std::move( m_bufferView );
-      }
-
-      operator VULKAN_HPP_NAMESPACE::BufferView() const VULKAN_HPP_NOEXCEPT
-      {
-        return m_bufferView;
-      }
-
-      void clear() VULKAN_HPP_NOEXCEPT
-      {
-        if ( m_bufferView )
-        {
-          getDispatcher()->vkDestroyBufferView(
-            static_cast<VkDevice>( m_device ), static_cast<VkBufferView>( m_bufferView ), reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
-        }
-        m_device     = nullptr;
-        m_bufferView = nullptr;
-        m_allocator  = nullptr;
-        m_dispatcher = nullptr;
-      }
-
-      VULKAN_HPP_NAMESPACE::BufferView release()
-      {
-        m_device     = nullptr;
-        m_allocator  = nullptr;
-        m_dispatcher = nullptr;
-        return exchange( m_bufferView, nullptr );
-      }
-
-      VULKAN_HPP_NAMESPACE::Device getDevice() const
-      {
-        return m_device;
-      }
-
-      detail::DeviceDispatcher const * getDispatcher() const
-      {
-        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
-        return m_dispatcher;
-      }
-
-      void swap( BufferView & rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        std::swap( m_device, rhs.m_device );
-        std::swap( m_bufferView, rhs.m_bufferView );
-        std::swap( m_allocator, rhs.m_allocator );
-        std::swap( m_dispatcher, rhs.m_dispatcher );
-      }
-
-    private:
-      VULKAN_HPP_NAMESPACE::Device     m_device     = {};
-      VULKAN_HPP_NAMESPACE::BufferView m_bufferView = {};
-      AllocationCallbacks const *      m_allocator  = {};
-      detail::DeviceDispatcher const * m_dispatcher = nullptr;
-    };
-
-    template <>
-    struct isVulkanRAIIHandleType<BufferView>
+    struct isVulkanRAIIHandleType<Queue>
     {
       static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
     };
@@ -8686,482 +8176,98 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
       }
     };
 
-    // wrapper class for handle VkCuFunctionNVX, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkCuFunctionNVX.html
-    class CuFunctionNVX
+    // wrapper class for handle VkDeviceMemory, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkDeviceMemory.html
+    class DeviceMemory
     {
     public:
-      using CType   = VkCuFunctionNVX;
-      using CppType = VULKAN_HPP_NAMESPACE::CuFunctionNVX;
+      using CType   = VkDeviceMemory;
+      using CppType = VULKAN_HPP_NAMESPACE::DeviceMemory;
 
-      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eCuFunctionNVX;
-      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eCuFunctionNVX;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eDeviceMemory;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eDeviceMemory;
 
     public:
 #  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      CuFunctionNVX( Device const & device, CuFunctionCreateInfoNVX const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
+      DeviceMemory( Device const & device, MemoryAllocateInfo const & allocateInfo, Optional<AllocationCallbacks const> allocator = nullptr )
       {
-        *this = device.createCuFunctionNVX( createInfo, allocator );
+        *this = device.allocateMemory( allocateInfo, allocator );
       }
 #  endif
 
-      CuFunctionNVX( Device const & device, VkCuFunctionNVX function, Optional<AllocationCallbacks const> allocator = nullptr )
+      DeviceMemory( Device const & device, VkDeviceMemory memory, Optional<AllocationCallbacks const> allocator = nullptr )
         : m_device( device )
-        , m_cuFunctionNVX( function )
+        , m_deviceMemory( memory )
         , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
         , m_dispatcher( device.getDispatcher() )
       {
       }
 
-      CuFunctionNVX( std::nullptr_t ) {}
+      DeviceMemory( std::nullptr_t ) {}
 
-      ~CuFunctionNVX()
+      ~DeviceMemory()
       {
         clear();
       }
 
-      CuFunctionNVX()                        = delete;
-      CuFunctionNVX( CuFunctionNVX const & ) = delete;
+      DeviceMemory()                       = delete;
+      DeviceMemory( DeviceMemory const & ) = delete;
 
-      CuFunctionNVX( CuFunctionNVX && rhs ) VULKAN_HPP_NOEXCEPT
+      DeviceMemory( DeviceMemory && rhs ) VULKAN_HPP_NOEXCEPT
         : m_device( exchange( rhs.m_device, {} ) )
-        , m_cuFunctionNVX( exchange( rhs.m_cuFunctionNVX, {} ) )
+        , m_deviceMemory( exchange( rhs.m_deviceMemory, {} ) )
         , m_allocator( exchange( rhs.m_allocator, {} ) )
         , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
       {
       }
 
-      CuFunctionNVX & operator=( CuFunctionNVX const & ) = delete;
+      DeviceMemory & operator=( DeviceMemory const & ) = delete;
 
-      CuFunctionNVX & operator=( CuFunctionNVX && rhs ) VULKAN_HPP_NOEXCEPT
+      DeviceMemory & operator=( DeviceMemory && rhs ) VULKAN_HPP_NOEXCEPT
       {
         if ( this != &rhs )
         {
           std::swap( m_device, rhs.m_device );
-          std::swap( m_cuFunctionNVX, rhs.m_cuFunctionNVX );
+          std::swap( m_deviceMemory, rhs.m_deviceMemory );
           std::swap( m_allocator, rhs.m_allocator );
           std::swap( m_dispatcher, rhs.m_dispatcher );
         }
         return *this;
       }
 
-      VULKAN_HPP_NAMESPACE::CuFunctionNVX const & operator*() const & VULKAN_HPP_NOEXCEPT
+      VULKAN_HPP_NAMESPACE::DeviceMemory const & operator*() const & VULKAN_HPP_NOEXCEPT
       {
-        return m_cuFunctionNVX;
+        return m_deviceMemory;
       }
 
-      VULKAN_HPP_NAMESPACE::CuFunctionNVX const && operator*() const && VULKAN_HPP_NOEXCEPT
+      VULKAN_HPP_NAMESPACE::DeviceMemory const && operator*() const && VULKAN_HPP_NOEXCEPT
       {
-        return std::move( m_cuFunctionNVX );
+        return std::move( m_deviceMemory );
       }
 
-      operator VULKAN_HPP_NAMESPACE::CuFunctionNVX() const VULKAN_HPP_NOEXCEPT
+      operator VULKAN_HPP_NAMESPACE::DeviceMemory() const VULKAN_HPP_NOEXCEPT
       {
-        return m_cuFunctionNVX;
-      }
-
-      void clear() VULKAN_HPP_NOEXCEPT
-      {
-        if ( m_cuFunctionNVX )
-        {
-          getDispatcher()->vkDestroyCuFunctionNVX( static_cast<VkDevice>( m_device ),
-                                                   static_cast<VkCuFunctionNVX>( m_cuFunctionNVX ),
-                                                   reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
-        }
-        m_device        = nullptr;
-        m_cuFunctionNVX = nullptr;
-        m_allocator     = nullptr;
-        m_dispatcher    = nullptr;
-      }
-
-      VULKAN_HPP_NAMESPACE::CuFunctionNVX release()
-      {
-        m_device     = nullptr;
-        m_allocator  = nullptr;
-        m_dispatcher = nullptr;
-        return exchange( m_cuFunctionNVX, nullptr );
-      }
-
-      VULKAN_HPP_NAMESPACE::Device getDevice() const
-      {
-        return m_device;
-      }
-
-      detail::DeviceDispatcher const * getDispatcher() const
-      {
-        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
-        return m_dispatcher;
-      }
-
-      void swap( CuFunctionNVX & rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        std::swap( m_device, rhs.m_device );
-        std::swap( m_cuFunctionNVX, rhs.m_cuFunctionNVX );
-        std::swap( m_allocator, rhs.m_allocator );
-        std::swap( m_dispatcher, rhs.m_dispatcher );
-      }
-
-    private:
-      VULKAN_HPP_NAMESPACE::Device        m_device        = {};
-      VULKAN_HPP_NAMESPACE::CuFunctionNVX m_cuFunctionNVX = {};
-      AllocationCallbacks const *         m_allocator     = {};
-      detail::DeviceDispatcher const *    m_dispatcher    = nullptr;
-    };
-
-    template <>
-    struct isVulkanRAIIHandleType<CuFunctionNVX>
-    {
-      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
-    };
-
-    // wrapper class for handle VkCuModuleNVX, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkCuModuleNVX.html
-    class CuModuleNVX
-    {
-    public:
-      using CType   = VkCuModuleNVX;
-      using CppType = VULKAN_HPP_NAMESPACE::CuModuleNVX;
-
-      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eCuModuleNVX;
-      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eCuModuleNVX;
-
-    public:
-#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      CuModuleNVX( Device const & device, CuModuleCreateInfoNVX const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
-      {
-        *this = device.createCuModuleNVX( createInfo, allocator );
-      }
-#  endif
-
-      CuModuleNVX( Device const & device, VkCuModuleNVX module, Optional<AllocationCallbacks const> allocator = nullptr )
-        : m_device( device )
-        , m_cuModuleNVX( module )
-        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
-        , m_dispatcher( device.getDispatcher() )
-      {
-      }
-
-      CuModuleNVX( std::nullptr_t ) {}
-
-      ~CuModuleNVX()
-      {
-        clear();
-      }
-
-      CuModuleNVX()                      = delete;
-      CuModuleNVX( CuModuleNVX const & ) = delete;
-
-      CuModuleNVX( CuModuleNVX && rhs ) VULKAN_HPP_NOEXCEPT
-        : m_device( exchange( rhs.m_device, {} ) )
-        , m_cuModuleNVX( exchange( rhs.m_cuModuleNVX, {} ) )
-        , m_allocator( exchange( rhs.m_allocator, {} ) )
-        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
-      {
-      }
-
-      CuModuleNVX & operator=( CuModuleNVX const & ) = delete;
-
-      CuModuleNVX & operator=( CuModuleNVX && rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        if ( this != &rhs )
-        {
-          std::swap( m_device, rhs.m_device );
-          std::swap( m_cuModuleNVX, rhs.m_cuModuleNVX );
-          std::swap( m_allocator, rhs.m_allocator );
-          std::swap( m_dispatcher, rhs.m_dispatcher );
-        }
-        return *this;
-      }
-
-      VULKAN_HPP_NAMESPACE::CuModuleNVX const & operator*() const & VULKAN_HPP_NOEXCEPT
-      {
-        return m_cuModuleNVX;
-      }
-
-      VULKAN_HPP_NAMESPACE::CuModuleNVX const && operator*() const && VULKAN_HPP_NOEXCEPT
-      {
-        return std::move( m_cuModuleNVX );
-      }
-
-      operator VULKAN_HPP_NAMESPACE::CuModuleNVX() const VULKAN_HPP_NOEXCEPT
-      {
-        return m_cuModuleNVX;
+        return m_deviceMemory;
       }
 
       void clear() VULKAN_HPP_NOEXCEPT
       {
-        if ( m_cuModuleNVX )
+        if ( m_deviceMemory )
         {
-          getDispatcher()->vkDestroyCuModuleNVX(
-            static_cast<VkDevice>( m_device ), static_cast<VkCuModuleNVX>( m_cuModuleNVX ), reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
-        }
-        m_device      = nullptr;
-        m_cuModuleNVX = nullptr;
-        m_allocator   = nullptr;
-        m_dispatcher  = nullptr;
-      }
-
-      VULKAN_HPP_NAMESPACE::CuModuleNVX release()
-      {
-        m_device     = nullptr;
-        m_allocator  = nullptr;
-        m_dispatcher = nullptr;
-        return exchange( m_cuModuleNVX, nullptr );
-      }
-
-      VULKAN_HPP_NAMESPACE::Device getDevice() const
-      {
-        return m_device;
-      }
-
-      detail::DeviceDispatcher const * getDispatcher() const
-      {
-        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
-        return m_dispatcher;
-      }
-
-      void swap( CuModuleNVX & rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        std::swap( m_device, rhs.m_device );
-        std::swap( m_cuModuleNVX, rhs.m_cuModuleNVX );
-        std::swap( m_allocator, rhs.m_allocator );
-        std::swap( m_dispatcher, rhs.m_dispatcher );
-      }
-
-    private:
-      VULKAN_HPP_NAMESPACE::Device      m_device      = {};
-      VULKAN_HPP_NAMESPACE::CuModuleNVX m_cuModuleNVX = {};
-      AllocationCallbacks const *       m_allocator   = {};
-      detail::DeviceDispatcher const *  m_dispatcher  = nullptr;
-    };
-
-    template <>
-    struct isVulkanRAIIHandleType<CuModuleNVX>
-    {
-      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
-    };
-
-    // wrapper class for handle VkCudaFunctionNV, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkCudaFunctionNV.html
-#  if defined( VK_ENABLE_BETA_EXTENSIONS )
-    class CudaFunctionNV
-    {
-    public:
-      using CType   = VkCudaFunctionNV;
-      using CppType = VULKAN_HPP_NAMESPACE::CudaFunctionNV;
-
-      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eCudaFunctionNV;
-      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eCudaFunctionNV;
-
-    public:
-#    if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      CudaFunctionNV( Device const & device, CudaFunctionCreateInfoNV const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
-      {
-        *this = device.createCudaFunctionNV( createInfo, allocator );
-      }
-#    endif
-
-      CudaFunctionNV( Device const & device, VkCudaFunctionNV function, Optional<AllocationCallbacks const> allocator = nullptr )
-        : m_device( device )
-        , m_cudaFunctionNV( function )
-        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
-        , m_dispatcher( device.getDispatcher() )
-      {
-      }
-
-      CudaFunctionNV( std::nullptr_t ) {}
-
-      ~CudaFunctionNV()
-      {
-        clear();
-      }
-
-      CudaFunctionNV()                         = delete;
-      CudaFunctionNV( CudaFunctionNV const & ) = delete;
-
-      CudaFunctionNV( CudaFunctionNV && rhs ) VULKAN_HPP_NOEXCEPT
-        : m_device( exchange( rhs.m_device, {} ) )
-        , m_cudaFunctionNV( exchange( rhs.m_cudaFunctionNV, {} ) )
-        , m_allocator( exchange( rhs.m_allocator, {} ) )
-        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
-      {
-      }
-
-      CudaFunctionNV & operator=( CudaFunctionNV const & ) = delete;
-
-      CudaFunctionNV & operator=( CudaFunctionNV && rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        if ( this != &rhs )
-        {
-          std::swap( m_device, rhs.m_device );
-          std::swap( m_cudaFunctionNV, rhs.m_cudaFunctionNV );
-          std::swap( m_allocator, rhs.m_allocator );
-          std::swap( m_dispatcher, rhs.m_dispatcher );
-        }
-        return *this;
-      }
-
-      VULKAN_HPP_NAMESPACE::CudaFunctionNV const & operator*() const & VULKAN_HPP_NOEXCEPT
-      {
-        return m_cudaFunctionNV;
-      }
-
-      VULKAN_HPP_NAMESPACE::CudaFunctionNV const && operator*() const && VULKAN_HPP_NOEXCEPT
-      {
-        return std::move( m_cudaFunctionNV );
-      }
-
-      operator VULKAN_HPP_NAMESPACE::CudaFunctionNV() const VULKAN_HPP_NOEXCEPT
-      {
-        return m_cudaFunctionNV;
-      }
-
-      void clear() VULKAN_HPP_NOEXCEPT
-      {
-        if ( m_cudaFunctionNV )
-        {
-          getDispatcher()->vkDestroyCudaFunctionNV( static_cast<VkDevice>( m_device ),
-                                                    static_cast<VkCudaFunctionNV>( m_cudaFunctionNV ),
-                                                    reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
-        }
-        m_device         = nullptr;
-        m_cudaFunctionNV = nullptr;
-        m_allocator      = nullptr;
-        m_dispatcher     = nullptr;
-      }
-
-      VULKAN_HPP_NAMESPACE::CudaFunctionNV release()
-      {
-        m_device     = nullptr;
-        m_allocator  = nullptr;
-        m_dispatcher = nullptr;
-        return exchange( m_cudaFunctionNV, nullptr );
-      }
-
-      VULKAN_HPP_NAMESPACE::Device getDevice() const
-      {
-        return m_device;
-      }
-
-      detail::DeviceDispatcher const * getDispatcher() const
-      {
-        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
-        return m_dispatcher;
-      }
-
-      void swap( CudaFunctionNV & rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        std::swap( m_device, rhs.m_device );
-        std::swap( m_cudaFunctionNV, rhs.m_cudaFunctionNV );
-        std::swap( m_allocator, rhs.m_allocator );
-        std::swap( m_dispatcher, rhs.m_dispatcher );
-      }
-
-    private:
-      VULKAN_HPP_NAMESPACE::Device         m_device         = {};
-      VULKAN_HPP_NAMESPACE::CudaFunctionNV m_cudaFunctionNV = {};
-      AllocationCallbacks const *          m_allocator      = {};
-      detail::DeviceDispatcher const *     m_dispatcher     = nullptr;
-    };
-
-    template <>
-    struct isVulkanRAIIHandleType<CudaFunctionNV>
-    {
-      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
-    };
-
-#  endif /*VK_ENABLE_BETA_EXTENSIONS*/
-
-    // wrapper class for handle VkCudaModuleNV, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkCudaModuleNV.html
-#  if defined( VK_ENABLE_BETA_EXTENSIONS )
-    class CudaModuleNV
-    {
-    public:
-      using CType   = VkCudaModuleNV;
-      using CppType = VULKAN_HPP_NAMESPACE::CudaModuleNV;
-
-      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eCudaModuleNV;
-      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eCudaModuleNV;
-
-    public:
-#    if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      CudaModuleNV( Device const & device, CudaModuleCreateInfoNV const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
-      {
-        *this = device.createCudaModuleNV( createInfo, allocator );
-      }
-#    endif
-
-      CudaModuleNV( Device const & device, VkCudaModuleNV module, Optional<AllocationCallbacks const> allocator = nullptr )
-        : m_device( device )
-        , m_cudaModuleNV( module )
-        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
-        , m_dispatcher( device.getDispatcher() )
-      {
-      }
-
-      CudaModuleNV( std::nullptr_t ) {}
-
-      ~CudaModuleNV()
-      {
-        clear();
-      }
-
-      CudaModuleNV()                       = delete;
-      CudaModuleNV( CudaModuleNV const & ) = delete;
-
-      CudaModuleNV( CudaModuleNV && rhs ) VULKAN_HPP_NOEXCEPT
-        : m_device( exchange( rhs.m_device, {} ) )
-        , m_cudaModuleNV( exchange( rhs.m_cudaModuleNV, {} ) )
-        , m_allocator( exchange( rhs.m_allocator, {} ) )
-        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
-      {
-      }
-
-      CudaModuleNV & operator=( CudaModuleNV const & ) = delete;
-
-      CudaModuleNV & operator=( CudaModuleNV && rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        if ( this != &rhs )
-        {
-          std::swap( m_device, rhs.m_device );
-          std::swap( m_cudaModuleNV, rhs.m_cudaModuleNV );
-          std::swap( m_allocator, rhs.m_allocator );
-          std::swap( m_dispatcher, rhs.m_dispatcher );
-        }
-        return *this;
-      }
-
-      VULKAN_HPP_NAMESPACE::CudaModuleNV const & operator*() const & VULKAN_HPP_NOEXCEPT
-      {
-        return m_cudaModuleNV;
-      }
-
-      VULKAN_HPP_NAMESPACE::CudaModuleNV const && operator*() const && VULKAN_HPP_NOEXCEPT
-      {
-        return std::move( m_cudaModuleNV );
-      }
-
-      operator VULKAN_HPP_NAMESPACE::CudaModuleNV() const VULKAN_HPP_NOEXCEPT
-      {
-        return m_cudaModuleNV;
-      }
-
-      void clear() VULKAN_HPP_NOEXCEPT
-      {
-        if ( m_cudaModuleNV )
-        {
-          getDispatcher()->vkDestroyCudaModuleNV(
-            static_cast<VkDevice>( m_device ), static_cast<VkCudaModuleNV>( m_cudaModuleNV ), reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
+          getDispatcher()->vkFreeMemory(
+            static_cast<VkDevice>( m_device ), static_cast<VkDeviceMemory>( m_deviceMemory ), reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
         }
         m_device       = nullptr;
-        m_cudaModuleNV = nullptr;
+        m_deviceMemory = nullptr;
         m_allocator    = nullptr;
         m_dispatcher   = nullptr;
       }
 
-      VULKAN_HPP_NAMESPACE::CudaModuleNV release()
+      VULKAN_HPP_NAMESPACE::DeviceMemory release()
       {
         m_device     = nullptr;
         m_allocator  = nullptr;
         m_dispatcher = nullptr;
-        return exchange( m_cudaModuleNV, nullptr );
+        return exchange( m_deviceMemory, nullptr );
       }
 
       VULKAN_HPP_NAMESPACE::Device getDevice() const
@@ -9175,129 +8281,142 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
         return m_dispatcher;
       }
 
-      void swap( CudaModuleNV & rhs ) VULKAN_HPP_NOEXCEPT
+      void swap( DeviceMemory & rhs ) VULKAN_HPP_NOEXCEPT
       {
         std::swap( m_device, rhs.m_device );
-        std::swap( m_cudaModuleNV, rhs.m_cudaModuleNV );
+        std::swap( m_deviceMemory, rhs.m_deviceMemory );
         std::swap( m_allocator, rhs.m_allocator );
         std::swap( m_dispatcher, rhs.m_dispatcher );
       }
 
-      //=== VK_NV_cuda_kernel_launch ===
+      //=== VK_VERSION_1_0 ===
 
-      // wrapper function for command vkGetCudaModuleCacheNV, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetCudaModuleCacheNV.html
-      VULKAN_HPP_NODISCARD typename ResultValueType<std::vector<uint8_t>>::type getCache() const;
+      // wrapper function for command vkMapMemory, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkMapMemory.html
+      VULKAN_HPP_NODISCARD typename ResultValueType<void *>::type
+        mapMemory( DeviceSize offset, DeviceSize size, MemoryMapFlags flags VULKAN_HPP_DEFAULT_ASSIGNMENT( {} ) ) const;
+
+      // wrapper function for command vkUnmapMemory, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkUnmapMemory.html
+      void unmapMemory() const VULKAN_HPP_NOEXCEPT;
+
+      // wrapper function for command vkGetDeviceMemoryCommitment, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetDeviceMemoryCommitment.html
+      VULKAN_HPP_NODISCARD DeviceSize getCommitment() const VULKAN_HPP_NOEXCEPT;
+
+#  if defined( VK_USE_PLATFORM_WIN32_KHR )
+      //=== VK_NV_external_memory_win32 ===
+
+      // wrapper function for command vkGetMemoryWin32HandleNV, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetMemoryWin32HandleNV.html
+      VULKAN_HPP_NODISCARD typename ResultValueType<HANDLE>::type getMemoryWin32HandleNV( ExternalMemoryHandleTypeFlagsNV handleType ) const;
+#  endif /*VK_USE_PLATFORM_WIN32_KHR*/
+
+      //=== VK_EXT_pageable_device_local_memory ===
+
+      // wrapper function for command vkSetDeviceMemoryPriorityEXT, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkSetDeviceMemoryPriorityEXT.html
+      void setPriorityEXT( float priority ) const VULKAN_HPP_NOEXCEPT;
 
     private:
       VULKAN_HPP_NAMESPACE::Device       m_device       = {};
-      VULKAN_HPP_NAMESPACE::CudaModuleNV m_cudaModuleNV = {};
+      VULKAN_HPP_NAMESPACE::DeviceMemory m_deviceMemory = {};
       AllocationCallbacks const *        m_allocator    = {};
       detail::DeviceDispatcher const *   m_dispatcher   = nullptr;
     };
 
     template <>
-    struct isVulkanRAIIHandleType<CudaModuleNV>
+    struct isVulkanRAIIHandleType<DeviceMemory>
     {
       static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
     };
 
-#  endif /*VK_ENABLE_BETA_EXTENSIONS*/
-
-    // wrapper class for handle VkDataGraphPipelineSessionARM, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkDataGraphPipelineSessionARM.html
-    class DataGraphPipelineSessionARM
+    // wrapper class for handle VkBuffer, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkBuffer.html
+    class Buffer
     {
     public:
-      using CType   = VkDataGraphPipelineSessionARM;
-      using CppType = VULKAN_HPP_NAMESPACE::DataGraphPipelineSessionARM;
+      using CType   = VkBuffer;
+      using CppType = VULKAN_HPP_NAMESPACE::Buffer;
 
-      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eDataGraphPipelineSessionARM;
-      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eUnknown;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eBuffer;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eBuffer;
 
     public:
 #  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      DataGraphPipelineSessionARM( Device const &                                device,
-                                   DataGraphPipelineSessionCreateInfoARM const & createInfo,
-                                   Optional<AllocationCallbacks const>           allocator = nullptr )
+      Buffer( Device const & device, BufferCreateInfo const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
       {
-        *this = device.createDataGraphPipelineSessionARM( createInfo, allocator );
+        *this = device.createBuffer( createInfo, allocator );
       }
 #  endif
 
-      DataGraphPipelineSessionARM( Device const & device, VkDataGraphPipelineSessionARM session, Optional<AllocationCallbacks const> allocator = nullptr )
-        : m_device( device )
-        , m_dataGraphPipelineSessionARM( session )
-        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
-        , m_dispatcher( device.getDispatcher() )
+      Buffer( Device const & device, VkBuffer buffer, Optional<AllocationCallbacks const> allocator = nullptr )
+        : m_device( device ), m_buffer( buffer ), m_allocator( static_cast<const AllocationCallbacks *>( allocator ) ), m_dispatcher( device.getDispatcher() )
       {
       }
 
-      DataGraphPipelineSessionARM( std::nullptr_t ) {}
+      Buffer( std::nullptr_t ) {}
 
-      ~DataGraphPipelineSessionARM()
+      ~Buffer()
       {
         clear();
       }
 
-      DataGraphPipelineSessionARM()                                      = delete;
-      DataGraphPipelineSessionARM( DataGraphPipelineSessionARM const & ) = delete;
+      Buffer()                 = delete;
+      Buffer( Buffer const & ) = delete;
 
-      DataGraphPipelineSessionARM( DataGraphPipelineSessionARM && rhs ) VULKAN_HPP_NOEXCEPT
+      Buffer( Buffer && rhs ) VULKAN_HPP_NOEXCEPT
         : m_device( exchange( rhs.m_device, {} ) )
-        , m_dataGraphPipelineSessionARM( exchange( rhs.m_dataGraphPipelineSessionARM, {} ) )
+        , m_buffer( exchange( rhs.m_buffer, {} ) )
         , m_allocator( exchange( rhs.m_allocator, {} ) )
         , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
       {
       }
 
-      DataGraphPipelineSessionARM & operator=( DataGraphPipelineSessionARM const & ) = delete;
+      Buffer & operator=( Buffer const & ) = delete;
 
-      DataGraphPipelineSessionARM & operator=( DataGraphPipelineSessionARM && rhs ) VULKAN_HPP_NOEXCEPT
+      Buffer & operator=( Buffer && rhs ) VULKAN_HPP_NOEXCEPT
       {
         if ( this != &rhs )
         {
           std::swap( m_device, rhs.m_device );
-          std::swap( m_dataGraphPipelineSessionARM, rhs.m_dataGraphPipelineSessionARM );
+          std::swap( m_buffer, rhs.m_buffer );
           std::swap( m_allocator, rhs.m_allocator );
           std::swap( m_dispatcher, rhs.m_dispatcher );
         }
         return *this;
       }
 
-      VULKAN_HPP_NAMESPACE::DataGraphPipelineSessionARM const & operator*() const & VULKAN_HPP_NOEXCEPT
+      VULKAN_HPP_NAMESPACE::Buffer const & operator*() const & VULKAN_HPP_NOEXCEPT
       {
-        return m_dataGraphPipelineSessionARM;
+        return m_buffer;
       }
 
-      VULKAN_HPP_NAMESPACE::DataGraphPipelineSessionARM const && operator*() const && VULKAN_HPP_NOEXCEPT
+      VULKAN_HPP_NAMESPACE::Buffer const && operator*() const && VULKAN_HPP_NOEXCEPT
       {
-        return std::move( m_dataGraphPipelineSessionARM );
+        return std::move( m_buffer );
       }
 
-      operator VULKAN_HPP_NAMESPACE::DataGraphPipelineSessionARM() const VULKAN_HPP_NOEXCEPT
+      operator VULKAN_HPP_NAMESPACE::Buffer() const VULKAN_HPP_NOEXCEPT
       {
-        return m_dataGraphPipelineSessionARM;
+        return m_buffer;
       }
 
       void clear() VULKAN_HPP_NOEXCEPT
       {
-        if ( m_dataGraphPipelineSessionARM )
+        if ( m_buffer )
         {
-          getDispatcher()->vkDestroyDataGraphPipelineSessionARM( static_cast<VkDevice>( m_device ),
-                                                                 static_cast<VkDataGraphPipelineSessionARM>( m_dataGraphPipelineSessionARM ),
-                                                                 reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
+          getDispatcher()->vkDestroyBuffer(
+            static_cast<VkDevice>( m_device ), static_cast<VkBuffer>( m_buffer ), reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
         }
-        m_device                      = nullptr;
-        m_dataGraphPipelineSessionARM = nullptr;
-        m_allocator                   = nullptr;
-        m_dispatcher                  = nullptr;
+        m_device     = nullptr;
+        m_buffer     = nullptr;
+        m_allocator  = nullptr;
+        m_dispatcher = nullptr;
       }
 
-      VULKAN_HPP_NAMESPACE::DataGraphPipelineSessionARM release()
+      VULKAN_HPP_NAMESPACE::Buffer release()
       {
         m_device     = nullptr;
         m_allocator  = nullptr;
         m_dispatcher = nullptr;
-        return exchange( m_dataGraphPipelineSessionARM, nullptr );
+        return exchange( m_buffer, nullptr );
       }
 
       VULKAN_HPP_NAMESPACE::Device getDevice() const
@@ -9311,281 +8430,759 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
         return m_dispatcher;
       }
 
-      void swap( DataGraphPipelineSessionARM & rhs ) VULKAN_HPP_NOEXCEPT
+      void swap( Buffer & rhs ) VULKAN_HPP_NOEXCEPT
       {
         std::swap( m_device, rhs.m_device );
-        std::swap( m_dataGraphPipelineSessionARM, rhs.m_dataGraphPipelineSessionARM );
+        std::swap( m_buffer, rhs.m_buffer );
         std::swap( m_allocator, rhs.m_allocator );
         std::swap( m_dispatcher, rhs.m_dispatcher );
       }
 
+      //=== VK_VERSION_1_0 ===
+
+      // wrapper function for command vkBindBufferMemory, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkBindBufferMemory.html
+      typename ResultValueType<void>::type bindMemory( VULKAN_HPP_NAMESPACE::DeviceMemory memory, DeviceSize memoryOffset ) const;
+
+      // wrapper function for command vkGetBufferMemoryRequirements, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetBufferMemoryRequirements.html
+      VULKAN_HPP_NODISCARD MemoryRequirements getMemoryRequirements() const VULKAN_HPP_NOEXCEPT;
+
+    protected:
+      Buffer( VULKAN_HPP_NAMESPACE::Device     device,
+              VULKAN_HPP_NAMESPACE::Buffer     buffer,
+              AllocationCallbacks const *      allocator,
+              detail::DeviceDispatcher const * dispatcher ) VULKAN_HPP_NOEXCEPT
+        : m_device( exchange( device, {} ) )
+        , m_buffer( exchange( buffer, {} ) )
+        , m_allocator( exchange( allocator, {} ) )
+        , m_dispatcher( exchange( dispatcher, nullptr ) )
+      {
+      }
+
     private:
-      VULKAN_HPP_NAMESPACE::Device                      m_device                      = {};
-      VULKAN_HPP_NAMESPACE::DataGraphPipelineSessionARM m_dataGraphPipelineSessionARM = {};
-      AllocationCallbacks const *                       m_allocator                   = {};
-      detail::DeviceDispatcher const *                  m_dispatcher                  = nullptr;
+      VULKAN_HPP_NAMESPACE::Device     m_device     = {};
+      VULKAN_HPP_NAMESPACE::Buffer     m_buffer     = {};
+      AllocationCallbacks const *      m_allocator  = {};
+      detail::DeviceDispatcher const * m_dispatcher = nullptr;
     };
 
     template <>
-    struct isVulkanRAIIHandleType<DataGraphPipelineSessionARM>
+    struct isVulkanRAIIHandleType<Buffer>
     {
       static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
     };
 
-    // wrapper class for handle VkDebugReportCallbackEXT, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkDebugReportCallbackEXT.html
-    class DebugReportCallbackEXT
+    // wrapper class for handle VkBufferView, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkBufferView.html
+    class BufferView
     {
     public:
-      using CType   = VkDebugReportCallbackEXT;
-      using CppType = VULKAN_HPP_NAMESPACE::DebugReportCallbackEXT;
+      using CType   = VkBufferView;
+      using CppType = VULKAN_HPP_NAMESPACE::BufferView;
 
-      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eDebugReportCallbackEXT;
-      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eDebugReportCallbackEXT;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eBufferView;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eBufferView;
 
     public:
 #  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      DebugReportCallbackEXT( Instance const &                         instance,
-                              DebugReportCallbackCreateInfoEXT const & createInfo,
-                              Optional<AllocationCallbacks const>      allocator = nullptr )
+      BufferView( Device const & device, BufferViewCreateInfo const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
       {
-        *this = instance.createDebugReportCallbackEXT( createInfo, allocator );
+        *this = device.createBufferView( createInfo, allocator );
       }
 #  endif
 
-      DebugReportCallbackEXT( Instance const & instance, VkDebugReportCallbackEXT callback, Optional<AllocationCallbacks const> allocator = nullptr )
-        : m_instance( instance )
-        , m_debugReportCallbackEXT( callback )
+      BufferView( Device const & device, VkBufferView bufferView, Optional<AllocationCallbacks const> allocator = nullptr )
+        : m_device( device )
+        , m_bufferView( bufferView )
         , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
-        , m_dispatcher( instance.getDispatcher() )
+        , m_dispatcher( device.getDispatcher() )
       {
       }
 
-      DebugReportCallbackEXT( std::nullptr_t ) {}
+      BufferView( std::nullptr_t ) {}
 
-      ~DebugReportCallbackEXT()
+      ~BufferView()
       {
         clear();
       }
 
-      DebugReportCallbackEXT()                                 = delete;
-      DebugReportCallbackEXT( DebugReportCallbackEXT const & ) = delete;
+      BufferView()                     = delete;
+      BufferView( BufferView const & ) = delete;
 
-      DebugReportCallbackEXT( DebugReportCallbackEXT && rhs ) VULKAN_HPP_NOEXCEPT
-        : m_instance( exchange( rhs.m_instance, {} ) )
-        , m_debugReportCallbackEXT( exchange( rhs.m_debugReportCallbackEXT, {} ) )
+      BufferView( BufferView && rhs ) VULKAN_HPP_NOEXCEPT
+        : m_device( exchange( rhs.m_device, {} ) )
+        , m_bufferView( exchange( rhs.m_bufferView, {} ) )
         , m_allocator( exchange( rhs.m_allocator, {} ) )
         , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
       {
       }
 
-      DebugReportCallbackEXT & operator=( DebugReportCallbackEXT const & ) = delete;
+      BufferView & operator=( BufferView const & ) = delete;
 
-      DebugReportCallbackEXT & operator=( DebugReportCallbackEXT && rhs ) VULKAN_HPP_NOEXCEPT
+      BufferView & operator=( BufferView && rhs ) VULKAN_HPP_NOEXCEPT
       {
         if ( this != &rhs )
         {
-          std::swap( m_instance, rhs.m_instance );
-          std::swap( m_debugReportCallbackEXT, rhs.m_debugReportCallbackEXT );
+          std::swap( m_device, rhs.m_device );
+          std::swap( m_bufferView, rhs.m_bufferView );
           std::swap( m_allocator, rhs.m_allocator );
           std::swap( m_dispatcher, rhs.m_dispatcher );
         }
         return *this;
       }
 
-      VULKAN_HPP_NAMESPACE::DebugReportCallbackEXT const & operator*() const & VULKAN_HPP_NOEXCEPT
+      VULKAN_HPP_NAMESPACE::BufferView const & operator*() const & VULKAN_HPP_NOEXCEPT
       {
-        return m_debugReportCallbackEXT;
+        return m_bufferView;
       }
 
-      VULKAN_HPP_NAMESPACE::DebugReportCallbackEXT const && operator*() const && VULKAN_HPP_NOEXCEPT
+      VULKAN_HPP_NAMESPACE::BufferView const && operator*() const && VULKAN_HPP_NOEXCEPT
       {
-        return std::move( m_debugReportCallbackEXT );
+        return std::move( m_bufferView );
       }
 
-      operator VULKAN_HPP_NAMESPACE::DebugReportCallbackEXT() const VULKAN_HPP_NOEXCEPT
+      operator VULKAN_HPP_NAMESPACE::BufferView() const VULKAN_HPP_NOEXCEPT
       {
-        return m_debugReportCallbackEXT;
+        return m_bufferView;
       }
 
       void clear() VULKAN_HPP_NOEXCEPT
       {
-        if ( m_debugReportCallbackEXT )
+        if ( m_bufferView )
         {
-          getDispatcher()->vkDestroyDebugReportCallbackEXT( static_cast<VkInstance>( m_instance ),
-                                                            static_cast<VkDebugReportCallbackEXT>( m_debugReportCallbackEXT ),
-                                                            reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
+          getDispatcher()->vkDestroyBufferView(
+            static_cast<VkDevice>( m_device ), static_cast<VkBufferView>( m_bufferView ), reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
         }
-        m_instance               = nullptr;
-        m_debugReportCallbackEXT = nullptr;
-        m_allocator              = nullptr;
-        m_dispatcher             = nullptr;
-      }
-
-      VULKAN_HPP_NAMESPACE::DebugReportCallbackEXT release()
-      {
-        m_instance   = nullptr;
+        m_device     = nullptr;
+        m_bufferView = nullptr;
         m_allocator  = nullptr;
         m_dispatcher = nullptr;
-        return exchange( m_debugReportCallbackEXT, nullptr );
       }
 
-      VULKAN_HPP_NAMESPACE::Instance getInstance() const
+      VULKAN_HPP_NAMESPACE::BufferView release()
       {
-        return m_instance;
+        m_device     = nullptr;
+        m_allocator  = nullptr;
+        m_dispatcher = nullptr;
+        return exchange( m_bufferView, nullptr );
       }
 
-      detail::InstanceDispatcher const * getDispatcher() const
+      VULKAN_HPP_NAMESPACE::Device getDevice() const
+      {
+        return m_device;
+      }
+
+      detail::DeviceDispatcher const * getDispatcher() const
       {
         VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
         return m_dispatcher;
       }
 
-      void swap( DebugReportCallbackEXT & rhs ) VULKAN_HPP_NOEXCEPT
+      void swap( BufferView & rhs ) VULKAN_HPP_NOEXCEPT
       {
-        std::swap( m_instance, rhs.m_instance );
-        std::swap( m_debugReportCallbackEXT, rhs.m_debugReportCallbackEXT );
+        std::swap( m_device, rhs.m_device );
+        std::swap( m_bufferView, rhs.m_bufferView );
         std::swap( m_allocator, rhs.m_allocator );
         std::swap( m_dispatcher, rhs.m_dispatcher );
       }
 
     private:
-      VULKAN_HPP_NAMESPACE::Instance               m_instance               = {};
-      VULKAN_HPP_NAMESPACE::DebugReportCallbackEXT m_debugReportCallbackEXT = {};
-      AllocationCallbacks const *                  m_allocator              = {};
-      detail::InstanceDispatcher const *           m_dispatcher             = nullptr;
+      VULKAN_HPP_NAMESPACE::Device     m_device     = {};
+      VULKAN_HPP_NAMESPACE::BufferView m_bufferView = {};
+      AllocationCallbacks const *      m_allocator  = {};
+      detail::DeviceDispatcher const * m_dispatcher = nullptr;
     };
 
     template <>
-    struct isVulkanRAIIHandleType<DebugReportCallbackEXT>
+    struct isVulkanRAIIHandleType<BufferView>
     {
       static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
     };
 
-    // wrapper class for handle VkDebugUtilsMessengerEXT, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkDebugUtilsMessengerEXT.html
-    class DebugUtilsMessengerEXT
+    // wrapper class for handle VkImage, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkImage.html
+    class Image
     {
     public:
-      using CType   = VkDebugUtilsMessengerEXT;
-      using CppType = VULKAN_HPP_NAMESPACE::DebugUtilsMessengerEXT;
+      using CType   = VkImage;
+      using CppType = VULKAN_HPP_NAMESPACE::Image;
 
-      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eDebugUtilsMessengerEXT;
-      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eUnknown;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eImage;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eImage;
 
     public:
 #  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      DebugUtilsMessengerEXT( Instance const &                         instance,
-                              DebugUtilsMessengerCreateInfoEXT const & createInfo,
-                              Optional<AllocationCallbacks const>      allocator = nullptr )
+      Image( Device const & device, ImageCreateInfo const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
       {
-        *this = instance.createDebugUtilsMessengerEXT( createInfo, allocator );
+        *this = device.createImage( createInfo, allocator );
       }
 #  endif
 
-      DebugUtilsMessengerEXT( Instance const & instance, VkDebugUtilsMessengerEXT messenger, Optional<AllocationCallbacks const> allocator = nullptr )
-        : m_instance( instance )
-        , m_debugUtilsMessengerEXT( messenger )
-        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
-        , m_dispatcher( instance.getDispatcher() )
+      Image( Device const & device, VkImage image, Optional<AllocationCallbacks const> allocator = nullptr )
+        : m_device( device ), m_image( image ), m_allocator( static_cast<const AllocationCallbacks *>( allocator ) ), m_dispatcher( device.getDispatcher() )
       {
       }
 
-      DebugUtilsMessengerEXT( std::nullptr_t ) {}
+      Image( std::nullptr_t ) {}
 
-      ~DebugUtilsMessengerEXT()
+      ~Image()
       {
         clear();
       }
 
-      DebugUtilsMessengerEXT()                                 = delete;
-      DebugUtilsMessengerEXT( DebugUtilsMessengerEXT const & ) = delete;
+      Image()                = delete;
+      Image( Image const & ) = delete;
 
-      DebugUtilsMessengerEXT( DebugUtilsMessengerEXT && rhs ) VULKAN_HPP_NOEXCEPT
-        : m_instance( exchange( rhs.m_instance, {} ) )
-        , m_debugUtilsMessengerEXT( exchange( rhs.m_debugUtilsMessengerEXT, {} ) )
+      Image( Image && rhs ) VULKAN_HPP_NOEXCEPT
+        : m_device( exchange( rhs.m_device, {} ) )
+        , m_image( exchange( rhs.m_image, {} ) )
         , m_allocator( exchange( rhs.m_allocator, {} ) )
         , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
       {
       }
 
-      DebugUtilsMessengerEXT & operator=( DebugUtilsMessengerEXT const & ) = delete;
+      Image & operator=( Image const & ) = delete;
 
-      DebugUtilsMessengerEXT & operator=( DebugUtilsMessengerEXT && rhs ) VULKAN_HPP_NOEXCEPT
+      Image & operator=( Image && rhs ) VULKAN_HPP_NOEXCEPT
       {
         if ( this != &rhs )
         {
-          std::swap( m_instance, rhs.m_instance );
-          std::swap( m_debugUtilsMessengerEXT, rhs.m_debugUtilsMessengerEXT );
+          std::swap( m_device, rhs.m_device );
+          std::swap( m_image, rhs.m_image );
           std::swap( m_allocator, rhs.m_allocator );
           std::swap( m_dispatcher, rhs.m_dispatcher );
         }
         return *this;
       }
 
-      VULKAN_HPP_NAMESPACE::DebugUtilsMessengerEXT const & operator*() const & VULKAN_HPP_NOEXCEPT
+      VULKAN_HPP_NAMESPACE::Image const & operator*() const & VULKAN_HPP_NOEXCEPT
       {
-        return m_debugUtilsMessengerEXT;
+        return m_image;
       }
 
-      VULKAN_HPP_NAMESPACE::DebugUtilsMessengerEXT const && operator*() const && VULKAN_HPP_NOEXCEPT
+      VULKAN_HPP_NAMESPACE::Image const && operator*() const && VULKAN_HPP_NOEXCEPT
       {
-        return std::move( m_debugUtilsMessengerEXT );
+        return std::move( m_image );
       }
 
-      operator VULKAN_HPP_NAMESPACE::DebugUtilsMessengerEXT() const VULKAN_HPP_NOEXCEPT
+      operator VULKAN_HPP_NAMESPACE::Image() const VULKAN_HPP_NOEXCEPT
       {
-        return m_debugUtilsMessengerEXT;
+        return m_image;
       }
 
       void clear() VULKAN_HPP_NOEXCEPT
       {
-        if ( m_debugUtilsMessengerEXT )
+        if ( m_image )
         {
-          getDispatcher()->vkDestroyDebugUtilsMessengerEXT( static_cast<VkInstance>( m_instance ),
-                                                            static_cast<VkDebugUtilsMessengerEXT>( m_debugUtilsMessengerEXT ),
-                                                            reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
+          getDispatcher()->vkDestroyImage(
+            static_cast<VkDevice>( m_device ), static_cast<VkImage>( m_image ), reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
         }
-        m_instance               = nullptr;
-        m_debugUtilsMessengerEXT = nullptr;
-        m_allocator              = nullptr;
-        m_dispatcher             = nullptr;
-      }
-
-      VULKAN_HPP_NAMESPACE::DebugUtilsMessengerEXT release()
-      {
-        m_instance   = nullptr;
+        m_device     = nullptr;
+        m_image      = nullptr;
         m_allocator  = nullptr;
         m_dispatcher = nullptr;
-        return exchange( m_debugUtilsMessengerEXT, nullptr );
       }
 
-      VULKAN_HPP_NAMESPACE::Instance getInstance() const
+      VULKAN_HPP_NAMESPACE::Image release()
       {
-        return m_instance;
+        m_device     = nullptr;
+        m_allocator  = nullptr;
+        m_dispatcher = nullptr;
+        return exchange( m_image, nullptr );
       }
 
-      detail::InstanceDispatcher const * getDispatcher() const
+      VULKAN_HPP_NAMESPACE::Device getDevice() const
+      {
+        return m_device;
+      }
+
+      detail::DeviceDispatcher const * getDispatcher() const
       {
         VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
         return m_dispatcher;
       }
 
-      void swap( DebugUtilsMessengerEXT & rhs ) VULKAN_HPP_NOEXCEPT
+      void swap( Image & rhs ) VULKAN_HPP_NOEXCEPT
       {
-        std::swap( m_instance, rhs.m_instance );
-        std::swap( m_debugUtilsMessengerEXT, rhs.m_debugUtilsMessengerEXT );
+        std::swap( m_device, rhs.m_device );
+        std::swap( m_image, rhs.m_image );
         std::swap( m_allocator, rhs.m_allocator );
         std::swap( m_dispatcher, rhs.m_dispatcher );
       }
 
+      //=== VK_VERSION_1_0 ===
+
+      // wrapper function for command vkBindImageMemory, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkBindImageMemory.html
+      typename ResultValueType<void>::type bindMemory( VULKAN_HPP_NAMESPACE::DeviceMemory memory, DeviceSize memoryOffset ) const;
+
+      // wrapper function for command vkGetImageMemoryRequirements, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetImageMemoryRequirements.html
+      VULKAN_HPP_NODISCARD MemoryRequirements getMemoryRequirements() const VULKAN_HPP_NOEXCEPT;
+
+      // wrapper function for command vkGetImageSparseMemoryRequirements, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetImageSparseMemoryRequirements.html
+      VULKAN_HPP_NODISCARD std::vector<SparseImageMemoryRequirements> getSparseMemoryRequirements() const;
+
+      // wrapper function for command vkGetImageSubresourceLayout, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetImageSubresourceLayout.html
+      VULKAN_HPP_NODISCARD SubresourceLayout getSubresourceLayout( ImageSubresource const & subresource ) const VULKAN_HPP_NOEXCEPT;
+
+      //=== VK_VERSION_1_4 ===
+
+      // wrapper function for command vkGetImageSubresourceLayout2, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetImageSubresourceLayout2.html
+      VULKAN_HPP_NODISCARD SubresourceLayout2 getSubresourceLayout2( ImageSubresource2 const & subresource ) const VULKAN_HPP_NOEXCEPT;
+
+      // wrapper function for command vkGetImageSubresourceLayout2, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetImageSubresourceLayout2.html
+      template <typename X, typename Y, typename... Z>
+      VULKAN_HPP_NODISCARD StructureChain<X, Y, Z...> getSubresourceLayout2( ImageSubresource2 const & subresource ) const VULKAN_HPP_NOEXCEPT;
+
+      //=== VK_EXT_image_drm_format_modifier ===
+
+      // wrapper function for command vkGetImageDrmFormatModifierPropertiesEXT, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetImageDrmFormatModifierPropertiesEXT.html
+      VULKAN_HPP_NODISCARD typename ResultValueType<ImageDrmFormatModifierPropertiesEXT>::type getDrmFormatModifierPropertiesEXT() const;
+
+      //=== VK_EXT_host_image_copy ===
+
+      // wrapper function for command vkGetImageSubresourceLayout2EXT, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetImageSubresourceLayout2EXT.html
+      VULKAN_HPP_NODISCARD SubresourceLayout2 getSubresourceLayout2EXT( ImageSubresource2 const & subresource ) const VULKAN_HPP_NOEXCEPT;
+
+      // wrapper function for command vkGetImageSubresourceLayout2EXT, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetImageSubresourceLayout2EXT.html
+      template <typename X, typename Y, typename... Z>
+      VULKAN_HPP_NODISCARD StructureChain<X, Y, Z...> getSubresourceLayout2EXT( ImageSubresource2 const & subresource ) const VULKAN_HPP_NOEXCEPT;
+
+      //=== VK_KHR_maintenance5 ===
+
+      // wrapper function for command vkGetImageSubresourceLayout2KHR, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetImageSubresourceLayout2KHR.html
+      VULKAN_HPP_NODISCARD SubresourceLayout2 getSubresourceLayout2KHR( ImageSubresource2 const & subresource ) const VULKAN_HPP_NOEXCEPT;
+
+      // wrapper function for command vkGetImageSubresourceLayout2KHR, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetImageSubresourceLayout2KHR.html
+      template <typename X, typename Y, typename... Z>
+      VULKAN_HPP_NODISCARD StructureChain<X, Y, Z...> getSubresourceLayout2KHR( ImageSubresource2 const & subresource ) const VULKAN_HPP_NOEXCEPT;
+
+    protected:
+      Image( VULKAN_HPP_NAMESPACE::Device     device,
+             VULKAN_HPP_NAMESPACE::Image      image,
+             AllocationCallbacks const *      allocator,
+             detail::DeviceDispatcher const * dispatcher ) VULKAN_HPP_NOEXCEPT
+        : m_device( exchange( device, {} ) )
+        , m_image( exchange( image, {} ) )
+        , m_allocator( exchange( allocator, {} ) )
+        , m_dispatcher( exchange( dispatcher, nullptr ) )
+      {
+      }
+
     private:
-      VULKAN_HPP_NAMESPACE::Instance               m_instance               = {};
-      VULKAN_HPP_NAMESPACE::DebugUtilsMessengerEXT m_debugUtilsMessengerEXT = {};
-      AllocationCallbacks const *                  m_allocator              = {};
-      detail::InstanceDispatcher const *           m_dispatcher             = nullptr;
+      VULKAN_HPP_NAMESPACE::Device     m_device     = {};
+      VULKAN_HPP_NAMESPACE::Image      m_image      = {};
+      AllocationCallbacks const *      m_allocator  = {};
+      detail::DeviceDispatcher const * m_dispatcher = nullptr;
     };
 
     template <>
-    struct isVulkanRAIIHandleType<DebugUtilsMessengerEXT>
+    struct isVulkanRAIIHandleType<Image>
+    {
+      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
+    };
+
+    // wrapper class for handle VkImageView, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkImageView.html
+    class ImageView
+    {
+    public:
+      using CType   = VkImageView;
+      using CppType = VULKAN_HPP_NAMESPACE::ImageView;
+
+      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eImageView;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eImageView;
+
+    public:
+#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
+      ImageView( Device const & device, ImageViewCreateInfo const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
+      {
+        *this = device.createImageView( createInfo, allocator );
+      }
+#  endif
+
+      ImageView( Device const & device, VkImageView imageView, Optional<AllocationCallbacks const> allocator = nullptr )
+        : m_device( device )
+        , m_imageView( imageView )
+        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
+        , m_dispatcher( device.getDispatcher() )
+      {
+      }
+
+      ImageView( std::nullptr_t ) {}
+
+      ~ImageView()
+      {
+        clear();
+      }
+
+      ImageView()                    = delete;
+      ImageView( ImageView const & ) = delete;
+
+      ImageView( ImageView && rhs ) VULKAN_HPP_NOEXCEPT
+        : m_device( exchange( rhs.m_device, {} ) )
+        , m_imageView( exchange( rhs.m_imageView, {} ) )
+        , m_allocator( exchange( rhs.m_allocator, {} ) )
+        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
+      {
+      }
+
+      ImageView & operator=( ImageView const & ) = delete;
+
+      ImageView & operator=( ImageView && rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        if ( this != &rhs )
+        {
+          std::swap( m_device, rhs.m_device );
+          std::swap( m_imageView, rhs.m_imageView );
+          std::swap( m_allocator, rhs.m_allocator );
+          std::swap( m_dispatcher, rhs.m_dispatcher );
+        }
+        return *this;
+      }
+
+      VULKAN_HPP_NAMESPACE::ImageView const & operator*() const & VULKAN_HPP_NOEXCEPT
+      {
+        return m_imageView;
+      }
+
+      VULKAN_HPP_NAMESPACE::ImageView const && operator*() const && VULKAN_HPP_NOEXCEPT
+      {
+        return std::move( m_imageView );
+      }
+
+      operator VULKAN_HPP_NAMESPACE::ImageView() const VULKAN_HPP_NOEXCEPT
+      {
+        return m_imageView;
+      }
+
+      void clear() VULKAN_HPP_NOEXCEPT
+      {
+        if ( m_imageView )
+        {
+          getDispatcher()->vkDestroyImageView(
+            static_cast<VkDevice>( m_device ), static_cast<VkImageView>( m_imageView ), reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
+        }
+        m_device     = nullptr;
+        m_imageView  = nullptr;
+        m_allocator  = nullptr;
+        m_dispatcher = nullptr;
+      }
+
+      VULKAN_HPP_NAMESPACE::ImageView release()
+      {
+        m_device     = nullptr;
+        m_allocator  = nullptr;
+        m_dispatcher = nullptr;
+        return exchange( m_imageView, nullptr );
+      }
+
+      VULKAN_HPP_NAMESPACE::Device getDevice() const
+      {
+        return m_device;
+      }
+
+      detail::DeviceDispatcher const * getDispatcher() const
+      {
+        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
+        return m_dispatcher;
+      }
+
+      void swap( ImageView & rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        std::swap( m_device, rhs.m_device );
+        std::swap( m_imageView, rhs.m_imageView );
+        std::swap( m_allocator, rhs.m_allocator );
+        std::swap( m_dispatcher, rhs.m_dispatcher );
+      }
+
+      //=== VK_NVX_image_view_handle ===
+
+      // wrapper function for command vkGetImageViewAddressNVX, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetImageViewAddressNVX.html
+      VULKAN_HPP_NODISCARD typename ResultValueType<ImageViewAddressPropertiesNVX>::type getAddressNVX() const;
+
+    private:
+      VULKAN_HPP_NAMESPACE::Device     m_device     = {};
+      VULKAN_HPP_NAMESPACE::ImageView  m_imageView  = {};
+      AllocationCallbacks const *      m_allocator  = {};
+      detail::DeviceDispatcher const * m_dispatcher = nullptr;
+    };
+
+    template <>
+    struct isVulkanRAIIHandleType<ImageView>
+    {
+      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
+    };
+
+    // wrapper class for handle VkShaderModule, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkShaderModule.html
+    class ShaderModule
+    {
+    public:
+      using CType   = VkShaderModule;
+      using CppType = VULKAN_HPP_NAMESPACE::ShaderModule;
+
+      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eShaderModule;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eShaderModule;
+
+    public:
+#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
+      ShaderModule( Device const & device, ShaderModuleCreateInfo const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
+      {
+        *this = device.createShaderModule( createInfo, allocator );
+      }
+#  endif
+
+      ShaderModule( Device const & device, VkShaderModule shaderModule, Optional<AllocationCallbacks const> allocator = nullptr )
+        : m_device( device )
+        , m_shaderModule( shaderModule )
+        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
+        , m_dispatcher( device.getDispatcher() )
+      {
+      }
+
+      ShaderModule( std::nullptr_t ) {}
+
+      ~ShaderModule()
+      {
+        clear();
+      }
+
+      ShaderModule()                       = delete;
+      ShaderModule( ShaderModule const & ) = delete;
+
+      ShaderModule( ShaderModule && rhs ) VULKAN_HPP_NOEXCEPT
+        : m_device( exchange( rhs.m_device, {} ) )
+        , m_shaderModule( exchange( rhs.m_shaderModule, {} ) )
+        , m_allocator( exchange( rhs.m_allocator, {} ) )
+        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
+      {
+      }
+
+      ShaderModule & operator=( ShaderModule const & ) = delete;
+
+      ShaderModule & operator=( ShaderModule && rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        if ( this != &rhs )
+        {
+          std::swap( m_device, rhs.m_device );
+          std::swap( m_shaderModule, rhs.m_shaderModule );
+          std::swap( m_allocator, rhs.m_allocator );
+          std::swap( m_dispatcher, rhs.m_dispatcher );
+        }
+        return *this;
+      }
+
+      VULKAN_HPP_NAMESPACE::ShaderModule const & operator*() const & VULKAN_HPP_NOEXCEPT
+      {
+        return m_shaderModule;
+      }
+
+      VULKAN_HPP_NAMESPACE::ShaderModule const && operator*() const && VULKAN_HPP_NOEXCEPT
+      {
+        return std::move( m_shaderModule );
+      }
+
+      operator VULKAN_HPP_NAMESPACE::ShaderModule() const VULKAN_HPP_NOEXCEPT
+      {
+        return m_shaderModule;
+      }
+
+      void clear() VULKAN_HPP_NOEXCEPT
+      {
+        if ( m_shaderModule )
+        {
+          getDispatcher()->vkDestroyShaderModule(
+            static_cast<VkDevice>( m_device ), static_cast<VkShaderModule>( m_shaderModule ), reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
+        }
+        m_device       = nullptr;
+        m_shaderModule = nullptr;
+        m_allocator    = nullptr;
+        m_dispatcher   = nullptr;
+      }
+
+      VULKAN_HPP_NAMESPACE::ShaderModule release()
+      {
+        m_device     = nullptr;
+        m_allocator  = nullptr;
+        m_dispatcher = nullptr;
+        return exchange( m_shaderModule, nullptr );
+      }
+
+      VULKAN_HPP_NAMESPACE::Device getDevice() const
+      {
+        return m_device;
+      }
+
+      detail::DeviceDispatcher const * getDispatcher() const
+      {
+        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
+        return m_dispatcher;
+      }
+
+      void swap( ShaderModule & rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        std::swap( m_device, rhs.m_device );
+        std::swap( m_shaderModule, rhs.m_shaderModule );
+        std::swap( m_allocator, rhs.m_allocator );
+        std::swap( m_dispatcher, rhs.m_dispatcher );
+      }
+
+      //=== VK_EXT_shader_module_identifier ===
+
+      // wrapper function for command vkGetShaderModuleIdentifierEXT, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetShaderModuleIdentifierEXT.html
+      VULKAN_HPP_NODISCARD ShaderModuleIdentifierEXT getIdentifierEXT() const VULKAN_HPP_NOEXCEPT;
+
+    private:
+      VULKAN_HPP_NAMESPACE::Device       m_device       = {};
+      VULKAN_HPP_NAMESPACE::ShaderModule m_shaderModule = {};
+      AllocationCallbacks const *        m_allocator    = {};
+      detail::DeviceDispatcher const *   m_dispatcher   = nullptr;
+    };
+
+    template <>
+    struct isVulkanRAIIHandleType<ShaderModule>
+    {
+      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
+    };
+
+    // wrapper class for handle VkPipelineCache, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkPipelineCache.html
+    class PipelineCache
+    {
+    public:
+      using CType   = VkPipelineCache;
+      using CppType = VULKAN_HPP_NAMESPACE::PipelineCache;
+
+      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::ePipelineCache;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::ePipelineCache;
+
+    public:
+#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
+      PipelineCache( Device const & device, PipelineCacheCreateInfo const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
+      {
+        *this = device.createPipelineCache( createInfo, allocator );
+      }
+#  endif
+
+      PipelineCache( Device const & device, VkPipelineCache pipelineCache, Optional<AllocationCallbacks const> allocator = nullptr )
+        : m_device( device )
+        , m_pipelineCache( pipelineCache )
+        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
+        , m_dispatcher( device.getDispatcher() )
+      {
+      }
+
+      PipelineCache( std::nullptr_t ) {}
+
+      ~PipelineCache()
+      {
+        clear();
+      }
+
+      PipelineCache()                        = delete;
+      PipelineCache( PipelineCache const & ) = delete;
+
+      PipelineCache( PipelineCache && rhs ) VULKAN_HPP_NOEXCEPT
+        : m_device( exchange( rhs.m_device, {} ) )
+        , m_pipelineCache( exchange( rhs.m_pipelineCache, {} ) )
+        , m_allocator( exchange( rhs.m_allocator, {} ) )
+        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
+      {
+      }
+
+      PipelineCache & operator=( PipelineCache const & ) = delete;
+
+      PipelineCache & operator=( PipelineCache && rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        if ( this != &rhs )
+        {
+          std::swap( m_device, rhs.m_device );
+          std::swap( m_pipelineCache, rhs.m_pipelineCache );
+          std::swap( m_allocator, rhs.m_allocator );
+          std::swap( m_dispatcher, rhs.m_dispatcher );
+        }
+        return *this;
+      }
+
+      VULKAN_HPP_NAMESPACE::PipelineCache const & operator*() const & VULKAN_HPP_NOEXCEPT
+      {
+        return m_pipelineCache;
+      }
+
+      VULKAN_HPP_NAMESPACE::PipelineCache const && operator*() const && VULKAN_HPP_NOEXCEPT
+      {
+        return std::move( m_pipelineCache );
+      }
+
+      operator VULKAN_HPP_NAMESPACE::PipelineCache() const VULKAN_HPP_NOEXCEPT
+      {
+        return m_pipelineCache;
+      }
+
+      void clear() VULKAN_HPP_NOEXCEPT
+      {
+        if ( m_pipelineCache )
+        {
+          getDispatcher()->vkDestroyPipelineCache( static_cast<VkDevice>( m_device ),
+                                                   static_cast<VkPipelineCache>( m_pipelineCache ),
+                                                   reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
+        }
+        m_device        = nullptr;
+        m_pipelineCache = nullptr;
+        m_allocator     = nullptr;
+        m_dispatcher    = nullptr;
+      }
+
+      VULKAN_HPP_NAMESPACE::PipelineCache release()
+      {
+        m_device     = nullptr;
+        m_allocator  = nullptr;
+        m_dispatcher = nullptr;
+        return exchange( m_pipelineCache, nullptr );
+      }
+
+      VULKAN_HPP_NAMESPACE::Device getDevice() const
+      {
+        return m_device;
+      }
+
+      detail::DeviceDispatcher const * getDispatcher() const
+      {
+        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
+        return m_dispatcher;
+      }
+
+      void swap( PipelineCache & rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        std::swap( m_device, rhs.m_device );
+        std::swap( m_pipelineCache, rhs.m_pipelineCache );
+        std::swap( m_allocator, rhs.m_allocator );
+        std::swap( m_dispatcher, rhs.m_dispatcher );
+      }
+
+      //=== VK_VERSION_1_0 ===
+
+      // wrapper function for command vkGetPipelineCacheData, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetPipelineCacheData.html
+      VULKAN_HPP_NODISCARD typename ResultValueType<std::vector<uint8_t>>::type getData() const;
+
+      // wrapper function for command vkMergePipelineCaches, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkMergePipelineCaches.html
+      typename ResultValueType<void>::type merge( ArrayProxy<VULKAN_HPP_NAMESPACE::PipelineCache const> const & srcCaches ) const;
+
+    private:
+      VULKAN_HPP_NAMESPACE::Device        m_device        = {};
+      VULKAN_HPP_NAMESPACE::PipelineCache m_pipelineCache = {};
+      AllocationCallbacks const *         m_allocator     = {};
+      detail::DeviceDispatcher const *    m_dispatcher    = nullptr;
+    };
+
+    template <>
+    struct isVulkanRAIIHandleType<PipelineCache>
     {
       static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
     };
@@ -9726,6 +9323,617 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
 
     template <>
     struct isVulkanRAIIHandleType<DeferredOperationKHR>
+    {
+      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
+    };
+
+    // wrapper class for handle VkPipeline, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkPipeline.html
+    class Pipeline
+    {
+    public:
+      using CType   = VkPipeline;
+      using CppType = VULKAN_HPP_NAMESPACE::Pipeline;
+
+      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::ePipeline;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::ePipeline;
+
+    public:
+#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
+      Pipeline( Device const &                        device,
+                Optional<PipelineCache const> const & pipelineCache,
+                GraphicsPipelineCreateInfo const &    createInfo,
+                Optional<AllocationCallbacks const>   allocator = nullptr )
+      {
+        *this = device.createGraphicsPipeline( pipelineCache, createInfo, allocator );
+      }
+#  endif
+
+#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
+      Pipeline( Device const &                        device,
+                Optional<PipelineCache const> const & pipelineCache,
+                ComputePipelineCreateInfo const &     createInfo,
+                Optional<AllocationCallbacks const>   allocator = nullptr )
+      {
+        *this = device.createComputePipeline( pipelineCache, createInfo, allocator );
+      }
+#  endif
+
+#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
+      Pipeline( Device const &                         device,
+                Optional<PipelineCache const> const &  pipelineCache,
+                RayTracingPipelineCreateInfoNV const & createInfo,
+                Optional<AllocationCallbacks const>    allocator = nullptr )
+      {
+        *this = device.createRayTracingPipelineNV( pipelineCache, createInfo, allocator );
+      }
+#  endif
+
+#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
+      Pipeline( Device const &                               device,
+                Optional<DeferredOperationKHR const> const & deferredOperation,
+                Optional<PipelineCache const> const &        pipelineCache,
+                RayTracingPipelineCreateInfoKHR const &      createInfo,
+                Optional<AllocationCallbacks const>          allocator = nullptr )
+      {
+        *this = device.createRayTracingPipelineKHR( deferredOperation, pipelineCache, createInfo, allocator );
+      }
+#  endif
+
+#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
+#    if defined( VK_ENABLE_BETA_EXTENSIONS )
+      Pipeline( Device const &                               device,
+                Optional<PipelineCache const> const &        pipelineCache,
+                ExecutionGraphPipelineCreateInfoAMDX const & createInfo,
+                Optional<AllocationCallbacks const>          allocator = nullptr )
+      {
+        *this = device.createExecutionGraphPipelineAMDX( pipelineCache, createInfo, allocator );
+      }
+#    endif /*VK_ENABLE_BETA_EXTENSIONS*/
+#  endif
+
+#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
+      Pipeline( Device const &                               device,
+                Optional<DeferredOperationKHR const> const & deferredOperation,
+                Optional<PipelineCache const> const &        pipelineCache,
+                DataGraphPipelineCreateInfoARM const &       createInfo,
+                Optional<AllocationCallbacks const>          allocator = nullptr )
+      {
+        *this = device.createDataGraphPipelineARM( deferredOperation, pipelineCache, createInfo, allocator );
+      }
+#  endif
+
+      Pipeline( Device const & device, VkPipeline pipeline, Optional<AllocationCallbacks const> allocator = nullptr, Result successCode = Result::eSuccess )
+        : m_device( device )
+        , m_pipeline( pipeline )
+        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
+        , m_constructorSuccessCode( successCode )
+        , m_dispatcher( device.getDispatcher() )
+      {
+      }
+
+      Pipeline( std::nullptr_t ) {}
+
+      ~Pipeline()
+      {
+        clear();
+      }
+
+      Pipeline()                   = delete;
+      Pipeline( Pipeline const & ) = delete;
+
+      Pipeline( Pipeline && rhs ) VULKAN_HPP_NOEXCEPT
+        : m_device( exchange( rhs.m_device, {} ) )
+        , m_pipeline( exchange( rhs.m_pipeline, {} ) )
+        , m_allocator( exchange( rhs.m_allocator, {} ) )
+        , m_constructorSuccessCode( exchange( rhs.m_constructorSuccessCode, {} ) )
+        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
+      {
+      }
+
+      Pipeline & operator=( Pipeline const & ) = delete;
+
+      Pipeline & operator=( Pipeline && rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        if ( this != &rhs )
+        {
+          std::swap( m_device, rhs.m_device );
+          std::swap( m_pipeline, rhs.m_pipeline );
+          std::swap( m_allocator, rhs.m_allocator );
+          std::swap( m_constructorSuccessCode, rhs.m_constructorSuccessCode );
+          std::swap( m_dispatcher, rhs.m_dispatcher );
+        }
+        return *this;
+      }
+
+      VULKAN_HPP_NAMESPACE::Pipeline const & operator*() const & VULKAN_HPP_NOEXCEPT
+      {
+        return m_pipeline;
+      }
+
+      VULKAN_HPP_NAMESPACE::Pipeline const && operator*() const && VULKAN_HPP_NOEXCEPT
+      {
+        return std::move( m_pipeline );
+      }
+
+      operator VULKAN_HPP_NAMESPACE::Pipeline() const VULKAN_HPP_NOEXCEPT
+      {
+        return m_pipeline;
+      }
+
+      void clear() VULKAN_HPP_NOEXCEPT
+      {
+        if ( m_pipeline )
+        {
+          getDispatcher()->vkDestroyPipeline(
+            static_cast<VkDevice>( m_device ), static_cast<VkPipeline>( m_pipeline ), reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
+        }
+        m_device                 = nullptr;
+        m_pipeline               = nullptr;
+        m_allocator              = nullptr;
+        m_constructorSuccessCode = Result::eErrorUnknown;
+        m_dispatcher             = nullptr;
+      }
+
+      VULKAN_HPP_NAMESPACE::Pipeline release()
+      {
+        m_device                 = nullptr;
+        m_allocator              = nullptr;
+        m_constructorSuccessCode = Result::eErrorUnknown;
+        m_dispatcher             = nullptr;
+        return exchange( m_pipeline, nullptr );
+      }
+
+      Result getConstructorSuccessCode() const
+      {
+        return m_constructorSuccessCode;
+      }
+
+      VULKAN_HPP_NAMESPACE::Device getDevice() const
+      {
+        return m_device;
+      }
+
+      detail::DeviceDispatcher const * getDispatcher() const
+      {
+        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
+        return m_dispatcher;
+      }
+
+      void swap( Pipeline & rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        std::swap( m_device, rhs.m_device );
+        std::swap( m_pipeline, rhs.m_pipeline );
+        std::swap( m_allocator, rhs.m_allocator );
+        std::swap( m_constructorSuccessCode, rhs.m_constructorSuccessCode );
+        std::swap( m_dispatcher, rhs.m_dispatcher );
+      }
+
+      //=== VK_AMD_shader_info ===
+
+      // wrapper function for command vkGetShaderInfoAMD, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetShaderInfoAMD.html
+      VULKAN_HPP_NODISCARD typename ResultValueType<std::vector<uint8_t>>::type getShaderInfoAMD( ShaderStageFlagBits shaderStage,
+                                                                                                  ShaderInfoTypeAMD   infoType ) const;
+
+#  if defined( VK_ENABLE_BETA_EXTENSIONS )
+      //=== VK_AMDX_shader_enqueue ===
+
+      // wrapper function for command vkGetExecutionGraphPipelineScratchSizeAMDX, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetExecutionGraphPipelineScratchSizeAMDX.html
+      VULKAN_HPP_NODISCARD typename ResultValueType<ExecutionGraphPipelineScratchSizeAMDX>::type getExecutionGraphScratchSizeAMDX() const;
+
+      // wrapper function for command vkGetExecutionGraphPipelineNodeIndexAMDX, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetExecutionGraphPipelineNodeIndexAMDX.html
+      VULKAN_HPP_NODISCARD typename ResultValueType<uint32_t>::type
+        getExecutionGraphNodeIndexAMDX( PipelineShaderStageNodeCreateInfoAMDX const & nodeInfo ) const;
+#  endif /*VK_ENABLE_BETA_EXTENSIONS*/
+
+      //=== VK_KHR_ray_tracing_pipeline ===
+
+      // wrapper function for command vkGetRayTracingShaderGroupHandlesKHR, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetRayTracingShaderGroupHandlesKHR.html
+      VULKAN_HPP_NODISCARD Result getRayTracingShaderGroupHandlesKHR( uint32_t firstGroup,
+                                                                      uint32_t groupCount,
+                                                                      size_t   dataSize,
+                                                                      void *   pData ) const VULKAN_HPP_NOEXCEPT;
+
+      // wrapper function for command vkGetRayTracingShaderGroupHandlesKHR, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetRayTracingShaderGroupHandlesKHR.html
+      template <typename DataType>
+      VULKAN_HPP_NODISCARD typename ResultValueType<std::vector<DataType>>::type
+        getRayTracingShaderGroupHandlesKHR( uint32_t firstGroup, uint32_t groupCount, size_t dataSize ) const;
+
+      // wrapper function for command vkGetRayTracingShaderGroupHandlesKHR, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetRayTracingShaderGroupHandlesKHR.html
+      template <typename DataType>
+      VULKAN_HPP_NODISCARD typename ResultValueType<DataType>::type getRayTracingShaderGroupHandleKHR( uint32_t firstGroup, uint32_t groupCount ) const;
+
+      // wrapper function for command vkGetRayTracingCaptureReplayShaderGroupHandlesKHR, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetRayTracingCaptureReplayShaderGroupHandlesKHR.html
+      VULKAN_HPP_NODISCARD Result getRayTracingCaptureReplayShaderGroupHandlesKHR( uint32_t firstGroup,
+                                                                                   uint32_t groupCount,
+                                                                                   size_t   dataSize,
+                                                                                   void *   pData ) const VULKAN_HPP_NOEXCEPT;
+
+      // wrapper function for command vkGetRayTracingCaptureReplayShaderGroupHandlesKHR, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetRayTracingCaptureReplayShaderGroupHandlesKHR.html
+      template <typename DataType>
+      VULKAN_HPP_NODISCARD typename ResultValueType<std::vector<DataType>>::type
+        getRayTracingCaptureReplayShaderGroupHandlesKHR( uint32_t firstGroup, uint32_t groupCount, size_t dataSize ) const;
+
+      // wrapper function for command vkGetRayTracingCaptureReplayShaderGroupHandlesKHR, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetRayTracingCaptureReplayShaderGroupHandlesKHR.html
+      template <typename DataType>
+      VULKAN_HPP_NODISCARD
+        typename ResultValueType<DataType>::type getRayTracingCaptureReplayShaderGroupHandleKHR( uint32_t firstGroup, uint32_t groupCount ) const;
+
+      // wrapper function for command vkGetRayTracingShaderGroupStackSizeKHR, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetRayTracingShaderGroupStackSizeKHR.html
+      VULKAN_HPP_NODISCARD DeviceSize getRayTracingShaderGroupStackSizeKHR( uint32_t group, ShaderGroupShaderKHR groupShader ) const VULKAN_HPP_NOEXCEPT;
+
+      //=== VK_NV_ray_tracing ===
+
+      // wrapper function for command vkGetRayTracingShaderGroupHandlesNV, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetRayTracingShaderGroupHandlesNV.html
+      VULKAN_HPP_NODISCARD Result getRayTracingShaderGroupHandlesNV( uint32_t firstGroup,
+                                                                     uint32_t groupCount,
+                                                                     size_t   dataSize,
+                                                                     void *   pData ) const VULKAN_HPP_NOEXCEPT;
+
+      // wrapper function for command vkGetRayTracingShaderGroupHandlesNV, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetRayTracingShaderGroupHandlesNV.html
+      template <typename DataType>
+      VULKAN_HPP_NODISCARD typename ResultValueType<std::vector<DataType>>::type
+        getRayTracingShaderGroupHandlesNV( uint32_t firstGroup, uint32_t groupCount, size_t dataSize ) const;
+
+      // wrapper function for command vkGetRayTracingShaderGroupHandlesNV, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetRayTracingShaderGroupHandlesNV.html
+      template <typename DataType>
+      VULKAN_HPP_NODISCARD typename ResultValueType<DataType>::type getRayTracingShaderGroupHandleNV( uint32_t firstGroup, uint32_t groupCount ) const;
+
+      // wrapper function for command vkCompileDeferredNV, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCompileDeferredNV.html
+      typename ResultValueType<void>::type compileDeferredNV( uint32_t shader ) const;
+
+    private:
+      VULKAN_HPP_NAMESPACE::Device     m_device                 = {};
+      VULKAN_HPP_NAMESPACE::Pipeline   m_pipeline               = {};
+      AllocationCallbacks const *      m_allocator              = {};
+      Result                           m_constructorSuccessCode = Result::eErrorUnknown;
+      detail::DeviceDispatcher const * m_dispatcher             = nullptr;
+    };
+
+    template <>
+    struct isVulkanRAIIHandleType<Pipeline>
+    {
+      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
+    };
+
+    class Pipelines : public std::vector<Pipeline>
+    {
+    public:
+#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
+      Pipelines( Device const &                                 device,
+                 Optional<PipelineCache const> const &          pipelineCache,
+                 ArrayProxy<GraphicsPipelineCreateInfo> const & createInfos,
+                 Optional<AllocationCallbacks const>            allocator = nullptr )
+      {
+        *this = device.createGraphicsPipelines( pipelineCache, createInfos, allocator );
+      }
+#  endif
+
+#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
+      Pipelines( Device const &                                device,
+                 Optional<PipelineCache const> const &         pipelineCache,
+                 ArrayProxy<ComputePipelineCreateInfo> const & createInfos,
+                 Optional<AllocationCallbacks const>           allocator = nullptr )
+      {
+        *this = device.createComputePipelines( pipelineCache, createInfos, allocator );
+      }
+#  endif
+
+#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
+      Pipelines( Device const &                                     device,
+                 Optional<PipelineCache const> const &              pipelineCache,
+                 ArrayProxy<RayTracingPipelineCreateInfoNV> const & createInfos,
+                 Optional<AllocationCallbacks const>                allocator = nullptr )
+      {
+        *this = device.createRayTracingPipelinesNV( pipelineCache, createInfos, allocator );
+      }
+#  endif
+
+#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
+      Pipelines( Device const &                                      device,
+                 Optional<DeferredOperationKHR const> const &        deferredOperation,
+                 Optional<PipelineCache const> const &               pipelineCache,
+                 ArrayProxy<RayTracingPipelineCreateInfoKHR> const & createInfos,
+                 Optional<AllocationCallbacks const>                 allocator = nullptr )
+      {
+        *this = device.createRayTracingPipelinesKHR( deferredOperation, pipelineCache, createInfos, allocator );
+      }
+#  endif
+
+#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
+#    if defined( VK_ENABLE_BETA_EXTENSIONS )
+      Pipelines( Device const &                                           device,
+                 Optional<PipelineCache const> const &                    pipelineCache,
+                 ArrayProxy<ExecutionGraphPipelineCreateInfoAMDX> const & createInfos,
+                 Optional<AllocationCallbacks const>                      allocator = nullptr )
+      {
+        *this = device.createExecutionGraphPipelinesAMDX( pipelineCache, createInfos, allocator );
+      }
+#    endif /*VK_ENABLE_BETA_EXTENSIONS*/
+#  endif
+
+#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
+      Pipelines( Device const &                                     device,
+                 Optional<DeferredOperationKHR const> const &       deferredOperation,
+                 Optional<PipelineCache const> const &              pipelineCache,
+                 ArrayProxy<DataGraphPipelineCreateInfoARM> const & createInfos,
+                 Optional<AllocationCallbacks const>                allocator = nullptr )
+      {
+        *this = device.createDataGraphPipelinesARM( deferredOperation, pipelineCache, createInfos, allocator );
+      }
+#  endif
+
+      Pipelines( std::nullptr_t ) {}
+
+      Pipelines()                                = delete;
+      Pipelines( Pipelines const & )             = delete;
+      Pipelines( Pipelines && rhs )              = default;
+      Pipelines & operator=( Pipelines const & ) = delete;
+      Pipelines & operator=( Pipelines && rhs )  = default;
+
+      Pipelines( std::vector<Pipeline> && rhs )
+      {
+        std::swap( *this, rhs );
+      }
+    };
+
+    // wrapper class for handle VkPipelineLayout, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkPipelineLayout.html
+    class PipelineLayout
+    {
+    public:
+      using CType   = VkPipelineLayout;
+      using CppType = VULKAN_HPP_NAMESPACE::PipelineLayout;
+
+      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::ePipelineLayout;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::ePipelineLayout;
+
+    public:
+#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
+      PipelineLayout( Device const & device, PipelineLayoutCreateInfo const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
+      {
+        *this = device.createPipelineLayout( createInfo, allocator );
+      }
+#  endif
+
+      PipelineLayout( Device const & device, VkPipelineLayout pipelineLayout, Optional<AllocationCallbacks const> allocator = nullptr )
+        : m_device( device )
+        , m_pipelineLayout( pipelineLayout )
+        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
+        , m_dispatcher( device.getDispatcher() )
+      {
+      }
+
+      PipelineLayout( std::nullptr_t ) {}
+
+      ~PipelineLayout()
+      {
+        clear();
+      }
+
+      PipelineLayout()                         = delete;
+      PipelineLayout( PipelineLayout const & ) = delete;
+
+      PipelineLayout( PipelineLayout && rhs ) VULKAN_HPP_NOEXCEPT
+        : m_device( exchange( rhs.m_device, {} ) )
+        , m_pipelineLayout( exchange( rhs.m_pipelineLayout, {} ) )
+        , m_allocator( exchange( rhs.m_allocator, {} ) )
+        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
+      {
+      }
+
+      PipelineLayout & operator=( PipelineLayout const & ) = delete;
+
+      PipelineLayout & operator=( PipelineLayout && rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        if ( this != &rhs )
+        {
+          std::swap( m_device, rhs.m_device );
+          std::swap( m_pipelineLayout, rhs.m_pipelineLayout );
+          std::swap( m_allocator, rhs.m_allocator );
+          std::swap( m_dispatcher, rhs.m_dispatcher );
+        }
+        return *this;
+      }
+
+      VULKAN_HPP_NAMESPACE::PipelineLayout const & operator*() const & VULKAN_HPP_NOEXCEPT
+      {
+        return m_pipelineLayout;
+      }
+
+      VULKAN_HPP_NAMESPACE::PipelineLayout const && operator*() const && VULKAN_HPP_NOEXCEPT
+      {
+        return std::move( m_pipelineLayout );
+      }
+
+      operator VULKAN_HPP_NAMESPACE::PipelineLayout() const VULKAN_HPP_NOEXCEPT
+      {
+        return m_pipelineLayout;
+      }
+
+      void clear() VULKAN_HPP_NOEXCEPT
+      {
+        if ( m_pipelineLayout )
+        {
+          getDispatcher()->vkDestroyPipelineLayout( static_cast<VkDevice>( m_device ),
+                                                    static_cast<VkPipelineLayout>( m_pipelineLayout ),
+                                                    reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
+        }
+        m_device         = nullptr;
+        m_pipelineLayout = nullptr;
+        m_allocator      = nullptr;
+        m_dispatcher     = nullptr;
+      }
+
+      VULKAN_HPP_NAMESPACE::PipelineLayout release()
+      {
+        m_device     = nullptr;
+        m_allocator  = nullptr;
+        m_dispatcher = nullptr;
+        return exchange( m_pipelineLayout, nullptr );
+      }
+
+      VULKAN_HPP_NAMESPACE::Device getDevice() const
+      {
+        return m_device;
+      }
+
+      detail::DeviceDispatcher const * getDispatcher() const
+      {
+        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
+        return m_dispatcher;
+      }
+
+      void swap( PipelineLayout & rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        std::swap( m_device, rhs.m_device );
+        std::swap( m_pipelineLayout, rhs.m_pipelineLayout );
+        std::swap( m_allocator, rhs.m_allocator );
+        std::swap( m_dispatcher, rhs.m_dispatcher );
+      }
+
+    private:
+      VULKAN_HPP_NAMESPACE::Device         m_device         = {};
+      VULKAN_HPP_NAMESPACE::PipelineLayout m_pipelineLayout = {};
+      AllocationCallbacks const *          m_allocator      = {};
+      detail::DeviceDispatcher const *     m_dispatcher     = nullptr;
+    };
+
+    template <>
+    struct isVulkanRAIIHandleType<PipelineLayout>
+    {
+      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
+    };
+
+    // wrapper class for handle VkSampler, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkSampler.html
+    class Sampler
+    {
+    public:
+      using CType   = VkSampler;
+      using CppType = VULKAN_HPP_NAMESPACE::Sampler;
+
+      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eSampler;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eSampler;
+
+    public:
+#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
+      Sampler( Device const & device, SamplerCreateInfo const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
+      {
+        *this = device.createSampler( createInfo, allocator );
+      }
+#  endif
+
+      Sampler( Device const & device, VkSampler sampler, Optional<AllocationCallbacks const> allocator = nullptr )
+        : m_device( device ), m_sampler( sampler ), m_allocator( static_cast<const AllocationCallbacks *>( allocator ) ), m_dispatcher( device.getDispatcher() )
+      {
+      }
+
+      Sampler( std::nullptr_t ) {}
+
+      ~Sampler()
+      {
+        clear();
+      }
+
+      Sampler()                  = delete;
+      Sampler( Sampler const & ) = delete;
+
+      Sampler( Sampler && rhs ) VULKAN_HPP_NOEXCEPT
+        : m_device( exchange( rhs.m_device, {} ) )
+        , m_sampler( exchange( rhs.m_sampler, {} ) )
+        , m_allocator( exchange( rhs.m_allocator, {} ) )
+        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
+      {
+      }
+
+      Sampler & operator=( Sampler const & ) = delete;
+
+      Sampler & operator=( Sampler && rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        if ( this != &rhs )
+        {
+          std::swap( m_device, rhs.m_device );
+          std::swap( m_sampler, rhs.m_sampler );
+          std::swap( m_allocator, rhs.m_allocator );
+          std::swap( m_dispatcher, rhs.m_dispatcher );
+        }
+        return *this;
+      }
+
+      VULKAN_HPP_NAMESPACE::Sampler const & operator*() const & VULKAN_HPP_NOEXCEPT
+      {
+        return m_sampler;
+      }
+
+      VULKAN_HPP_NAMESPACE::Sampler const && operator*() const && VULKAN_HPP_NOEXCEPT
+      {
+        return std::move( m_sampler );
+      }
+
+      operator VULKAN_HPP_NAMESPACE::Sampler() const VULKAN_HPP_NOEXCEPT
+      {
+        return m_sampler;
+      }
+
+      void clear() VULKAN_HPP_NOEXCEPT
+      {
+        if ( m_sampler )
+        {
+          getDispatcher()->vkDestroySampler(
+            static_cast<VkDevice>( m_device ), static_cast<VkSampler>( m_sampler ), reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
+        }
+        m_device     = nullptr;
+        m_sampler    = nullptr;
+        m_allocator  = nullptr;
+        m_dispatcher = nullptr;
+      }
+
+      VULKAN_HPP_NAMESPACE::Sampler release()
+      {
+        m_device     = nullptr;
+        m_allocator  = nullptr;
+        m_dispatcher = nullptr;
+        return exchange( m_sampler, nullptr );
+      }
+
+      VULKAN_HPP_NAMESPACE::Device getDevice() const
+      {
+        return m_device;
+      }
+
+      detail::DeviceDispatcher const * getDispatcher() const
+      {
+        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
+        return m_dispatcher;
+      }
+
+      void swap( Sampler & rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        std::swap( m_device, rhs.m_device );
+        std::swap( m_sampler, rhs.m_sampler );
+        std::swap( m_allocator, rhs.m_allocator );
+        std::swap( m_dispatcher, rhs.m_dispatcher );
+      }
+
+    private:
+      VULKAN_HPP_NAMESPACE::Device     m_device     = {};
+      VULKAN_HPP_NAMESPACE::Sampler    m_sampler    = {};
+      AllocationCallbacks const *      m_allocator  = {};
+      detail::DeviceDispatcher const * m_dispatcher = nullptr;
+    };
+
+    template <>
+    struct isVulkanRAIIHandleType<Sampler>
     {
       static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
     };
@@ -10161,289 +10369,6 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
       static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
     };
 
-    // wrapper class for handle VkDescriptorUpdateTemplate, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkDescriptorUpdateTemplate.html
-    class DescriptorUpdateTemplate
-    {
-    public:
-      using CType   = VkDescriptorUpdateTemplate;
-      using CppType = VULKAN_HPP_NAMESPACE::DescriptorUpdateTemplate;
-
-      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eDescriptorUpdateTemplate;
-      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eDescriptorUpdateTemplate;
-
-    public:
-#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      DescriptorUpdateTemplate( Device const &                             device,
-                                DescriptorUpdateTemplateCreateInfo const & createInfo,
-                                Optional<AllocationCallbacks const>        allocator = nullptr )
-      {
-        *this = device.createDescriptorUpdateTemplate( createInfo, allocator );
-      }
-#  endif
-
-      DescriptorUpdateTemplate( Device const &                      device,
-                                VkDescriptorUpdateTemplate          descriptorUpdateTemplate,
-                                Optional<AllocationCallbacks const> allocator = nullptr )
-        : m_device( device )
-        , m_descriptorUpdateTemplate( descriptorUpdateTemplate )
-        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
-        , m_dispatcher( device.getDispatcher() )
-      {
-      }
-
-      DescriptorUpdateTemplate( std::nullptr_t ) {}
-
-      ~DescriptorUpdateTemplate()
-      {
-        clear();
-      }
-
-      DescriptorUpdateTemplate()                                   = delete;
-      DescriptorUpdateTemplate( DescriptorUpdateTemplate const & ) = delete;
-
-      DescriptorUpdateTemplate( DescriptorUpdateTemplate && rhs ) VULKAN_HPP_NOEXCEPT
-        : m_device( exchange( rhs.m_device, {} ) )
-        , m_descriptorUpdateTemplate( exchange( rhs.m_descriptorUpdateTemplate, {} ) )
-        , m_allocator( exchange( rhs.m_allocator, {} ) )
-        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
-      {
-      }
-
-      DescriptorUpdateTemplate & operator=( DescriptorUpdateTemplate const & ) = delete;
-
-      DescriptorUpdateTemplate & operator=( DescriptorUpdateTemplate && rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        if ( this != &rhs )
-        {
-          std::swap( m_device, rhs.m_device );
-          std::swap( m_descriptorUpdateTemplate, rhs.m_descriptorUpdateTemplate );
-          std::swap( m_allocator, rhs.m_allocator );
-          std::swap( m_dispatcher, rhs.m_dispatcher );
-        }
-        return *this;
-      }
-
-      VULKAN_HPP_NAMESPACE::DescriptorUpdateTemplate const & operator*() const & VULKAN_HPP_NOEXCEPT
-      {
-        return m_descriptorUpdateTemplate;
-      }
-
-      VULKAN_HPP_NAMESPACE::DescriptorUpdateTemplate const && operator*() const && VULKAN_HPP_NOEXCEPT
-      {
-        return std::move( m_descriptorUpdateTemplate );
-      }
-
-      operator VULKAN_HPP_NAMESPACE::DescriptorUpdateTemplate() const VULKAN_HPP_NOEXCEPT
-      {
-        return m_descriptorUpdateTemplate;
-      }
-
-      void clear() VULKAN_HPP_NOEXCEPT
-      {
-        if ( m_descriptorUpdateTemplate )
-        {
-          getDispatcher()->vkDestroyDescriptorUpdateTemplate( static_cast<VkDevice>( m_device ),
-                                                              static_cast<VkDescriptorUpdateTemplate>( m_descriptorUpdateTemplate ),
-                                                              reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
-        }
-        m_device                   = nullptr;
-        m_descriptorUpdateTemplate = nullptr;
-        m_allocator                = nullptr;
-        m_dispatcher               = nullptr;
-      }
-
-      VULKAN_HPP_NAMESPACE::DescriptorUpdateTemplate release()
-      {
-        m_device     = nullptr;
-        m_allocator  = nullptr;
-        m_dispatcher = nullptr;
-        return exchange( m_descriptorUpdateTemplate, nullptr );
-      }
-
-      VULKAN_HPP_NAMESPACE::Device getDevice() const
-      {
-        return m_device;
-      }
-
-      detail::DeviceDispatcher const * getDispatcher() const
-      {
-        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
-        return m_dispatcher;
-      }
-
-      void swap( DescriptorUpdateTemplate & rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        std::swap( m_device, rhs.m_device );
-        std::swap( m_descriptorUpdateTemplate, rhs.m_descriptorUpdateTemplate );
-        std::swap( m_allocator, rhs.m_allocator );
-        std::swap( m_dispatcher, rhs.m_dispatcher );
-      }
-
-    private:
-      VULKAN_HPP_NAMESPACE::Device                   m_device                   = {};
-      VULKAN_HPP_NAMESPACE::DescriptorUpdateTemplate m_descriptorUpdateTemplate = {};
-      AllocationCallbacks const *                    m_allocator                = {};
-      detail::DeviceDispatcher const *               m_dispatcher               = nullptr;
-    };
-
-    template <>
-    struct isVulkanRAIIHandleType<DescriptorUpdateTemplate>
-    {
-      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
-    };
-
-    // wrapper class for handle VkDeviceMemory, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkDeviceMemory.html
-    class DeviceMemory
-    {
-    public:
-      using CType   = VkDeviceMemory;
-      using CppType = VULKAN_HPP_NAMESPACE::DeviceMemory;
-
-      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eDeviceMemory;
-      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eDeviceMemory;
-
-    public:
-#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      DeviceMemory( Device const & device, MemoryAllocateInfo const & allocateInfo, Optional<AllocationCallbacks const> allocator = nullptr )
-      {
-        *this = device.allocateMemory( allocateInfo, allocator );
-      }
-#  endif
-
-      DeviceMemory( Device const & device, VkDeviceMemory memory, Optional<AllocationCallbacks const> allocator = nullptr )
-        : m_device( device )
-        , m_deviceMemory( memory )
-        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
-        , m_dispatcher( device.getDispatcher() )
-      {
-      }
-
-      DeviceMemory( std::nullptr_t ) {}
-
-      ~DeviceMemory()
-      {
-        clear();
-      }
-
-      DeviceMemory()                       = delete;
-      DeviceMemory( DeviceMemory const & ) = delete;
-
-      DeviceMemory( DeviceMemory && rhs ) VULKAN_HPP_NOEXCEPT
-        : m_device( exchange( rhs.m_device, {} ) )
-        , m_deviceMemory( exchange( rhs.m_deviceMemory, {} ) )
-        , m_allocator( exchange( rhs.m_allocator, {} ) )
-        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
-      {
-      }
-
-      DeviceMemory & operator=( DeviceMemory const & ) = delete;
-
-      DeviceMemory & operator=( DeviceMemory && rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        if ( this != &rhs )
-        {
-          std::swap( m_device, rhs.m_device );
-          std::swap( m_deviceMemory, rhs.m_deviceMemory );
-          std::swap( m_allocator, rhs.m_allocator );
-          std::swap( m_dispatcher, rhs.m_dispatcher );
-        }
-        return *this;
-      }
-
-      VULKAN_HPP_NAMESPACE::DeviceMemory const & operator*() const & VULKAN_HPP_NOEXCEPT
-      {
-        return m_deviceMemory;
-      }
-
-      VULKAN_HPP_NAMESPACE::DeviceMemory const && operator*() const && VULKAN_HPP_NOEXCEPT
-      {
-        return std::move( m_deviceMemory );
-      }
-
-      operator VULKAN_HPP_NAMESPACE::DeviceMemory() const VULKAN_HPP_NOEXCEPT
-      {
-        return m_deviceMemory;
-      }
-
-      void clear() VULKAN_HPP_NOEXCEPT
-      {
-        if ( m_deviceMemory )
-        {
-          getDispatcher()->vkFreeMemory(
-            static_cast<VkDevice>( m_device ), static_cast<VkDeviceMemory>( m_deviceMemory ), reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
-        }
-        m_device       = nullptr;
-        m_deviceMemory = nullptr;
-        m_allocator    = nullptr;
-        m_dispatcher   = nullptr;
-      }
-
-      VULKAN_HPP_NAMESPACE::DeviceMemory release()
-      {
-        m_device     = nullptr;
-        m_allocator  = nullptr;
-        m_dispatcher = nullptr;
-        return exchange( m_deviceMemory, nullptr );
-      }
-
-      VULKAN_HPP_NAMESPACE::Device getDevice() const
-      {
-        return m_device;
-      }
-
-      detail::DeviceDispatcher const * getDispatcher() const
-      {
-        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
-        return m_dispatcher;
-      }
-
-      void swap( DeviceMemory & rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        std::swap( m_device, rhs.m_device );
-        std::swap( m_deviceMemory, rhs.m_deviceMemory );
-        std::swap( m_allocator, rhs.m_allocator );
-        std::swap( m_dispatcher, rhs.m_dispatcher );
-      }
-
-      //=== VK_VERSION_1_0 ===
-
-      // wrapper function for command vkMapMemory, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkMapMemory.html
-      VULKAN_HPP_NODISCARD typename ResultValueType<void *>::type
-        mapMemory( DeviceSize offset, DeviceSize size, MemoryMapFlags flags VULKAN_HPP_DEFAULT_ASSIGNMENT( {} ) ) const;
-
-      // wrapper function for command vkUnmapMemory, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkUnmapMemory.html
-      void unmapMemory() const VULKAN_HPP_NOEXCEPT;
-
-      // wrapper function for command vkGetDeviceMemoryCommitment, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetDeviceMemoryCommitment.html
-      VULKAN_HPP_NODISCARD DeviceSize getCommitment() const VULKAN_HPP_NOEXCEPT;
-
-#  if defined( VK_USE_PLATFORM_WIN32_KHR )
-      //=== VK_NV_external_memory_win32 ===
-
-      // wrapper function for command vkGetMemoryWin32HandleNV, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetMemoryWin32HandleNV.html
-      VULKAN_HPP_NODISCARD typename ResultValueType<HANDLE>::type getMemoryWin32HandleNV( ExternalMemoryHandleTypeFlagsNV handleType ) const;
-#  endif /*VK_USE_PLATFORM_WIN32_KHR*/
-
-      //=== VK_EXT_pageable_device_local_memory ===
-
-      // wrapper function for command vkSetDeviceMemoryPriorityEXT, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkSetDeviceMemoryPriorityEXT.html
-      void setPriorityEXT( float priority ) const VULKAN_HPP_NOEXCEPT;
-
-    private:
-      VULKAN_HPP_NAMESPACE::Device       m_device       = {};
-      VULKAN_HPP_NAMESPACE::DeviceMemory m_deviceMemory = {};
-      AllocationCallbacks const *        m_allocator    = {};
-      detail::DeviceDispatcher const *   m_dispatcher   = nullptr;
-    };
-
-    template <>
-    struct isVulkanRAIIHandleType<DeviceMemory>
-    {
-      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
-    };
-
     // wrapper class for handle VkDisplayKHR, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkDisplayKHR.html
     class DisplayKHR
     {
@@ -10631,395 +10556,6 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
       }
     };
 
-    // wrapper class for handle VkDisplayModeKHR, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkDisplayModeKHR.html
-    class DisplayModeKHR
-    {
-    public:
-      using CType   = VkDisplayModeKHR;
-      using CppType = VULKAN_HPP_NAMESPACE::DisplayModeKHR;
-
-      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eDisplayModeKHR;
-      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eDisplayModeKHR;
-
-    public:
-#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      DisplayModeKHR( DisplayKHR const & display, DisplayModeCreateInfoKHR const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
-      {
-        *this = display.createMode( createInfo, allocator );
-      }
-#  endif
-
-      DisplayModeKHR( DisplayKHR const & display, VkDisplayModeKHR displayModeKHR )
-        : m_physicalDevice( display.getPhysicalDevice() ), m_displayModeKHR( displayModeKHR ), m_dispatcher( display.getDispatcher() )
-      {
-      }
-
-      DisplayModeKHR( std::nullptr_t ) {}
-
-      ~DisplayModeKHR()
-      {
-        clear();
-      }
-
-      DisplayModeKHR() = delete;
-
-      DisplayModeKHR( DisplayModeKHR const & rhs ) : m_displayModeKHR( rhs.m_displayModeKHR ), m_dispatcher( rhs.m_dispatcher ) {}
-
-      DisplayModeKHR( DisplayModeKHR && rhs ) VULKAN_HPP_NOEXCEPT
-        : m_physicalDevice( exchange( rhs.m_physicalDevice, {} ) )
-        , m_displayModeKHR( exchange( rhs.m_displayModeKHR, {} ) )
-        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
-      {
-      }
-
-      DisplayModeKHR & operator=( DisplayModeKHR const & rhs )
-      {
-        m_displayModeKHR = rhs.m_displayModeKHR;
-        m_dispatcher     = rhs.m_dispatcher;
-        return *this;
-      }
-
-      DisplayModeKHR & operator=( DisplayModeKHR && rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        if ( this != &rhs )
-        {
-          std::swap( m_physicalDevice, rhs.m_physicalDevice );
-          std::swap( m_displayModeKHR, rhs.m_displayModeKHR );
-          std::swap( m_dispatcher, rhs.m_dispatcher );
-        }
-        return *this;
-      }
-
-      VULKAN_HPP_NAMESPACE::DisplayModeKHR const & operator*() const & VULKAN_HPP_NOEXCEPT
-      {
-        return m_displayModeKHR;
-      }
-
-      VULKAN_HPP_NAMESPACE::DisplayModeKHR const && operator*() const && VULKAN_HPP_NOEXCEPT
-      {
-        return std::move( m_displayModeKHR );
-      }
-
-      operator VULKAN_HPP_NAMESPACE::DisplayModeKHR() const VULKAN_HPP_NOEXCEPT
-      {
-        return m_displayModeKHR;
-      }
-
-      void clear() VULKAN_HPP_NOEXCEPT
-      {
-        m_physicalDevice = nullptr;
-        m_displayModeKHR = nullptr;
-        m_dispatcher     = nullptr;
-      }
-
-      VULKAN_HPP_NAMESPACE::DisplayModeKHR release()
-      {
-        m_physicalDevice = nullptr;
-        m_dispatcher     = nullptr;
-        return exchange( m_displayModeKHR, nullptr );
-      }
-
-      detail::InstanceDispatcher const * getDispatcher() const
-      {
-        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
-        return m_dispatcher;
-      }
-
-      void swap( DisplayModeKHR & rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        std::swap( m_physicalDevice, rhs.m_physicalDevice );
-        std::swap( m_displayModeKHR, rhs.m_displayModeKHR );
-        std::swap( m_dispatcher, rhs.m_dispatcher );
-      }
-
-      //=== VK_KHR_display ===
-
-      // wrapper function for command vkGetDisplayPlaneCapabilitiesKHR, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetDisplayPlaneCapabilitiesKHR.html
-      VULKAN_HPP_NODISCARD typename ResultValueType<DisplayPlaneCapabilitiesKHR>::type getDisplayPlaneCapabilities( uint32_t planeIndex ) const;
-
-    private:
-      VULKAN_HPP_NAMESPACE::PhysicalDevice m_physicalDevice = {};
-      VULKAN_HPP_NAMESPACE::DisplayModeKHR m_displayModeKHR = {};
-      detail::InstanceDispatcher const *   m_dispatcher     = nullptr;
-    };
-
-    template <>
-    struct isVulkanRAIIHandleType<DisplayModeKHR>
-    {
-      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
-    };
-
-    // wrapper class for handle VkEvent, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkEvent.html
-    class Event
-    {
-    public:
-      using CType   = VkEvent;
-      using CppType = VULKAN_HPP_NAMESPACE::Event;
-
-      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eEvent;
-      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eEvent;
-
-    public:
-#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      Event( Device const & device, EventCreateInfo const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
-      {
-        *this = device.createEvent( createInfo, allocator );
-      }
-#  endif
-
-      Event( Device const & device, VkEvent event, Optional<AllocationCallbacks const> allocator = nullptr )
-        : m_device( device ), m_event( event ), m_allocator( static_cast<const AllocationCallbacks *>( allocator ) ), m_dispatcher( device.getDispatcher() )
-      {
-      }
-
-      Event( std::nullptr_t ) {}
-
-      ~Event()
-      {
-        clear();
-      }
-
-      Event()                = delete;
-      Event( Event const & ) = delete;
-
-      Event( Event && rhs ) VULKAN_HPP_NOEXCEPT
-        : m_device( exchange( rhs.m_device, {} ) )
-        , m_event( exchange( rhs.m_event, {} ) )
-        , m_allocator( exchange( rhs.m_allocator, {} ) )
-        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
-      {
-      }
-
-      Event & operator=( Event const & ) = delete;
-
-      Event & operator=( Event && rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        if ( this != &rhs )
-        {
-          std::swap( m_device, rhs.m_device );
-          std::swap( m_event, rhs.m_event );
-          std::swap( m_allocator, rhs.m_allocator );
-          std::swap( m_dispatcher, rhs.m_dispatcher );
-        }
-        return *this;
-      }
-
-      VULKAN_HPP_NAMESPACE::Event const & operator*() const & VULKAN_HPP_NOEXCEPT
-      {
-        return m_event;
-      }
-
-      VULKAN_HPP_NAMESPACE::Event const && operator*() const && VULKAN_HPP_NOEXCEPT
-      {
-        return std::move( m_event );
-      }
-
-      operator VULKAN_HPP_NAMESPACE::Event() const VULKAN_HPP_NOEXCEPT
-      {
-        return m_event;
-      }
-
-      void clear() VULKAN_HPP_NOEXCEPT
-      {
-        if ( m_event )
-        {
-          getDispatcher()->vkDestroyEvent(
-            static_cast<VkDevice>( m_device ), static_cast<VkEvent>( m_event ), reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
-        }
-        m_device     = nullptr;
-        m_event      = nullptr;
-        m_allocator  = nullptr;
-        m_dispatcher = nullptr;
-      }
-
-      VULKAN_HPP_NAMESPACE::Event release()
-      {
-        m_device     = nullptr;
-        m_allocator  = nullptr;
-        m_dispatcher = nullptr;
-        return exchange( m_event, nullptr );
-      }
-
-      VULKAN_HPP_NAMESPACE::Device getDevice() const
-      {
-        return m_device;
-      }
-
-      detail::DeviceDispatcher const * getDispatcher() const
-      {
-        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
-        return m_dispatcher;
-      }
-
-      void swap( Event & rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        std::swap( m_device, rhs.m_device );
-        std::swap( m_event, rhs.m_event );
-        std::swap( m_allocator, rhs.m_allocator );
-        std::swap( m_dispatcher, rhs.m_dispatcher );
-      }
-
-      //=== VK_VERSION_1_0 ===
-
-      // wrapper function for command vkGetEventStatus, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetEventStatus.html
-      VULKAN_HPP_NODISCARD Result getStatus() const;
-
-      // wrapper function for command vkSetEvent, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkSetEvent.html
-      typename ResultValueType<void>::type set() const;
-
-      // wrapper function for command vkResetEvent, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkResetEvent.html
-      typename ResultValueType<void>::type reset() const;
-
-    private:
-      VULKAN_HPP_NAMESPACE::Device     m_device     = {};
-      VULKAN_HPP_NAMESPACE::Event      m_event      = {};
-      AllocationCallbacks const *      m_allocator  = {};
-      detail::DeviceDispatcher const * m_dispatcher = nullptr;
-    };
-
-    template <>
-    struct isVulkanRAIIHandleType<Event>
-    {
-      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
-    };
-
-    // wrapper class for handle VkExternalComputeQueueNV, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkExternalComputeQueueNV.html
-    class ExternalComputeQueueNV
-    {
-    public:
-      using CType   = VkExternalComputeQueueNV;
-      using CppType = VULKAN_HPP_NAMESPACE::ExternalComputeQueueNV;
-
-      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eExternalComputeQueueNV;
-      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eUnknown;
-
-    public:
-#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      ExternalComputeQueueNV( Device const &                           device,
-                              ExternalComputeQueueCreateInfoNV const & createInfo,
-                              Optional<AllocationCallbacks const>      allocator = nullptr )
-      {
-        *this = device.createExternalComputeQueueNV( createInfo, allocator );
-      }
-#  endif
-
-      ExternalComputeQueueNV( Device const & device, VkExternalComputeQueueNV externalQueue, Optional<AllocationCallbacks const> allocator = nullptr )
-        : m_device( device )
-        , m_externalComputeQueueNV( externalQueue )
-        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
-        , m_dispatcher( device.getDispatcher() )
-      {
-      }
-
-      ExternalComputeQueueNV( std::nullptr_t ) {}
-
-      ~ExternalComputeQueueNV()
-      {
-        clear();
-      }
-
-      ExternalComputeQueueNV()                                 = delete;
-      ExternalComputeQueueNV( ExternalComputeQueueNV const & ) = delete;
-
-      ExternalComputeQueueNV( ExternalComputeQueueNV && rhs ) VULKAN_HPP_NOEXCEPT
-        : m_device( exchange( rhs.m_device, {} ) )
-        , m_externalComputeQueueNV( exchange( rhs.m_externalComputeQueueNV, {} ) )
-        , m_allocator( exchange( rhs.m_allocator, {} ) )
-        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
-      {
-      }
-
-      ExternalComputeQueueNV & operator=( ExternalComputeQueueNV const & ) = delete;
-
-      ExternalComputeQueueNV & operator=( ExternalComputeQueueNV && rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        if ( this != &rhs )
-        {
-          std::swap( m_device, rhs.m_device );
-          std::swap( m_externalComputeQueueNV, rhs.m_externalComputeQueueNV );
-          std::swap( m_allocator, rhs.m_allocator );
-          std::swap( m_dispatcher, rhs.m_dispatcher );
-        }
-        return *this;
-      }
-
-      VULKAN_HPP_NAMESPACE::ExternalComputeQueueNV const & operator*() const & VULKAN_HPP_NOEXCEPT
-      {
-        return m_externalComputeQueueNV;
-      }
-
-      VULKAN_HPP_NAMESPACE::ExternalComputeQueueNV const && operator*() const && VULKAN_HPP_NOEXCEPT
-      {
-        return std::move( m_externalComputeQueueNV );
-      }
-
-      operator VULKAN_HPP_NAMESPACE::ExternalComputeQueueNV() const VULKAN_HPP_NOEXCEPT
-      {
-        return m_externalComputeQueueNV;
-      }
-
-      void clear() VULKAN_HPP_NOEXCEPT
-      {
-        if ( m_externalComputeQueueNV )
-        {
-          getDispatcher()->vkDestroyExternalComputeQueueNV( static_cast<VkDevice>( m_device ),
-                                                            static_cast<VkExternalComputeQueueNV>( m_externalComputeQueueNV ),
-                                                            reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
-        }
-        m_device                 = nullptr;
-        m_externalComputeQueueNV = nullptr;
-        m_allocator              = nullptr;
-        m_dispatcher             = nullptr;
-      }
-
-      VULKAN_HPP_NAMESPACE::ExternalComputeQueueNV release()
-      {
-        m_device     = nullptr;
-        m_allocator  = nullptr;
-        m_dispatcher = nullptr;
-        return exchange( m_externalComputeQueueNV, nullptr );
-      }
-
-      VULKAN_HPP_NAMESPACE::Device getDevice() const
-      {
-        return m_device;
-      }
-
-      detail::DeviceDispatcher const * getDispatcher() const
-      {
-        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
-        return m_dispatcher;
-      }
-
-      void swap( ExternalComputeQueueNV & rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        std::swap( m_device, rhs.m_device );
-        std::swap( m_externalComputeQueueNV, rhs.m_externalComputeQueueNV );
-        std::swap( m_allocator, rhs.m_allocator );
-        std::swap( m_dispatcher, rhs.m_dispatcher );
-      }
-
-      //=== VK_NV_external_compute_queue ===
-
-      // wrapper function for command vkGetExternalComputeQueueDataNV, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetExternalComputeQueueDataNV.html
-      template <typename DataType>
-      VULKAN_HPP_NODISCARD std::pair<ExternalComputeQueueDataParamsNV, DataType> getData() const VULKAN_HPP_NOEXCEPT;
-
-    private:
-      VULKAN_HPP_NAMESPACE::Device                 m_device                 = {};
-      VULKAN_HPP_NAMESPACE::ExternalComputeQueueNV m_externalComputeQueueNV = {};
-      AllocationCallbacks const *                  m_allocator              = {};
-      detail::DeviceDispatcher const *             m_dispatcher             = nullptr;
-    };
-
-    template <>
-    struct isVulkanRAIIHandleType<ExternalComputeQueueNV>
-    {
-      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
-    };
-
     // wrapper class for handle VkFence, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkFence.html
     class Fence
     {
@@ -11165,6 +10701,434 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
       static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
     };
 
+    // wrapper class for handle VkSemaphore, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkSemaphore.html
+    class Semaphore
+    {
+    public:
+      using CType   = VkSemaphore;
+      using CppType = VULKAN_HPP_NAMESPACE::Semaphore;
+
+      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eSemaphore;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eSemaphore;
+
+    public:
+#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
+      Semaphore( Device const & device, SemaphoreCreateInfo const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
+      {
+        *this = device.createSemaphore( createInfo, allocator );
+      }
+#  endif
+
+      Semaphore( Device const & device, VkSemaphore semaphore, Optional<AllocationCallbacks const> allocator = nullptr )
+        : m_device( device )
+        , m_semaphore( semaphore )
+        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
+        , m_dispatcher( device.getDispatcher() )
+      {
+      }
+
+      Semaphore( std::nullptr_t ) {}
+
+      ~Semaphore()
+      {
+        clear();
+      }
+
+      Semaphore()                    = delete;
+      Semaphore( Semaphore const & ) = delete;
+
+      Semaphore( Semaphore && rhs ) VULKAN_HPP_NOEXCEPT
+        : m_device( exchange( rhs.m_device, {} ) )
+        , m_semaphore( exchange( rhs.m_semaphore, {} ) )
+        , m_allocator( exchange( rhs.m_allocator, {} ) )
+        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
+      {
+      }
+
+      Semaphore & operator=( Semaphore const & ) = delete;
+
+      Semaphore & operator=( Semaphore && rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        if ( this != &rhs )
+        {
+          std::swap( m_device, rhs.m_device );
+          std::swap( m_semaphore, rhs.m_semaphore );
+          std::swap( m_allocator, rhs.m_allocator );
+          std::swap( m_dispatcher, rhs.m_dispatcher );
+        }
+        return *this;
+      }
+
+      VULKAN_HPP_NAMESPACE::Semaphore const & operator*() const & VULKAN_HPP_NOEXCEPT
+      {
+        return m_semaphore;
+      }
+
+      VULKAN_HPP_NAMESPACE::Semaphore const && operator*() const && VULKAN_HPP_NOEXCEPT
+      {
+        return std::move( m_semaphore );
+      }
+
+      operator VULKAN_HPP_NAMESPACE::Semaphore() const VULKAN_HPP_NOEXCEPT
+      {
+        return m_semaphore;
+      }
+
+      void clear() VULKAN_HPP_NOEXCEPT
+      {
+        if ( m_semaphore )
+        {
+          getDispatcher()->vkDestroySemaphore(
+            static_cast<VkDevice>( m_device ), static_cast<VkSemaphore>( m_semaphore ), reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
+        }
+        m_device     = nullptr;
+        m_semaphore  = nullptr;
+        m_allocator  = nullptr;
+        m_dispatcher = nullptr;
+      }
+
+      VULKAN_HPP_NAMESPACE::Semaphore release()
+      {
+        m_device     = nullptr;
+        m_allocator  = nullptr;
+        m_dispatcher = nullptr;
+        return exchange( m_semaphore, nullptr );
+      }
+
+      VULKAN_HPP_NAMESPACE::Device getDevice() const
+      {
+        return m_device;
+      }
+
+      detail::DeviceDispatcher const * getDispatcher() const
+      {
+        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
+        return m_dispatcher;
+      }
+
+      void swap( Semaphore & rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        std::swap( m_device, rhs.m_device );
+        std::swap( m_semaphore, rhs.m_semaphore );
+        std::swap( m_allocator, rhs.m_allocator );
+        std::swap( m_dispatcher, rhs.m_dispatcher );
+      }
+
+      //=== VK_VERSION_1_2 ===
+
+      // wrapper function for command vkGetSemaphoreCounterValue, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetSemaphoreCounterValue.html
+      VULKAN_HPP_NODISCARD typename ResultValueType<uint64_t>::type getCounterValue() const;
+
+      //=== VK_KHR_timeline_semaphore ===
+
+      // wrapper function for command vkGetSemaphoreCounterValueKHR, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetSemaphoreCounterValueKHR.html
+      VULKAN_HPP_NODISCARD typename ResultValueType<uint64_t>::type getCounterValueKHR() const;
+
+      //=== VK_NV_low_latency ===
+
+      // wrapper function for command vkLatencySleepLegacyNV, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkLatencySleepLegacyNV.html
+      void latencySleepLegacyNV( uint64_t value ) const VULKAN_HPP_NOEXCEPT;
+
+    private:
+      VULKAN_HPP_NAMESPACE::Device     m_device     = {};
+      VULKAN_HPP_NAMESPACE::Semaphore  m_semaphore  = {};
+      AllocationCallbacks const *      m_allocator  = {};
+      detail::DeviceDispatcher const * m_dispatcher = nullptr;
+    };
+
+    template <>
+    struct isVulkanRAIIHandleType<Semaphore>
+    {
+      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
+    };
+
+    // wrapper class for handle VkEvent, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkEvent.html
+    class Event
+    {
+    public:
+      using CType   = VkEvent;
+      using CppType = VULKAN_HPP_NAMESPACE::Event;
+
+      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eEvent;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eEvent;
+
+    public:
+#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
+      Event( Device const & device, EventCreateInfo const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
+      {
+        *this = device.createEvent( createInfo, allocator );
+      }
+#  endif
+
+      Event( Device const & device, VkEvent event, Optional<AllocationCallbacks const> allocator = nullptr )
+        : m_device( device ), m_event( event ), m_allocator( static_cast<const AllocationCallbacks *>( allocator ) ), m_dispatcher( device.getDispatcher() )
+      {
+      }
+
+      Event( std::nullptr_t ) {}
+
+      ~Event()
+      {
+        clear();
+      }
+
+      Event()                = delete;
+      Event( Event const & ) = delete;
+
+      Event( Event && rhs ) VULKAN_HPP_NOEXCEPT
+        : m_device( exchange( rhs.m_device, {} ) )
+        , m_event( exchange( rhs.m_event, {} ) )
+        , m_allocator( exchange( rhs.m_allocator, {} ) )
+        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
+      {
+      }
+
+      Event & operator=( Event const & ) = delete;
+
+      Event & operator=( Event && rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        if ( this != &rhs )
+        {
+          std::swap( m_device, rhs.m_device );
+          std::swap( m_event, rhs.m_event );
+          std::swap( m_allocator, rhs.m_allocator );
+          std::swap( m_dispatcher, rhs.m_dispatcher );
+        }
+        return *this;
+      }
+
+      VULKAN_HPP_NAMESPACE::Event const & operator*() const & VULKAN_HPP_NOEXCEPT
+      {
+        return m_event;
+      }
+
+      VULKAN_HPP_NAMESPACE::Event const && operator*() const && VULKAN_HPP_NOEXCEPT
+      {
+        return std::move( m_event );
+      }
+
+      operator VULKAN_HPP_NAMESPACE::Event() const VULKAN_HPP_NOEXCEPT
+      {
+        return m_event;
+      }
+
+      void clear() VULKAN_HPP_NOEXCEPT
+      {
+        if ( m_event )
+        {
+          getDispatcher()->vkDestroyEvent(
+            static_cast<VkDevice>( m_device ), static_cast<VkEvent>( m_event ), reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
+        }
+        m_device     = nullptr;
+        m_event      = nullptr;
+        m_allocator  = nullptr;
+        m_dispatcher = nullptr;
+      }
+
+      VULKAN_HPP_NAMESPACE::Event release()
+      {
+        m_device     = nullptr;
+        m_allocator  = nullptr;
+        m_dispatcher = nullptr;
+        return exchange( m_event, nullptr );
+      }
+
+      VULKAN_HPP_NAMESPACE::Device getDevice() const
+      {
+        return m_device;
+      }
+
+      detail::DeviceDispatcher const * getDispatcher() const
+      {
+        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
+        return m_dispatcher;
+      }
+
+      void swap( Event & rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        std::swap( m_device, rhs.m_device );
+        std::swap( m_event, rhs.m_event );
+        std::swap( m_allocator, rhs.m_allocator );
+        std::swap( m_dispatcher, rhs.m_dispatcher );
+      }
+
+      //=== VK_VERSION_1_0 ===
+
+      // wrapper function for command vkGetEventStatus, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetEventStatus.html
+      VULKAN_HPP_NODISCARD Result getStatus() const;
+
+      // wrapper function for command vkSetEvent, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkSetEvent.html
+      typename ResultValueType<void>::type set() const;
+
+      // wrapper function for command vkResetEvent, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkResetEvent.html
+      typename ResultValueType<void>::type reset() const;
+
+    private:
+      VULKAN_HPP_NAMESPACE::Device     m_device     = {};
+      VULKAN_HPP_NAMESPACE::Event      m_event      = {};
+      AllocationCallbacks const *      m_allocator  = {};
+      detail::DeviceDispatcher const * m_dispatcher = nullptr;
+    };
+
+    template <>
+    struct isVulkanRAIIHandleType<Event>
+    {
+      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
+    };
+
+    // wrapper class for handle VkQueryPool, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkQueryPool.html
+    class QueryPool
+    {
+    public:
+      using CType   = VkQueryPool;
+      using CppType = VULKAN_HPP_NAMESPACE::QueryPool;
+
+      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eQueryPool;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eQueryPool;
+
+    public:
+#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
+      QueryPool( Device const & device, QueryPoolCreateInfo const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
+      {
+        *this = device.createQueryPool( createInfo, allocator );
+      }
+#  endif
+
+      QueryPool( Device const & device, VkQueryPool queryPool, Optional<AllocationCallbacks const> allocator = nullptr )
+        : m_device( device )
+        , m_queryPool( queryPool )
+        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
+        , m_dispatcher( device.getDispatcher() )
+      {
+      }
+
+      QueryPool( std::nullptr_t ) {}
+
+      ~QueryPool()
+      {
+        clear();
+      }
+
+      QueryPool()                    = delete;
+      QueryPool( QueryPool const & ) = delete;
+
+      QueryPool( QueryPool && rhs ) VULKAN_HPP_NOEXCEPT
+        : m_device( exchange( rhs.m_device, {} ) )
+        , m_queryPool( exchange( rhs.m_queryPool, {} ) )
+        , m_allocator( exchange( rhs.m_allocator, {} ) )
+        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
+      {
+      }
+
+      QueryPool & operator=( QueryPool const & ) = delete;
+
+      QueryPool & operator=( QueryPool && rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        if ( this != &rhs )
+        {
+          std::swap( m_device, rhs.m_device );
+          std::swap( m_queryPool, rhs.m_queryPool );
+          std::swap( m_allocator, rhs.m_allocator );
+          std::swap( m_dispatcher, rhs.m_dispatcher );
+        }
+        return *this;
+      }
+
+      VULKAN_HPP_NAMESPACE::QueryPool const & operator*() const & VULKAN_HPP_NOEXCEPT
+      {
+        return m_queryPool;
+      }
+
+      VULKAN_HPP_NAMESPACE::QueryPool const && operator*() const && VULKAN_HPP_NOEXCEPT
+      {
+        return std::move( m_queryPool );
+      }
+
+      operator VULKAN_HPP_NAMESPACE::QueryPool() const VULKAN_HPP_NOEXCEPT
+      {
+        return m_queryPool;
+      }
+
+      void clear() VULKAN_HPP_NOEXCEPT
+      {
+        if ( m_queryPool )
+        {
+          getDispatcher()->vkDestroyQueryPool(
+            static_cast<VkDevice>( m_device ), static_cast<VkQueryPool>( m_queryPool ), reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
+        }
+        m_device     = nullptr;
+        m_queryPool  = nullptr;
+        m_allocator  = nullptr;
+        m_dispatcher = nullptr;
+      }
+
+      VULKAN_HPP_NAMESPACE::QueryPool release()
+      {
+        m_device     = nullptr;
+        m_allocator  = nullptr;
+        m_dispatcher = nullptr;
+        return exchange( m_queryPool, nullptr );
+      }
+
+      VULKAN_HPP_NAMESPACE::Device getDevice() const
+      {
+        return m_device;
+      }
+
+      detail::DeviceDispatcher const * getDispatcher() const
+      {
+        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
+        return m_dispatcher;
+      }
+
+      void swap( QueryPool & rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        std::swap( m_device, rhs.m_device );
+        std::swap( m_queryPool, rhs.m_queryPool );
+        std::swap( m_allocator, rhs.m_allocator );
+        std::swap( m_dispatcher, rhs.m_dispatcher );
+      }
+
+      //=== VK_VERSION_1_0 ===
+
+      // wrapper function for command vkGetQueryPoolResults, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetQueryPoolResults.html
+      VULKAN_HPP_NODISCARD Result getResults(
+        uint32_t firstQuery, uint32_t queryCount, size_t dataSize, void * pData, DeviceSize stride, QueryResultFlags flags ) const VULKAN_HPP_NOEXCEPT;
+
+      // wrapper function for command vkGetQueryPoolResults, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetQueryPoolResults.html
+      template <typename DataType>
+      VULKAN_HPP_NODISCARD ResultValue<std::vector<DataType>> getResults(
+        uint32_t firstQuery, uint32_t queryCount, size_t dataSize, DeviceSize stride, QueryResultFlags flags VULKAN_HPP_DEFAULT_ASSIGNMENT( {} ) ) const;
+
+      // wrapper function for command vkGetQueryPoolResults, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetQueryPoolResults.html
+      template <typename DataType>
+      VULKAN_HPP_NODISCARD ResultValue<DataType>
+        getResult( uint32_t firstQuery, uint32_t queryCount, DeviceSize stride, QueryResultFlags flags VULKAN_HPP_DEFAULT_ASSIGNMENT( {} ) ) const;
+
+      //=== VK_VERSION_1_2 ===
+
+      // wrapper function for command vkResetQueryPool, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkResetQueryPool.html
+      void reset( uint32_t firstQuery, uint32_t queryCount ) const VULKAN_HPP_NOEXCEPT;
+
+      //=== VK_EXT_host_query_reset ===
+
+      // wrapper function for command vkResetQueryPoolEXT, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkResetQueryPoolEXT.html
+      void resetEXT( uint32_t firstQuery, uint32_t queryCount ) const VULKAN_HPP_NOEXCEPT;
+
+    private:
+      VULKAN_HPP_NAMESPACE::Device     m_device     = {};
+      VULKAN_HPP_NAMESPACE::QueryPool  m_queryPool  = {};
+      AllocationCallbacks const *      m_allocator  = {};
+      detail::DeviceDispatcher const * m_dispatcher = nullptr;
+    };
+
+    template <>
+    struct isVulkanRAIIHandleType<QueryPool>
+    {
+      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
+    };
+
     // wrapper class for handle VkFramebuffer, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkFramebuffer.html
     class Framebuffer
     {
@@ -11297,99 +11261,105 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
       static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
     };
 
-    // wrapper class for handle VkGpaSessionAMD, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkGpaSessionAMD.html
-    class GpaSessionAMD
+    // wrapper class for handle VkRenderPass, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkRenderPass.html
+    class RenderPass
     {
     public:
-      using CType   = VkGpaSessionAMD;
-      using CppType = VULKAN_HPP_NAMESPACE::GpaSessionAMD;
+      using CType   = VkRenderPass;
+      using CppType = VULKAN_HPP_NAMESPACE::RenderPass;
 
-      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eGpaSessionAMD;
-      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eUnknown;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eRenderPass;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eRenderPass;
 
     public:
 #  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      GpaSessionAMD( Device const & device, GpaSessionCreateInfoAMD const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
+      RenderPass( Device const & device, RenderPassCreateInfo const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
       {
-        *this = device.createGpaSessionAMD( createInfo, allocator );
+        *this = device.createRenderPass( createInfo, allocator );
       }
 #  endif
 
-      GpaSessionAMD( Device const & device, VkGpaSessionAMD gpaSession, Optional<AllocationCallbacks const> allocator = nullptr )
+#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
+      RenderPass( Device const & device, RenderPassCreateInfo2 const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
+      {
+        *this = device.createRenderPass2( createInfo, allocator );
+      }
+#  endif
+
+      RenderPass( Device const & device, VkRenderPass renderPass, Optional<AllocationCallbacks const> allocator = nullptr )
         : m_device( device )
-        , m_gpaSessionAMD( gpaSession )
+        , m_renderPass( renderPass )
         , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
         , m_dispatcher( device.getDispatcher() )
       {
       }
 
-      GpaSessionAMD( std::nullptr_t ) {}
+      RenderPass( std::nullptr_t ) {}
 
-      ~GpaSessionAMD()
+      ~RenderPass()
       {
         clear();
       }
 
-      GpaSessionAMD()                        = delete;
-      GpaSessionAMD( GpaSessionAMD const & ) = delete;
+      RenderPass()                     = delete;
+      RenderPass( RenderPass const & ) = delete;
 
-      GpaSessionAMD( GpaSessionAMD && rhs ) VULKAN_HPP_NOEXCEPT
+      RenderPass( RenderPass && rhs ) VULKAN_HPP_NOEXCEPT
         : m_device( exchange( rhs.m_device, {} ) )
-        , m_gpaSessionAMD( exchange( rhs.m_gpaSessionAMD, {} ) )
+        , m_renderPass( exchange( rhs.m_renderPass, {} ) )
         , m_allocator( exchange( rhs.m_allocator, {} ) )
         , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
       {
       }
 
-      GpaSessionAMD & operator=( GpaSessionAMD const & ) = delete;
+      RenderPass & operator=( RenderPass const & ) = delete;
 
-      GpaSessionAMD & operator=( GpaSessionAMD && rhs ) VULKAN_HPP_NOEXCEPT
+      RenderPass & operator=( RenderPass && rhs ) VULKAN_HPP_NOEXCEPT
       {
         if ( this != &rhs )
         {
           std::swap( m_device, rhs.m_device );
-          std::swap( m_gpaSessionAMD, rhs.m_gpaSessionAMD );
+          std::swap( m_renderPass, rhs.m_renderPass );
           std::swap( m_allocator, rhs.m_allocator );
           std::swap( m_dispatcher, rhs.m_dispatcher );
         }
         return *this;
       }
 
-      VULKAN_HPP_NAMESPACE::GpaSessionAMD const & operator*() const & VULKAN_HPP_NOEXCEPT
+      VULKAN_HPP_NAMESPACE::RenderPass const & operator*() const & VULKAN_HPP_NOEXCEPT
       {
-        return m_gpaSessionAMD;
+        return m_renderPass;
       }
 
-      VULKAN_HPP_NAMESPACE::GpaSessionAMD const && operator*() const && VULKAN_HPP_NOEXCEPT
+      VULKAN_HPP_NAMESPACE::RenderPass const && operator*() const && VULKAN_HPP_NOEXCEPT
       {
-        return std::move( m_gpaSessionAMD );
+        return std::move( m_renderPass );
       }
 
-      operator VULKAN_HPP_NAMESPACE::GpaSessionAMD() const VULKAN_HPP_NOEXCEPT
+      operator VULKAN_HPP_NAMESPACE::RenderPass() const VULKAN_HPP_NOEXCEPT
       {
-        return m_gpaSessionAMD;
+        return m_renderPass;
       }
 
       void clear() VULKAN_HPP_NOEXCEPT
       {
-        if ( m_gpaSessionAMD )
+        if ( m_renderPass )
         {
-          getDispatcher()->vkDestroyGpaSessionAMD( static_cast<VkDevice>( m_device ),
-                                                   static_cast<VkGpaSessionAMD>( m_gpaSessionAMD ),
-                                                   reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
+          getDispatcher()->vkDestroyRenderPass(
+            static_cast<VkDevice>( m_device ), static_cast<VkRenderPass>( m_renderPass ), reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
         }
-        m_device        = nullptr;
-        m_gpaSessionAMD = nullptr;
-        m_allocator     = nullptr;
-        m_dispatcher    = nullptr;
+        m_device     = nullptr;
+        m_renderPass = nullptr;
+        m_allocator  = nullptr;
+        m_dispatcher = nullptr;
       }
 
-      VULKAN_HPP_NAMESPACE::GpaSessionAMD release()
+      VULKAN_HPP_NAMESPACE::RenderPass release()
       {
         m_device     = nullptr;
         m_allocator  = nullptr;
         m_dispatcher = nullptr;
-        return exchange( m_gpaSessionAMD, nullptr );
+        return exchange( m_renderPass, nullptr );
       }
 
       VULKAN_HPP_NAMESPACE::Device getDevice() const
@@ -11403,1633 +11373,36 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
         return m_dispatcher;
       }
 
-      void swap( GpaSessionAMD & rhs ) VULKAN_HPP_NOEXCEPT
+      void swap( RenderPass & rhs ) VULKAN_HPP_NOEXCEPT
       {
         std::swap( m_device, rhs.m_device );
-        std::swap( m_gpaSessionAMD, rhs.m_gpaSessionAMD );
-        std::swap( m_allocator, rhs.m_allocator );
-        std::swap( m_dispatcher, rhs.m_dispatcher );
-      }
-
-      //=== VK_AMD_gpa_interface ===
-
-      // wrapper function for command vkGetGpaSessionStatusAMD, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetGpaSessionStatusAMD.html
-      typename ResultValueType<void>::type getStatus() const;
-
-      // wrapper function for command vkGetGpaSessionResultsAMD, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetGpaSessionResultsAMD.html
-      VULKAN_HPP_NODISCARD typename ResultValueType<std::vector<uint8_t>>::type getResults( uint32_t sampleID ) const;
-
-      // wrapper function for command vkResetGpaSessionAMD, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkResetGpaSessionAMD.html
-      typename ResultValueType<void>::type reset() const;
-
-    private:
-      VULKAN_HPP_NAMESPACE::Device        m_device        = {};
-      VULKAN_HPP_NAMESPACE::GpaSessionAMD m_gpaSessionAMD = {};
-      AllocationCallbacks const *         m_allocator     = {};
-      detail::DeviceDispatcher const *    m_dispatcher    = nullptr;
-    };
-
-    template <>
-    struct isVulkanRAIIHandleType<GpaSessionAMD>
-    {
-      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
-    };
-
-    // wrapper class for handle VkImage, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkImage.html
-    class Image
-    {
-    public:
-      using CType   = VkImage;
-      using CppType = VULKAN_HPP_NAMESPACE::Image;
-
-      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eImage;
-      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eImage;
-
-    public:
-#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      Image( Device const & device, ImageCreateInfo const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
-      {
-        *this = device.createImage( createInfo, allocator );
-      }
-#  endif
-
-      Image( Device const & device, VkImage image, Optional<AllocationCallbacks const> allocator = nullptr )
-        : m_device( device ), m_image( image ), m_allocator( static_cast<const AllocationCallbacks *>( allocator ) ), m_dispatcher( device.getDispatcher() )
-      {
-      }
-
-      Image( std::nullptr_t ) {}
-
-      ~Image()
-      {
-        clear();
-      }
-
-      Image()                = delete;
-      Image( Image const & ) = delete;
-
-      Image( Image && rhs ) VULKAN_HPP_NOEXCEPT
-        : m_device( exchange( rhs.m_device, {} ) )
-        , m_image( exchange( rhs.m_image, {} ) )
-        , m_allocator( exchange( rhs.m_allocator, {} ) )
-        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
-      {
-      }
-
-      Image & operator=( Image const & ) = delete;
-
-      Image & operator=( Image && rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        if ( this != &rhs )
-        {
-          std::swap( m_device, rhs.m_device );
-          std::swap( m_image, rhs.m_image );
-          std::swap( m_allocator, rhs.m_allocator );
-          std::swap( m_dispatcher, rhs.m_dispatcher );
-        }
-        return *this;
-      }
-
-      VULKAN_HPP_NAMESPACE::Image const & operator*() const & VULKAN_HPP_NOEXCEPT
-      {
-        return m_image;
-      }
-
-      VULKAN_HPP_NAMESPACE::Image const && operator*() const && VULKAN_HPP_NOEXCEPT
-      {
-        return std::move( m_image );
-      }
-
-      operator VULKAN_HPP_NAMESPACE::Image() const VULKAN_HPP_NOEXCEPT
-      {
-        return m_image;
-      }
-
-      void clear() VULKAN_HPP_NOEXCEPT
-      {
-        if ( m_image )
-        {
-          getDispatcher()->vkDestroyImage(
-            static_cast<VkDevice>( m_device ), static_cast<VkImage>( m_image ), reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
-        }
-        m_device     = nullptr;
-        m_image      = nullptr;
-        m_allocator  = nullptr;
-        m_dispatcher = nullptr;
-      }
-
-      VULKAN_HPP_NAMESPACE::Image release()
-      {
-        m_device     = nullptr;
-        m_allocator  = nullptr;
-        m_dispatcher = nullptr;
-        return exchange( m_image, nullptr );
-      }
-
-      VULKAN_HPP_NAMESPACE::Device getDevice() const
-      {
-        return m_device;
-      }
-
-      detail::DeviceDispatcher const * getDispatcher() const
-      {
-        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
-        return m_dispatcher;
-      }
-
-      void swap( Image & rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        std::swap( m_device, rhs.m_device );
-        std::swap( m_image, rhs.m_image );
+        std::swap( m_renderPass, rhs.m_renderPass );
         std::swap( m_allocator, rhs.m_allocator );
         std::swap( m_dispatcher, rhs.m_dispatcher );
       }
 
       //=== VK_VERSION_1_0 ===
 
-      // wrapper function for command vkBindImageMemory, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkBindImageMemory.html
-      typename ResultValueType<void>::type bindMemory( VULKAN_HPP_NAMESPACE::DeviceMemory memory, DeviceSize memoryOffset ) const;
+      // wrapper function for command vkGetRenderAreaGranularity, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetRenderAreaGranularity.html
+      VULKAN_HPP_NODISCARD Extent2D getRenderAreaGranularity() const VULKAN_HPP_NOEXCEPT;
 
-      // wrapper function for command vkGetImageMemoryRequirements, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetImageMemoryRequirements.html
-      VULKAN_HPP_NODISCARD MemoryRequirements getMemoryRequirements() const VULKAN_HPP_NOEXCEPT;
+      //=== VK_HUAWEI_subpass_shading ===
 
-      // wrapper function for command vkGetImageSparseMemoryRequirements, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetImageSparseMemoryRequirements.html
-      VULKAN_HPP_NODISCARD std::vector<SparseImageMemoryRequirements> getSparseMemoryRequirements() const;
-
-      // wrapper function for command vkGetImageSubresourceLayout, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetImageSubresourceLayout.html
-      VULKAN_HPP_NODISCARD SubresourceLayout getSubresourceLayout( ImageSubresource const & subresource ) const VULKAN_HPP_NOEXCEPT;
-
-      //=== VK_VERSION_1_4 ===
-
-      // wrapper function for command vkGetImageSubresourceLayout2, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetImageSubresourceLayout2.html
-      VULKAN_HPP_NODISCARD SubresourceLayout2 getSubresourceLayout2( ImageSubresource2 const & subresource ) const VULKAN_HPP_NOEXCEPT;
-
-      // wrapper function for command vkGetImageSubresourceLayout2, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetImageSubresourceLayout2.html
-      template <typename X, typename Y, typename... Z>
-      VULKAN_HPP_NODISCARD StructureChain<X, Y, Z...> getSubresourceLayout2( ImageSubresource2 const & subresource ) const VULKAN_HPP_NOEXCEPT;
-
-      //=== VK_EXT_image_drm_format_modifier ===
-
-      // wrapper function for command vkGetImageDrmFormatModifierPropertiesEXT, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetImageDrmFormatModifierPropertiesEXT.html
-      VULKAN_HPP_NODISCARD typename ResultValueType<ImageDrmFormatModifierPropertiesEXT>::type getDrmFormatModifierPropertiesEXT() const;
-
-      //=== VK_EXT_host_image_copy ===
-
-      // wrapper function for command vkGetImageSubresourceLayout2EXT, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetImageSubresourceLayout2EXT.html
-      VULKAN_HPP_NODISCARD SubresourceLayout2 getSubresourceLayout2EXT( ImageSubresource2 const & subresource ) const VULKAN_HPP_NOEXCEPT;
-
-      // wrapper function for command vkGetImageSubresourceLayout2EXT, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetImageSubresourceLayout2EXT.html
-      template <typename X, typename Y, typename... Z>
-      VULKAN_HPP_NODISCARD StructureChain<X, Y, Z...> getSubresourceLayout2EXT( ImageSubresource2 const & subresource ) const VULKAN_HPP_NOEXCEPT;
-
-      //=== VK_KHR_maintenance5 ===
-
-      // wrapper function for command vkGetImageSubresourceLayout2KHR, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetImageSubresourceLayout2KHR.html
-      VULKAN_HPP_NODISCARD SubresourceLayout2 getSubresourceLayout2KHR( ImageSubresource2 const & subresource ) const VULKAN_HPP_NOEXCEPT;
-
-      // wrapper function for command vkGetImageSubresourceLayout2KHR, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetImageSubresourceLayout2KHR.html
-      template <typename X, typename Y, typename... Z>
-      VULKAN_HPP_NODISCARD StructureChain<X, Y, Z...> getSubresourceLayout2KHR( ImageSubresource2 const & subresource ) const VULKAN_HPP_NOEXCEPT;
-
-    protected:
-      Image( VULKAN_HPP_NAMESPACE::Device     device,
-             VULKAN_HPP_NAMESPACE::Image      image,
-             AllocationCallbacks const *      allocator,
-             detail::DeviceDispatcher const * dispatcher ) VULKAN_HPP_NOEXCEPT
-        : m_device( exchange( device, {} ) )
-        , m_image( exchange( image, {} ) )
-        , m_allocator( exchange( allocator, {} ) )
-        , m_dispatcher( exchange( dispatcher, nullptr ) )
-      {
-      }
+      // wrapper function for command vkGetDeviceSubpassShadingMaxWorkgroupSizeHUAWEI, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetDeviceSubpassShadingMaxWorkgroupSizeHUAWEI.html
+      VULKAN_HPP_NODISCARD typename ResultValueType<Extent2D>::type getSubpassShadingMaxWorkgroupSizeHUAWEI() const;
 
     private:
       VULKAN_HPP_NAMESPACE::Device     m_device     = {};
-      VULKAN_HPP_NAMESPACE::Image      m_image      = {};
+      VULKAN_HPP_NAMESPACE::RenderPass m_renderPass = {};
       AllocationCallbacks const *      m_allocator  = {};
       detail::DeviceDispatcher const * m_dispatcher = nullptr;
     };
 
     template <>
-    struct isVulkanRAIIHandleType<Image>
+    struct isVulkanRAIIHandleType<RenderPass>
     {
       static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
-    };
-
-    // wrapper class for handle VkImageView, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkImageView.html
-    class ImageView
-    {
-    public:
-      using CType   = VkImageView;
-      using CppType = VULKAN_HPP_NAMESPACE::ImageView;
-
-      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eImageView;
-      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eImageView;
-
-    public:
-#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      ImageView( Device const & device, ImageViewCreateInfo const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
-      {
-        *this = device.createImageView( createInfo, allocator );
-      }
-#  endif
-
-      ImageView( Device const & device, VkImageView imageView, Optional<AllocationCallbacks const> allocator = nullptr )
-        : m_device( device )
-        , m_imageView( imageView )
-        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
-        , m_dispatcher( device.getDispatcher() )
-      {
-      }
-
-      ImageView( std::nullptr_t ) {}
-
-      ~ImageView()
-      {
-        clear();
-      }
-
-      ImageView()                    = delete;
-      ImageView( ImageView const & ) = delete;
-
-      ImageView( ImageView && rhs ) VULKAN_HPP_NOEXCEPT
-        : m_device( exchange( rhs.m_device, {} ) )
-        , m_imageView( exchange( rhs.m_imageView, {} ) )
-        , m_allocator( exchange( rhs.m_allocator, {} ) )
-        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
-      {
-      }
-
-      ImageView & operator=( ImageView const & ) = delete;
-
-      ImageView & operator=( ImageView && rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        if ( this != &rhs )
-        {
-          std::swap( m_device, rhs.m_device );
-          std::swap( m_imageView, rhs.m_imageView );
-          std::swap( m_allocator, rhs.m_allocator );
-          std::swap( m_dispatcher, rhs.m_dispatcher );
-        }
-        return *this;
-      }
-
-      VULKAN_HPP_NAMESPACE::ImageView const & operator*() const & VULKAN_HPP_NOEXCEPT
-      {
-        return m_imageView;
-      }
-
-      VULKAN_HPP_NAMESPACE::ImageView const && operator*() const && VULKAN_HPP_NOEXCEPT
-      {
-        return std::move( m_imageView );
-      }
-
-      operator VULKAN_HPP_NAMESPACE::ImageView() const VULKAN_HPP_NOEXCEPT
-      {
-        return m_imageView;
-      }
-
-      void clear() VULKAN_HPP_NOEXCEPT
-      {
-        if ( m_imageView )
-        {
-          getDispatcher()->vkDestroyImageView(
-            static_cast<VkDevice>( m_device ), static_cast<VkImageView>( m_imageView ), reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
-        }
-        m_device     = nullptr;
-        m_imageView  = nullptr;
-        m_allocator  = nullptr;
-        m_dispatcher = nullptr;
-      }
-
-      VULKAN_HPP_NAMESPACE::ImageView release()
-      {
-        m_device     = nullptr;
-        m_allocator  = nullptr;
-        m_dispatcher = nullptr;
-        return exchange( m_imageView, nullptr );
-      }
-
-      VULKAN_HPP_NAMESPACE::Device getDevice() const
-      {
-        return m_device;
-      }
-
-      detail::DeviceDispatcher const * getDispatcher() const
-      {
-        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
-        return m_dispatcher;
-      }
-
-      void swap( ImageView & rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        std::swap( m_device, rhs.m_device );
-        std::swap( m_imageView, rhs.m_imageView );
-        std::swap( m_allocator, rhs.m_allocator );
-        std::swap( m_dispatcher, rhs.m_dispatcher );
-      }
-
-      //=== VK_NVX_image_view_handle ===
-
-      // wrapper function for command vkGetImageViewAddressNVX, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetImageViewAddressNVX.html
-      VULKAN_HPP_NODISCARD typename ResultValueType<ImageViewAddressPropertiesNVX>::type getAddressNVX() const;
-
-    private:
-      VULKAN_HPP_NAMESPACE::Device     m_device     = {};
-      VULKAN_HPP_NAMESPACE::ImageView  m_imageView  = {};
-      AllocationCallbacks const *      m_allocator  = {};
-      detail::DeviceDispatcher const * m_dispatcher = nullptr;
-    };
-
-    template <>
-    struct isVulkanRAIIHandleType<ImageView>
-    {
-      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
-    };
-
-    // wrapper class for handle VkIndirectCommandsLayoutEXT, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkIndirectCommandsLayoutEXT.html
-    class IndirectCommandsLayoutEXT
-    {
-    public:
-      using CType   = VkIndirectCommandsLayoutEXT;
-      using CppType = VULKAN_HPP_NAMESPACE::IndirectCommandsLayoutEXT;
-
-      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eIndirectCommandsLayoutEXT;
-      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eUnknown;
-
-    public:
-#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      IndirectCommandsLayoutEXT( Device const &                              device,
-                                 IndirectCommandsLayoutCreateInfoEXT const & createInfo,
-                                 Optional<AllocationCallbacks const>         allocator = nullptr )
-      {
-        *this = device.createIndirectCommandsLayoutEXT( createInfo, allocator );
-      }
-#  endif
-
-      IndirectCommandsLayoutEXT( Device const &                      device,
-                                 VkIndirectCommandsLayoutEXT         indirectCommandsLayout,
-                                 Optional<AllocationCallbacks const> allocator = nullptr )
-        : m_device( device )
-        , m_indirectCommandsLayoutEXT( indirectCommandsLayout )
-        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
-        , m_dispatcher( device.getDispatcher() )
-      {
-      }
-
-      IndirectCommandsLayoutEXT( std::nullptr_t ) {}
-
-      ~IndirectCommandsLayoutEXT()
-      {
-        clear();
-      }
-
-      IndirectCommandsLayoutEXT()                                    = delete;
-      IndirectCommandsLayoutEXT( IndirectCommandsLayoutEXT const & ) = delete;
-
-      IndirectCommandsLayoutEXT( IndirectCommandsLayoutEXT && rhs ) VULKAN_HPP_NOEXCEPT
-        : m_device( exchange( rhs.m_device, {} ) )
-        , m_indirectCommandsLayoutEXT( exchange( rhs.m_indirectCommandsLayoutEXT, {} ) )
-        , m_allocator( exchange( rhs.m_allocator, {} ) )
-        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
-      {
-      }
-
-      IndirectCommandsLayoutEXT & operator=( IndirectCommandsLayoutEXT const & ) = delete;
-
-      IndirectCommandsLayoutEXT & operator=( IndirectCommandsLayoutEXT && rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        if ( this != &rhs )
-        {
-          std::swap( m_device, rhs.m_device );
-          std::swap( m_indirectCommandsLayoutEXT, rhs.m_indirectCommandsLayoutEXT );
-          std::swap( m_allocator, rhs.m_allocator );
-          std::swap( m_dispatcher, rhs.m_dispatcher );
-        }
-        return *this;
-      }
-
-      VULKAN_HPP_NAMESPACE::IndirectCommandsLayoutEXT const & operator*() const & VULKAN_HPP_NOEXCEPT
-      {
-        return m_indirectCommandsLayoutEXT;
-      }
-
-      VULKAN_HPP_NAMESPACE::IndirectCommandsLayoutEXT const && operator*() const && VULKAN_HPP_NOEXCEPT
-      {
-        return std::move( m_indirectCommandsLayoutEXT );
-      }
-
-      operator VULKAN_HPP_NAMESPACE::IndirectCommandsLayoutEXT() const VULKAN_HPP_NOEXCEPT
-      {
-        return m_indirectCommandsLayoutEXT;
-      }
-
-      void clear() VULKAN_HPP_NOEXCEPT
-      {
-        if ( m_indirectCommandsLayoutEXT )
-        {
-          getDispatcher()->vkDestroyIndirectCommandsLayoutEXT( static_cast<VkDevice>( m_device ),
-                                                               static_cast<VkIndirectCommandsLayoutEXT>( m_indirectCommandsLayoutEXT ),
-                                                               reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
-        }
-        m_device                    = nullptr;
-        m_indirectCommandsLayoutEXT = nullptr;
-        m_allocator                 = nullptr;
-        m_dispatcher                = nullptr;
-      }
-
-      VULKAN_HPP_NAMESPACE::IndirectCommandsLayoutEXT release()
-      {
-        m_device     = nullptr;
-        m_allocator  = nullptr;
-        m_dispatcher = nullptr;
-        return exchange( m_indirectCommandsLayoutEXT, nullptr );
-      }
-
-      VULKAN_HPP_NAMESPACE::Device getDevice() const
-      {
-        return m_device;
-      }
-
-      detail::DeviceDispatcher const * getDispatcher() const
-      {
-        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
-        return m_dispatcher;
-      }
-
-      void swap( IndirectCommandsLayoutEXT & rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        std::swap( m_device, rhs.m_device );
-        std::swap( m_indirectCommandsLayoutEXT, rhs.m_indirectCommandsLayoutEXT );
-        std::swap( m_allocator, rhs.m_allocator );
-        std::swap( m_dispatcher, rhs.m_dispatcher );
-      }
-
-    private:
-      VULKAN_HPP_NAMESPACE::Device                    m_device                    = {};
-      VULKAN_HPP_NAMESPACE::IndirectCommandsLayoutEXT m_indirectCommandsLayoutEXT = {};
-      AllocationCallbacks const *                     m_allocator                 = {};
-      detail::DeviceDispatcher const *                m_dispatcher                = nullptr;
-    };
-
-    template <>
-    struct isVulkanRAIIHandleType<IndirectCommandsLayoutEXT>
-    {
-      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
-    };
-
-    // wrapper class for handle VkIndirectCommandsLayoutNV, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkIndirectCommandsLayoutNV.html
-    class IndirectCommandsLayoutNV
-    {
-    public:
-      using CType   = VkIndirectCommandsLayoutNV;
-      using CppType = VULKAN_HPP_NAMESPACE::IndirectCommandsLayoutNV;
-
-      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eIndirectCommandsLayoutNV;
-      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eUnknown;
-
-    public:
-#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      IndirectCommandsLayoutNV( Device const &                             device,
-                                IndirectCommandsLayoutCreateInfoNV const & createInfo,
-                                Optional<AllocationCallbacks const>        allocator = nullptr )
-      {
-        *this = device.createIndirectCommandsLayoutNV( createInfo, allocator );
-      }
-#  endif
-
-      IndirectCommandsLayoutNV( Device const &                      device,
-                                VkIndirectCommandsLayoutNV          indirectCommandsLayout,
-                                Optional<AllocationCallbacks const> allocator = nullptr )
-        : m_device( device )
-        , m_indirectCommandsLayoutNV( indirectCommandsLayout )
-        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
-        , m_dispatcher( device.getDispatcher() )
-      {
-      }
-
-      IndirectCommandsLayoutNV( std::nullptr_t ) {}
-
-      ~IndirectCommandsLayoutNV()
-      {
-        clear();
-      }
-
-      IndirectCommandsLayoutNV()                                   = delete;
-      IndirectCommandsLayoutNV( IndirectCommandsLayoutNV const & ) = delete;
-
-      IndirectCommandsLayoutNV( IndirectCommandsLayoutNV && rhs ) VULKAN_HPP_NOEXCEPT
-        : m_device( exchange( rhs.m_device, {} ) )
-        , m_indirectCommandsLayoutNV( exchange( rhs.m_indirectCommandsLayoutNV, {} ) )
-        , m_allocator( exchange( rhs.m_allocator, {} ) )
-        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
-      {
-      }
-
-      IndirectCommandsLayoutNV & operator=( IndirectCommandsLayoutNV const & ) = delete;
-
-      IndirectCommandsLayoutNV & operator=( IndirectCommandsLayoutNV && rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        if ( this != &rhs )
-        {
-          std::swap( m_device, rhs.m_device );
-          std::swap( m_indirectCommandsLayoutNV, rhs.m_indirectCommandsLayoutNV );
-          std::swap( m_allocator, rhs.m_allocator );
-          std::swap( m_dispatcher, rhs.m_dispatcher );
-        }
-        return *this;
-      }
-
-      VULKAN_HPP_NAMESPACE::IndirectCommandsLayoutNV const & operator*() const & VULKAN_HPP_NOEXCEPT
-      {
-        return m_indirectCommandsLayoutNV;
-      }
-
-      VULKAN_HPP_NAMESPACE::IndirectCommandsLayoutNV const && operator*() const && VULKAN_HPP_NOEXCEPT
-      {
-        return std::move( m_indirectCommandsLayoutNV );
-      }
-
-      operator VULKAN_HPP_NAMESPACE::IndirectCommandsLayoutNV() const VULKAN_HPP_NOEXCEPT
-      {
-        return m_indirectCommandsLayoutNV;
-      }
-
-      void clear() VULKAN_HPP_NOEXCEPT
-      {
-        if ( m_indirectCommandsLayoutNV )
-        {
-          getDispatcher()->vkDestroyIndirectCommandsLayoutNV( static_cast<VkDevice>( m_device ),
-                                                              static_cast<VkIndirectCommandsLayoutNV>( m_indirectCommandsLayoutNV ),
-                                                              reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
-        }
-        m_device                   = nullptr;
-        m_indirectCommandsLayoutNV = nullptr;
-        m_allocator                = nullptr;
-        m_dispatcher               = nullptr;
-      }
-
-      VULKAN_HPP_NAMESPACE::IndirectCommandsLayoutNV release()
-      {
-        m_device     = nullptr;
-        m_allocator  = nullptr;
-        m_dispatcher = nullptr;
-        return exchange( m_indirectCommandsLayoutNV, nullptr );
-      }
-
-      VULKAN_HPP_NAMESPACE::Device getDevice() const
-      {
-        return m_device;
-      }
-
-      detail::DeviceDispatcher const * getDispatcher() const
-      {
-        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
-        return m_dispatcher;
-      }
-
-      void swap( IndirectCommandsLayoutNV & rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        std::swap( m_device, rhs.m_device );
-        std::swap( m_indirectCommandsLayoutNV, rhs.m_indirectCommandsLayoutNV );
-        std::swap( m_allocator, rhs.m_allocator );
-        std::swap( m_dispatcher, rhs.m_dispatcher );
-      }
-
-    private:
-      VULKAN_HPP_NAMESPACE::Device                   m_device                   = {};
-      VULKAN_HPP_NAMESPACE::IndirectCommandsLayoutNV m_indirectCommandsLayoutNV = {};
-      AllocationCallbacks const *                    m_allocator                = {};
-      detail::DeviceDispatcher const *               m_dispatcher               = nullptr;
-    };
-
-    template <>
-    struct isVulkanRAIIHandleType<IndirectCommandsLayoutNV>
-    {
-      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
-    };
-
-    // wrapper class for handle VkIndirectExecutionSetEXT, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkIndirectExecutionSetEXT.html
-    class IndirectExecutionSetEXT
-    {
-    public:
-      using CType   = VkIndirectExecutionSetEXT;
-      using CppType = VULKAN_HPP_NAMESPACE::IndirectExecutionSetEXT;
-
-      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eIndirectExecutionSetEXT;
-      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eUnknown;
-
-    public:
-#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      IndirectExecutionSetEXT( Device const &                            device,
-                               IndirectExecutionSetCreateInfoEXT const & createInfo,
-                               Optional<AllocationCallbacks const>       allocator = nullptr )
-      {
-        *this = device.createIndirectExecutionSetEXT( createInfo, allocator );
-      }
-#  endif
-
-      IndirectExecutionSetEXT( Device const & device, VkIndirectExecutionSetEXT indirectExecutionSet, Optional<AllocationCallbacks const> allocator = nullptr )
-        : m_device( device )
-        , m_indirectExecutionSetEXT( indirectExecutionSet )
-        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
-        , m_dispatcher( device.getDispatcher() )
-      {
-      }
-
-      IndirectExecutionSetEXT( std::nullptr_t ) {}
-
-      ~IndirectExecutionSetEXT()
-      {
-        clear();
-      }
-
-      IndirectExecutionSetEXT()                                  = delete;
-      IndirectExecutionSetEXT( IndirectExecutionSetEXT const & ) = delete;
-
-      IndirectExecutionSetEXT( IndirectExecutionSetEXT && rhs ) VULKAN_HPP_NOEXCEPT
-        : m_device( exchange( rhs.m_device, {} ) )
-        , m_indirectExecutionSetEXT( exchange( rhs.m_indirectExecutionSetEXT, {} ) )
-        , m_allocator( exchange( rhs.m_allocator, {} ) )
-        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
-      {
-      }
-
-      IndirectExecutionSetEXT & operator=( IndirectExecutionSetEXT const & ) = delete;
-
-      IndirectExecutionSetEXT & operator=( IndirectExecutionSetEXT && rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        if ( this != &rhs )
-        {
-          std::swap( m_device, rhs.m_device );
-          std::swap( m_indirectExecutionSetEXT, rhs.m_indirectExecutionSetEXT );
-          std::swap( m_allocator, rhs.m_allocator );
-          std::swap( m_dispatcher, rhs.m_dispatcher );
-        }
-        return *this;
-      }
-
-      VULKAN_HPP_NAMESPACE::IndirectExecutionSetEXT const & operator*() const & VULKAN_HPP_NOEXCEPT
-      {
-        return m_indirectExecutionSetEXT;
-      }
-
-      VULKAN_HPP_NAMESPACE::IndirectExecutionSetEXT const && operator*() const && VULKAN_HPP_NOEXCEPT
-      {
-        return std::move( m_indirectExecutionSetEXT );
-      }
-
-      operator VULKAN_HPP_NAMESPACE::IndirectExecutionSetEXT() const VULKAN_HPP_NOEXCEPT
-      {
-        return m_indirectExecutionSetEXT;
-      }
-
-      void clear() VULKAN_HPP_NOEXCEPT
-      {
-        if ( m_indirectExecutionSetEXT )
-        {
-          getDispatcher()->vkDestroyIndirectExecutionSetEXT( static_cast<VkDevice>( m_device ),
-                                                             static_cast<VkIndirectExecutionSetEXT>( m_indirectExecutionSetEXT ),
-                                                             reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
-        }
-        m_device                  = nullptr;
-        m_indirectExecutionSetEXT = nullptr;
-        m_allocator               = nullptr;
-        m_dispatcher              = nullptr;
-      }
-
-      VULKAN_HPP_NAMESPACE::IndirectExecutionSetEXT release()
-      {
-        m_device     = nullptr;
-        m_allocator  = nullptr;
-        m_dispatcher = nullptr;
-        return exchange( m_indirectExecutionSetEXT, nullptr );
-      }
-
-      VULKAN_HPP_NAMESPACE::Device getDevice() const
-      {
-        return m_device;
-      }
-
-      detail::DeviceDispatcher const * getDispatcher() const
-      {
-        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
-        return m_dispatcher;
-      }
-
-      void swap( IndirectExecutionSetEXT & rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        std::swap( m_device, rhs.m_device );
-        std::swap( m_indirectExecutionSetEXT, rhs.m_indirectExecutionSetEXT );
-        std::swap( m_allocator, rhs.m_allocator );
-        std::swap( m_dispatcher, rhs.m_dispatcher );
-      }
-
-      //=== VK_EXT_device_generated_commands ===
-
-      // wrapper function for command vkUpdateIndirectExecutionSetPipelineEXT, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkUpdateIndirectExecutionSetPipelineEXT.html
-      void updatePipeline( ArrayProxy<WriteIndirectExecutionSetPipelineEXT const> const & executionSetWrites ) const VULKAN_HPP_NOEXCEPT;
-
-      // wrapper function for command vkUpdateIndirectExecutionSetShaderEXT, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkUpdateIndirectExecutionSetShaderEXT.html
-      void updateShader( ArrayProxy<WriteIndirectExecutionSetShaderEXT const> const & executionSetWrites ) const VULKAN_HPP_NOEXCEPT;
-
-    private:
-      VULKAN_HPP_NAMESPACE::Device                  m_device                  = {};
-      VULKAN_HPP_NAMESPACE::IndirectExecutionSetEXT m_indirectExecutionSetEXT = {};
-      AllocationCallbacks const *                   m_allocator               = {};
-      detail::DeviceDispatcher const *              m_dispatcher              = nullptr;
-    };
-
-    template <>
-    struct isVulkanRAIIHandleType<IndirectExecutionSetEXT>
-    {
-      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
-    };
-
-    // wrapper class for handle VkMicromapEXT, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkMicromapEXT.html
-    class MicromapEXT
-    {
-    public:
-      using CType   = VkMicromapEXT;
-      using CppType = VULKAN_HPP_NAMESPACE::MicromapEXT;
-
-      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eMicromapEXT;
-      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eUnknown;
-
-    public:
-#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      MicromapEXT( Device const & device, MicromapCreateInfoEXT const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
-      {
-        *this = device.createMicromapEXT( createInfo, allocator );
-      }
-#  endif
-
-      MicromapEXT( Device const & device, VkMicromapEXT micromap, Optional<AllocationCallbacks const> allocator = nullptr )
-        : m_device( device )
-        , m_micromapEXT( micromap )
-        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
-        , m_dispatcher( device.getDispatcher() )
-      {
-      }
-
-      MicromapEXT( std::nullptr_t ) {}
-
-      ~MicromapEXT()
-      {
-        clear();
-      }
-
-      MicromapEXT()                      = delete;
-      MicromapEXT( MicromapEXT const & ) = delete;
-
-      MicromapEXT( MicromapEXT && rhs ) VULKAN_HPP_NOEXCEPT
-        : m_device( exchange( rhs.m_device, {} ) )
-        , m_micromapEXT( exchange( rhs.m_micromapEXT, {} ) )
-        , m_allocator( exchange( rhs.m_allocator, {} ) )
-        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
-      {
-      }
-
-      MicromapEXT & operator=( MicromapEXT const & ) = delete;
-
-      MicromapEXT & operator=( MicromapEXT && rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        if ( this != &rhs )
-        {
-          std::swap( m_device, rhs.m_device );
-          std::swap( m_micromapEXT, rhs.m_micromapEXT );
-          std::swap( m_allocator, rhs.m_allocator );
-          std::swap( m_dispatcher, rhs.m_dispatcher );
-        }
-        return *this;
-      }
-
-      VULKAN_HPP_NAMESPACE::MicromapEXT const & operator*() const & VULKAN_HPP_NOEXCEPT
-      {
-        return m_micromapEXT;
-      }
-
-      VULKAN_HPP_NAMESPACE::MicromapEXT const && operator*() const && VULKAN_HPP_NOEXCEPT
-      {
-        return std::move( m_micromapEXT );
-      }
-
-      operator VULKAN_HPP_NAMESPACE::MicromapEXT() const VULKAN_HPP_NOEXCEPT
-      {
-        return m_micromapEXT;
-      }
-
-      void clear() VULKAN_HPP_NOEXCEPT
-      {
-        if ( m_micromapEXT )
-        {
-          getDispatcher()->vkDestroyMicromapEXT(
-            static_cast<VkDevice>( m_device ), static_cast<VkMicromapEXT>( m_micromapEXT ), reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
-        }
-        m_device      = nullptr;
-        m_micromapEXT = nullptr;
-        m_allocator   = nullptr;
-        m_dispatcher  = nullptr;
-      }
-
-      VULKAN_HPP_NAMESPACE::MicromapEXT release()
-      {
-        m_device     = nullptr;
-        m_allocator  = nullptr;
-        m_dispatcher = nullptr;
-        return exchange( m_micromapEXT, nullptr );
-      }
-
-      VULKAN_HPP_NAMESPACE::Device getDevice() const
-      {
-        return m_device;
-      }
-
-      detail::DeviceDispatcher const * getDispatcher() const
-      {
-        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
-        return m_dispatcher;
-      }
-
-      void swap( MicromapEXT & rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        std::swap( m_device, rhs.m_device );
-        std::swap( m_micromapEXT, rhs.m_micromapEXT );
-        std::swap( m_allocator, rhs.m_allocator );
-        std::swap( m_dispatcher, rhs.m_dispatcher );
-      }
-
-    private:
-      VULKAN_HPP_NAMESPACE::Device      m_device      = {};
-      VULKAN_HPP_NAMESPACE::MicromapEXT m_micromapEXT = {};
-      AllocationCallbacks const *       m_allocator   = {};
-      detail::DeviceDispatcher const *  m_dispatcher  = nullptr;
-    };
-
-    template <>
-    struct isVulkanRAIIHandleType<MicromapEXT>
-    {
-      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
-    };
-
-    // wrapper class for handle VkOpticalFlowSessionNV, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkOpticalFlowSessionNV.html
-    class OpticalFlowSessionNV
-    {
-    public:
-      using CType   = VkOpticalFlowSessionNV;
-      using CppType = VULKAN_HPP_NAMESPACE::OpticalFlowSessionNV;
-
-      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eOpticalFlowSessionNV;
-      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eUnknown;
-
-    public:
-#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      OpticalFlowSessionNV( Device const & device, OpticalFlowSessionCreateInfoNV const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
-      {
-        *this = device.createOpticalFlowSessionNV( createInfo, allocator );
-      }
-#  endif
-
-      OpticalFlowSessionNV( Device const & device, VkOpticalFlowSessionNV session, Optional<AllocationCallbacks const> allocator = nullptr )
-        : m_device( device )
-        , m_opticalFlowSessionNV( session )
-        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
-        , m_dispatcher( device.getDispatcher() )
-      {
-      }
-
-      OpticalFlowSessionNV( std::nullptr_t ) {}
-
-      ~OpticalFlowSessionNV()
-      {
-        clear();
-      }
-
-      OpticalFlowSessionNV()                               = delete;
-      OpticalFlowSessionNV( OpticalFlowSessionNV const & ) = delete;
-
-      OpticalFlowSessionNV( OpticalFlowSessionNV && rhs ) VULKAN_HPP_NOEXCEPT
-        : m_device( exchange( rhs.m_device, {} ) )
-        , m_opticalFlowSessionNV( exchange( rhs.m_opticalFlowSessionNV, {} ) )
-        , m_allocator( exchange( rhs.m_allocator, {} ) )
-        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
-      {
-      }
-
-      OpticalFlowSessionNV & operator=( OpticalFlowSessionNV const & ) = delete;
-
-      OpticalFlowSessionNV & operator=( OpticalFlowSessionNV && rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        if ( this != &rhs )
-        {
-          std::swap( m_device, rhs.m_device );
-          std::swap( m_opticalFlowSessionNV, rhs.m_opticalFlowSessionNV );
-          std::swap( m_allocator, rhs.m_allocator );
-          std::swap( m_dispatcher, rhs.m_dispatcher );
-        }
-        return *this;
-      }
-
-      VULKAN_HPP_NAMESPACE::OpticalFlowSessionNV const & operator*() const & VULKAN_HPP_NOEXCEPT
-      {
-        return m_opticalFlowSessionNV;
-      }
-
-      VULKAN_HPP_NAMESPACE::OpticalFlowSessionNV const && operator*() const && VULKAN_HPP_NOEXCEPT
-      {
-        return std::move( m_opticalFlowSessionNV );
-      }
-
-      operator VULKAN_HPP_NAMESPACE::OpticalFlowSessionNV() const VULKAN_HPP_NOEXCEPT
-      {
-        return m_opticalFlowSessionNV;
-      }
-
-      void clear() VULKAN_HPP_NOEXCEPT
-      {
-        if ( m_opticalFlowSessionNV )
-        {
-          getDispatcher()->vkDestroyOpticalFlowSessionNV( static_cast<VkDevice>( m_device ),
-                                                          static_cast<VkOpticalFlowSessionNV>( m_opticalFlowSessionNV ),
-                                                          reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
-        }
-        m_device               = nullptr;
-        m_opticalFlowSessionNV = nullptr;
-        m_allocator            = nullptr;
-        m_dispatcher           = nullptr;
-      }
-
-      VULKAN_HPP_NAMESPACE::OpticalFlowSessionNV release()
-      {
-        m_device     = nullptr;
-        m_allocator  = nullptr;
-        m_dispatcher = nullptr;
-        return exchange( m_opticalFlowSessionNV, nullptr );
-      }
-
-      VULKAN_HPP_NAMESPACE::Device getDevice() const
-      {
-        return m_device;
-      }
-
-      detail::DeviceDispatcher const * getDispatcher() const
-      {
-        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
-        return m_dispatcher;
-      }
-
-      void swap( OpticalFlowSessionNV & rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        std::swap( m_device, rhs.m_device );
-        std::swap( m_opticalFlowSessionNV, rhs.m_opticalFlowSessionNV );
-        std::swap( m_allocator, rhs.m_allocator );
-        std::swap( m_dispatcher, rhs.m_dispatcher );
-      }
-
-      //=== VK_NV_optical_flow ===
-
-      // wrapper function for command vkBindOpticalFlowSessionImageNV, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkBindOpticalFlowSessionImageNV.html
-      typename ResultValueType<void>::type
-        bindImage( OpticalFlowSessionBindingPointNV bindingPoint, VULKAN_HPP_NAMESPACE::ImageView view, ImageLayout layout ) const;
-
-    private:
-      VULKAN_HPP_NAMESPACE::Device               m_device               = {};
-      VULKAN_HPP_NAMESPACE::OpticalFlowSessionNV m_opticalFlowSessionNV = {};
-      AllocationCallbacks const *                m_allocator            = {};
-      detail::DeviceDispatcher const *           m_dispatcher           = nullptr;
-    };
-
-    template <>
-    struct isVulkanRAIIHandleType<OpticalFlowSessionNV>
-    {
-      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
-    };
-
-    // wrapper class for handle VkPerformanceConfigurationINTEL, see
-    // https://registry.khronos.org/vulkan/specs/latest/man/html/VkPerformanceConfigurationINTEL.html
-    class PerformanceConfigurationINTEL
-    {
-    public:
-      using CType   = VkPerformanceConfigurationINTEL;
-      using CppType = VULKAN_HPP_NAMESPACE::PerformanceConfigurationINTEL;
-
-      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::ePerformanceConfigurationINTEL;
-      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eUnknown;
-
-    public:
-#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      PerformanceConfigurationINTEL( Device const & device, PerformanceConfigurationAcquireInfoINTEL const & acquireInfo )
-      {
-        *this = device.acquirePerformanceConfigurationINTEL( acquireInfo );
-      }
-#  endif
-
-      PerformanceConfigurationINTEL( Device const & device, VkPerformanceConfigurationINTEL configuration )
-        : m_device( device ), m_performanceConfigurationINTEL( configuration ), m_dispatcher( device.getDispatcher() )
-      {
-      }
-
-      PerformanceConfigurationINTEL( std::nullptr_t ) {}
-
-      ~PerformanceConfigurationINTEL()
-      {
-        clear();
-      }
-
-      PerformanceConfigurationINTEL()                                        = delete;
-      PerformanceConfigurationINTEL( PerformanceConfigurationINTEL const & ) = delete;
-
-      PerformanceConfigurationINTEL( PerformanceConfigurationINTEL && rhs ) VULKAN_HPP_NOEXCEPT
-        : m_device( exchange( rhs.m_device, {} ) )
-        , m_performanceConfigurationINTEL( exchange( rhs.m_performanceConfigurationINTEL, {} ) )
-        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
-      {
-      }
-
-      PerformanceConfigurationINTEL & operator=( PerformanceConfigurationINTEL const & ) = delete;
-
-      PerformanceConfigurationINTEL & operator=( PerformanceConfigurationINTEL && rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        if ( this != &rhs )
-        {
-          std::swap( m_device, rhs.m_device );
-          std::swap( m_performanceConfigurationINTEL, rhs.m_performanceConfigurationINTEL );
-          std::swap( m_dispatcher, rhs.m_dispatcher );
-        }
-        return *this;
-      }
-
-      VULKAN_HPP_NAMESPACE::PerformanceConfigurationINTEL const & operator*() const & VULKAN_HPP_NOEXCEPT
-      {
-        return m_performanceConfigurationINTEL;
-      }
-
-      VULKAN_HPP_NAMESPACE::PerformanceConfigurationINTEL const && operator*() const && VULKAN_HPP_NOEXCEPT
-      {
-        return std::move( m_performanceConfigurationINTEL );
-      }
-
-      operator VULKAN_HPP_NAMESPACE::PerformanceConfigurationINTEL() const VULKAN_HPP_NOEXCEPT
-      {
-        return m_performanceConfigurationINTEL;
-      }
-
-      void clear() VULKAN_HPP_NOEXCEPT
-      {
-        if ( m_performanceConfigurationINTEL )
-        {
-          getDispatcher()->vkReleasePerformanceConfigurationINTEL( static_cast<VkDevice>( m_device ),
-                                                                   static_cast<VkPerformanceConfigurationINTEL>( m_performanceConfigurationINTEL ) );
-        }
-        m_device                        = nullptr;
-        m_performanceConfigurationINTEL = nullptr;
-        m_dispatcher                    = nullptr;
-      }
-
-      VULKAN_HPP_NAMESPACE::PerformanceConfigurationINTEL release()
-      {
-        m_device     = nullptr;
-        m_dispatcher = nullptr;
-        return exchange( m_performanceConfigurationINTEL, nullptr );
-      }
-
-      VULKAN_HPP_NAMESPACE::Device getDevice() const
-      {
-        return m_device;
-      }
-
-      detail::DeviceDispatcher const * getDispatcher() const
-      {
-        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
-        return m_dispatcher;
-      }
-
-      void swap( PerformanceConfigurationINTEL & rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        std::swap( m_device, rhs.m_device );
-        std::swap( m_performanceConfigurationINTEL, rhs.m_performanceConfigurationINTEL );
-        std::swap( m_dispatcher, rhs.m_dispatcher );
-      }
-
-    private:
-      VULKAN_HPP_NAMESPACE::Device                        m_device                        = {};
-      VULKAN_HPP_NAMESPACE::PerformanceConfigurationINTEL m_performanceConfigurationINTEL = {};
-      detail::DeviceDispatcher const *                    m_dispatcher                    = nullptr;
-    };
-
-    template <>
-    struct isVulkanRAIIHandleType<PerformanceConfigurationINTEL>
-    {
-      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
-    };
-
-    // wrapper class for handle VkPipelineCache, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkPipelineCache.html
-    class PipelineCache
-    {
-    public:
-      using CType   = VkPipelineCache;
-      using CppType = VULKAN_HPP_NAMESPACE::PipelineCache;
-
-      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::ePipelineCache;
-      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::ePipelineCache;
-
-    public:
-#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      PipelineCache( Device const & device, PipelineCacheCreateInfo const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
-      {
-        *this = device.createPipelineCache( createInfo, allocator );
-      }
-#  endif
-
-      PipelineCache( Device const & device, VkPipelineCache pipelineCache, Optional<AllocationCallbacks const> allocator = nullptr )
-        : m_device( device )
-        , m_pipelineCache( pipelineCache )
-        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
-        , m_dispatcher( device.getDispatcher() )
-      {
-      }
-
-      PipelineCache( std::nullptr_t ) {}
-
-      ~PipelineCache()
-      {
-        clear();
-      }
-
-      PipelineCache()                        = delete;
-      PipelineCache( PipelineCache const & ) = delete;
-
-      PipelineCache( PipelineCache && rhs ) VULKAN_HPP_NOEXCEPT
-        : m_device( exchange( rhs.m_device, {} ) )
-        , m_pipelineCache( exchange( rhs.m_pipelineCache, {} ) )
-        , m_allocator( exchange( rhs.m_allocator, {} ) )
-        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
-      {
-      }
-
-      PipelineCache & operator=( PipelineCache const & ) = delete;
-
-      PipelineCache & operator=( PipelineCache && rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        if ( this != &rhs )
-        {
-          std::swap( m_device, rhs.m_device );
-          std::swap( m_pipelineCache, rhs.m_pipelineCache );
-          std::swap( m_allocator, rhs.m_allocator );
-          std::swap( m_dispatcher, rhs.m_dispatcher );
-        }
-        return *this;
-      }
-
-      VULKAN_HPP_NAMESPACE::PipelineCache const & operator*() const & VULKAN_HPP_NOEXCEPT
-      {
-        return m_pipelineCache;
-      }
-
-      VULKAN_HPP_NAMESPACE::PipelineCache const && operator*() const && VULKAN_HPP_NOEXCEPT
-      {
-        return std::move( m_pipelineCache );
-      }
-
-      operator VULKAN_HPP_NAMESPACE::PipelineCache() const VULKAN_HPP_NOEXCEPT
-      {
-        return m_pipelineCache;
-      }
-
-      void clear() VULKAN_HPP_NOEXCEPT
-      {
-        if ( m_pipelineCache )
-        {
-          getDispatcher()->vkDestroyPipelineCache( static_cast<VkDevice>( m_device ),
-                                                   static_cast<VkPipelineCache>( m_pipelineCache ),
-                                                   reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
-        }
-        m_device        = nullptr;
-        m_pipelineCache = nullptr;
-        m_allocator     = nullptr;
-        m_dispatcher    = nullptr;
-      }
-
-      VULKAN_HPP_NAMESPACE::PipelineCache release()
-      {
-        m_device     = nullptr;
-        m_allocator  = nullptr;
-        m_dispatcher = nullptr;
-        return exchange( m_pipelineCache, nullptr );
-      }
-
-      VULKAN_HPP_NAMESPACE::Device getDevice() const
-      {
-        return m_device;
-      }
-
-      detail::DeviceDispatcher const * getDispatcher() const
-      {
-        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
-        return m_dispatcher;
-      }
-
-      void swap( PipelineCache & rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        std::swap( m_device, rhs.m_device );
-        std::swap( m_pipelineCache, rhs.m_pipelineCache );
-        std::swap( m_allocator, rhs.m_allocator );
-        std::swap( m_dispatcher, rhs.m_dispatcher );
-      }
-
-      //=== VK_VERSION_1_0 ===
-
-      // wrapper function for command vkGetPipelineCacheData, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetPipelineCacheData.html
-      VULKAN_HPP_NODISCARD typename ResultValueType<std::vector<uint8_t>>::type getData() const;
-
-      // wrapper function for command vkMergePipelineCaches, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkMergePipelineCaches.html
-      typename ResultValueType<void>::type merge( ArrayProxy<VULKAN_HPP_NAMESPACE::PipelineCache const> const & srcCaches ) const;
-
-    private:
-      VULKAN_HPP_NAMESPACE::Device        m_device        = {};
-      VULKAN_HPP_NAMESPACE::PipelineCache m_pipelineCache = {};
-      AllocationCallbacks const *         m_allocator     = {};
-      detail::DeviceDispatcher const *    m_dispatcher    = nullptr;
-    };
-
-    template <>
-    struct isVulkanRAIIHandleType<PipelineCache>
-    {
-      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
-    };
-
-    // wrapper class for handle VkPipeline, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkPipeline.html
-    class Pipeline
-    {
-    public:
-      using CType   = VkPipeline;
-      using CppType = VULKAN_HPP_NAMESPACE::Pipeline;
-
-      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::ePipeline;
-      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::ePipeline;
-
-    public:
-#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      Pipeline( Device const &                        device,
-                Optional<PipelineCache const> const & pipelineCache,
-                GraphicsPipelineCreateInfo const &    createInfo,
-                Optional<AllocationCallbacks const>   allocator = nullptr )
-      {
-        *this = device.createGraphicsPipeline( pipelineCache, createInfo, allocator );
-      }
-#  endif
-
-#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      Pipeline( Device const &                        device,
-                Optional<PipelineCache const> const & pipelineCache,
-                ComputePipelineCreateInfo const &     createInfo,
-                Optional<AllocationCallbacks const>   allocator = nullptr )
-      {
-        *this = device.createComputePipeline( pipelineCache, createInfo, allocator );
-      }
-#  endif
-
-#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      Pipeline( Device const &                         device,
-                Optional<PipelineCache const> const &  pipelineCache,
-                RayTracingPipelineCreateInfoNV const & createInfo,
-                Optional<AllocationCallbacks const>    allocator = nullptr )
-      {
-        *this = device.createRayTracingPipelineNV( pipelineCache, createInfo, allocator );
-      }
-#  endif
-
-#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      Pipeline( Device const &                               device,
-                Optional<DeferredOperationKHR const> const & deferredOperation,
-                Optional<PipelineCache const> const &        pipelineCache,
-                RayTracingPipelineCreateInfoKHR const &      createInfo,
-                Optional<AllocationCallbacks const>          allocator = nullptr )
-      {
-        *this = device.createRayTracingPipelineKHR( deferredOperation, pipelineCache, createInfo, allocator );
-      }
-#  endif
-
-#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-#    if defined( VK_ENABLE_BETA_EXTENSIONS )
-      Pipeline( Device const &                               device,
-                Optional<PipelineCache const> const &        pipelineCache,
-                ExecutionGraphPipelineCreateInfoAMDX const & createInfo,
-                Optional<AllocationCallbacks const>          allocator = nullptr )
-      {
-        *this = device.createExecutionGraphPipelineAMDX( pipelineCache, createInfo, allocator );
-      }
-#    endif /*VK_ENABLE_BETA_EXTENSIONS*/
-#  endif
-
-#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      Pipeline( Device const &                               device,
-                Optional<DeferredOperationKHR const> const & deferredOperation,
-                Optional<PipelineCache const> const &        pipelineCache,
-                DataGraphPipelineCreateInfoARM const &       createInfo,
-                Optional<AllocationCallbacks const>          allocator = nullptr )
-      {
-        *this = device.createDataGraphPipelineARM( deferredOperation, pipelineCache, createInfo, allocator );
-      }
-#  endif
-
-      Pipeline( Device const & device, VkPipeline pipeline, Optional<AllocationCallbacks const> allocator = nullptr, Result successCode = Result::eSuccess )
-        : m_device( device )
-        , m_pipeline( pipeline )
-        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
-        , m_constructorSuccessCode( successCode )
-        , m_dispatcher( device.getDispatcher() )
-      {
-      }
-
-      Pipeline( std::nullptr_t ) {}
-
-      ~Pipeline()
-      {
-        clear();
-      }
-
-      Pipeline()                   = delete;
-      Pipeline( Pipeline const & ) = delete;
-
-      Pipeline( Pipeline && rhs ) VULKAN_HPP_NOEXCEPT
-        : m_device( exchange( rhs.m_device, {} ) )
-        , m_pipeline( exchange( rhs.m_pipeline, {} ) )
-        , m_allocator( exchange( rhs.m_allocator, {} ) )
-        , m_constructorSuccessCode( exchange( rhs.m_constructorSuccessCode, {} ) )
-        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
-      {
-      }
-
-      Pipeline & operator=( Pipeline const & ) = delete;
-
-      Pipeline & operator=( Pipeline && rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        if ( this != &rhs )
-        {
-          std::swap( m_device, rhs.m_device );
-          std::swap( m_pipeline, rhs.m_pipeline );
-          std::swap( m_allocator, rhs.m_allocator );
-          std::swap( m_constructorSuccessCode, rhs.m_constructorSuccessCode );
-          std::swap( m_dispatcher, rhs.m_dispatcher );
-        }
-        return *this;
-      }
-
-      VULKAN_HPP_NAMESPACE::Pipeline const & operator*() const & VULKAN_HPP_NOEXCEPT
-      {
-        return m_pipeline;
-      }
-
-      VULKAN_HPP_NAMESPACE::Pipeline const && operator*() const && VULKAN_HPP_NOEXCEPT
-      {
-        return std::move( m_pipeline );
-      }
-
-      operator VULKAN_HPP_NAMESPACE::Pipeline() const VULKAN_HPP_NOEXCEPT
-      {
-        return m_pipeline;
-      }
-
-      void clear() VULKAN_HPP_NOEXCEPT
-      {
-        if ( m_pipeline )
-        {
-          getDispatcher()->vkDestroyPipeline(
-            static_cast<VkDevice>( m_device ), static_cast<VkPipeline>( m_pipeline ), reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
-        }
-        m_device                 = nullptr;
-        m_pipeline               = nullptr;
-        m_allocator              = nullptr;
-        m_constructorSuccessCode = Result::eErrorUnknown;
-        m_dispatcher             = nullptr;
-      }
-
-      VULKAN_HPP_NAMESPACE::Pipeline release()
-      {
-        m_device                 = nullptr;
-        m_allocator              = nullptr;
-        m_constructorSuccessCode = Result::eErrorUnknown;
-        m_dispatcher             = nullptr;
-        return exchange( m_pipeline, nullptr );
-      }
-
-      Result getConstructorSuccessCode() const
-      {
-        return m_constructorSuccessCode;
-      }
-
-      VULKAN_HPP_NAMESPACE::Device getDevice() const
-      {
-        return m_device;
-      }
-
-      detail::DeviceDispatcher const * getDispatcher() const
-      {
-        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
-        return m_dispatcher;
-      }
-
-      void swap( Pipeline & rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        std::swap( m_device, rhs.m_device );
-        std::swap( m_pipeline, rhs.m_pipeline );
-        std::swap( m_allocator, rhs.m_allocator );
-        std::swap( m_constructorSuccessCode, rhs.m_constructorSuccessCode );
-        std::swap( m_dispatcher, rhs.m_dispatcher );
-      }
-
-      //=== VK_AMD_shader_info ===
-
-      // wrapper function for command vkGetShaderInfoAMD, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetShaderInfoAMD.html
-      VULKAN_HPP_NODISCARD typename ResultValueType<std::vector<uint8_t>>::type getShaderInfoAMD( ShaderStageFlagBits shaderStage,
-                                                                                                  ShaderInfoTypeAMD   infoType ) const;
-
-#  if defined( VK_ENABLE_BETA_EXTENSIONS )
-      //=== VK_AMDX_shader_enqueue ===
-
-      // wrapper function for command vkGetExecutionGraphPipelineScratchSizeAMDX, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetExecutionGraphPipelineScratchSizeAMDX.html
-      VULKAN_HPP_NODISCARD typename ResultValueType<ExecutionGraphPipelineScratchSizeAMDX>::type getExecutionGraphScratchSizeAMDX() const;
-
-      // wrapper function for command vkGetExecutionGraphPipelineNodeIndexAMDX, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetExecutionGraphPipelineNodeIndexAMDX.html
-      VULKAN_HPP_NODISCARD typename ResultValueType<uint32_t>::type
-        getExecutionGraphNodeIndexAMDX( PipelineShaderStageNodeCreateInfoAMDX const & nodeInfo ) const;
-#  endif /*VK_ENABLE_BETA_EXTENSIONS*/
-
-      //=== VK_KHR_ray_tracing_pipeline ===
-
-      // wrapper function for command vkGetRayTracingShaderGroupHandlesKHR, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetRayTracingShaderGroupHandlesKHR.html
-      VULKAN_HPP_NODISCARD Result getRayTracingShaderGroupHandlesKHR( uint32_t firstGroup,
-                                                                      uint32_t groupCount,
-                                                                      size_t   dataSize,
-                                                                      void *   pData ) const VULKAN_HPP_NOEXCEPT;
-
-      // wrapper function for command vkGetRayTracingShaderGroupHandlesKHR, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetRayTracingShaderGroupHandlesKHR.html
-      template <typename DataType>
-      VULKAN_HPP_NODISCARD typename ResultValueType<std::vector<DataType>>::type
-        getRayTracingShaderGroupHandlesKHR( uint32_t firstGroup, uint32_t groupCount, size_t dataSize ) const;
-
-      // wrapper function for command vkGetRayTracingShaderGroupHandlesKHR, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetRayTracingShaderGroupHandlesKHR.html
-      template <typename DataType>
-      VULKAN_HPP_NODISCARD typename ResultValueType<DataType>::type getRayTracingShaderGroupHandleKHR( uint32_t firstGroup, uint32_t groupCount ) const;
-
-      // wrapper function for command vkGetRayTracingCaptureReplayShaderGroupHandlesKHR, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetRayTracingCaptureReplayShaderGroupHandlesKHR.html
-      VULKAN_HPP_NODISCARD Result getRayTracingCaptureReplayShaderGroupHandlesKHR( uint32_t firstGroup,
-                                                                                   uint32_t groupCount,
-                                                                                   size_t   dataSize,
-                                                                                   void *   pData ) const VULKAN_HPP_NOEXCEPT;
-
-      // wrapper function for command vkGetRayTracingCaptureReplayShaderGroupHandlesKHR, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetRayTracingCaptureReplayShaderGroupHandlesKHR.html
-      template <typename DataType>
-      VULKAN_HPP_NODISCARD typename ResultValueType<std::vector<DataType>>::type
-        getRayTracingCaptureReplayShaderGroupHandlesKHR( uint32_t firstGroup, uint32_t groupCount, size_t dataSize ) const;
-
-      // wrapper function for command vkGetRayTracingCaptureReplayShaderGroupHandlesKHR, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetRayTracingCaptureReplayShaderGroupHandlesKHR.html
-      template <typename DataType>
-      VULKAN_HPP_NODISCARD
-        typename ResultValueType<DataType>::type getRayTracingCaptureReplayShaderGroupHandleKHR( uint32_t firstGroup, uint32_t groupCount ) const;
-
-      // wrapper function for command vkGetRayTracingShaderGroupStackSizeKHR, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetRayTracingShaderGroupStackSizeKHR.html
-      VULKAN_HPP_NODISCARD DeviceSize getRayTracingShaderGroupStackSizeKHR( uint32_t group, ShaderGroupShaderKHR groupShader ) const VULKAN_HPP_NOEXCEPT;
-
-      //=== VK_NV_ray_tracing ===
-
-      // wrapper function for command vkGetRayTracingShaderGroupHandlesNV, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetRayTracingShaderGroupHandlesNV.html
-      VULKAN_HPP_NODISCARD Result getRayTracingShaderGroupHandlesNV( uint32_t firstGroup,
-                                                                     uint32_t groupCount,
-                                                                     size_t   dataSize,
-                                                                     void *   pData ) const VULKAN_HPP_NOEXCEPT;
-
-      // wrapper function for command vkGetRayTracingShaderGroupHandlesNV, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetRayTracingShaderGroupHandlesNV.html
-      template <typename DataType>
-      VULKAN_HPP_NODISCARD typename ResultValueType<std::vector<DataType>>::type
-        getRayTracingShaderGroupHandlesNV( uint32_t firstGroup, uint32_t groupCount, size_t dataSize ) const;
-
-      // wrapper function for command vkGetRayTracingShaderGroupHandlesNV, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetRayTracingShaderGroupHandlesNV.html
-      template <typename DataType>
-      VULKAN_HPP_NODISCARD typename ResultValueType<DataType>::type getRayTracingShaderGroupHandleNV( uint32_t firstGroup, uint32_t groupCount ) const;
-
-      // wrapper function for command vkCompileDeferredNV, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkCompileDeferredNV.html
-      typename ResultValueType<void>::type compileDeferredNV( uint32_t shader ) const;
-
-    private:
-      VULKAN_HPP_NAMESPACE::Device     m_device                 = {};
-      VULKAN_HPP_NAMESPACE::Pipeline   m_pipeline               = {};
-      AllocationCallbacks const *      m_allocator              = {};
-      Result                           m_constructorSuccessCode = Result::eErrorUnknown;
-      detail::DeviceDispatcher const * m_dispatcher             = nullptr;
-    };
-
-    template <>
-    struct isVulkanRAIIHandleType<Pipeline>
-    {
-      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
-    };
-
-    class Pipelines : public std::vector<Pipeline>
-    {
-    public:
-#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      Pipelines( Device const &                                 device,
-                 Optional<PipelineCache const> const &          pipelineCache,
-                 ArrayProxy<GraphicsPipelineCreateInfo> const & createInfos,
-                 Optional<AllocationCallbacks const>            allocator = nullptr )
-      {
-        *this = device.createGraphicsPipelines( pipelineCache, createInfos, allocator );
-      }
-#  endif
-
-#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      Pipelines( Device const &                                device,
-                 Optional<PipelineCache const> const &         pipelineCache,
-                 ArrayProxy<ComputePipelineCreateInfo> const & createInfos,
-                 Optional<AllocationCallbacks const>           allocator = nullptr )
-      {
-        *this = device.createComputePipelines( pipelineCache, createInfos, allocator );
-      }
-#  endif
-
-#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      Pipelines( Device const &                                     device,
-                 Optional<PipelineCache const> const &              pipelineCache,
-                 ArrayProxy<RayTracingPipelineCreateInfoNV> const & createInfos,
-                 Optional<AllocationCallbacks const>                allocator = nullptr )
-      {
-        *this = device.createRayTracingPipelinesNV( pipelineCache, createInfos, allocator );
-      }
-#  endif
-
-#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      Pipelines( Device const &                                      device,
-                 Optional<DeferredOperationKHR const> const &        deferredOperation,
-                 Optional<PipelineCache const> const &               pipelineCache,
-                 ArrayProxy<RayTracingPipelineCreateInfoKHR> const & createInfos,
-                 Optional<AllocationCallbacks const>                 allocator = nullptr )
-      {
-        *this = device.createRayTracingPipelinesKHR( deferredOperation, pipelineCache, createInfos, allocator );
-      }
-#  endif
-
-#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-#    if defined( VK_ENABLE_BETA_EXTENSIONS )
-      Pipelines( Device const &                                           device,
-                 Optional<PipelineCache const> const &                    pipelineCache,
-                 ArrayProxy<ExecutionGraphPipelineCreateInfoAMDX> const & createInfos,
-                 Optional<AllocationCallbacks const>                      allocator = nullptr )
-      {
-        *this = device.createExecutionGraphPipelinesAMDX( pipelineCache, createInfos, allocator );
-      }
-#    endif /*VK_ENABLE_BETA_EXTENSIONS*/
-#  endif
-
-#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      Pipelines( Device const &                                     device,
-                 Optional<DeferredOperationKHR const> const &       deferredOperation,
-                 Optional<PipelineCache const> const &              pipelineCache,
-                 ArrayProxy<DataGraphPipelineCreateInfoARM> const & createInfos,
-                 Optional<AllocationCallbacks const>                allocator = nullptr )
-      {
-        *this = device.createDataGraphPipelinesARM( deferredOperation, pipelineCache, createInfos, allocator );
-      }
-#  endif
-
-      Pipelines( std::nullptr_t ) {}
-
-      Pipelines()                                = delete;
-      Pipelines( Pipelines const & )             = delete;
-      Pipelines( Pipelines && rhs )              = default;
-      Pipelines & operator=( Pipelines const & ) = delete;
-      Pipelines & operator=( Pipelines && rhs )  = default;
-
-      Pipelines( std::vector<Pipeline> && rhs )
-      {
-        std::swap( *this, rhs );
-      }
     };
 
     // wrapper class for handle VkPipelineBinaryKHR, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkPipelineBinaryKHR.html
@@ -13191,226 +11564,103 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
       }
     };
 
-    // wrapper class for handle VkPipelineLayout, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkPipelineLayout.html
-    class PipelineLayout
+    // wrapper class for handle VkIndirectCommandsLayoutNV, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkIndirectCommandsLayoutNV.html
+    class IndirectCommandsLayoutNV
     {
     public:
-      using CType   = VkPipelineLayout;
-      using CppType = VULKAN_HPP_NAMESPACE::PipelineLayout;
+      using CType   = VkIndirectCommandsLayoutNV;
+      using CppType = VULKAN_HPP_NAMESPACE::IndirectCommandsLayoutNV;
 
-      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::ePipelineLayout;
-      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::ePipelineLayout;
-
-    public:
-#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      PipelineLayout( Device const & device, PipelineLayoutCreateInfo const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
-      {
-        *this = device.createPipelineLayout( createInfo, allocator );
-      }
-#  endif
-
-      PipelineLayout( Device const & device, VkPipelineLayout pipelineLayout, Optional<AllocationCallbacks const> allocator = nullptr )
-        : m_device( device )
-        , m_pipelineLayout( pipelineLayout )
-        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
-        , m_dispatcher( device.getDispatcher() )
-      {
-      }
-
-      PipelineLayout( std::nullptr_t ) {}
-
-      ~PipelineLayout()
-      {
-        clear();
-      }
-
-      PipelineLayout()                         = delete;
-      PipelineLayout( PipelineLayout const & ) = delete;
-
-      PipelineLayout( PipelineLayout && rhs ) VULKAN_HPP_NOEXCEPT
-        : m_device( exchange( rhs.m_device, {} ) )
-        , m_pipelineLayout( exchange( rhs.m_pipelineLayout, {} ) )
-        , m_allocator( exchange( rhs.m_allocator, {} ) )
-        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
-      {
-      }
-
-      PipelineLayout & operator=( PipelineLayout const & ) = delete;
-
-      PipelineLayout & operator=( PipelineLayout && rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        if ( this != &rhs )
-        {
-          std::swap( m_device, rhs.m_device );
-          std::swap( m_pipelineLayout, rhs.m_pipelineLayout );
-          std::swap( m_allocator, rhs.m_allocator );
-          std::swap( m_dispatcher, rhs.m_dispatcher );
-        }
-        return *this;
-      }
-
-      VULKAN_HPP_NAMESPACE::PipelineLayout const & operator*() const & VULKAN_HPP_NOEXCEPT
-      {
-        return m_pipelineLayout;
-      }
-
-      VULKAN_HPP_NAMESPACE::PipelineLayout const && operator*() const && VULKAN_HPP_NOEXCEPT
-      {
-        return std::move( m_pipelineLayout );
-      }
-
-      operator VULKAN_HPP_NAMESPACE::PipelineLayout() const VULKAN_HPP_NOEXCEPT
-      {
-        return m_pipelineLayout;
-      }
-
-      void clear() VULKAN_HPP_NOEXCEPT
-      {
-        if ( m_pipelineLayout )
-        {
-          getDispatcher()->vkDestroyPipelineLayout( static_cast<VkDevice>( m_device ),
-                                                    static_cast<VkPipelineLayout>( m_pipelineLayout ),
-                                                    reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
-        }
-        m_device         = nullptr;
-        m_pipelineLayout = nullptr;
-        m_allocator      = nullptr;
-        m_dispatcher     = nullptr;
-      }
-
-      VULKAN_HPP_NAMESPACE::PipelineLayout release()
-      {
-        m_device     = nullptr;
-        m_allocator  = nullptr;
-        m_dispatcher = nullptr;
-        return exchange( m_pipelineLayout, nullptr );
-      }
-
-      VULKAN_HPP_NAMESPACE::Device getDevice() const
-      {
-        return m_device;
-      }
-
-      detail::DeviceDispatcher const * getDispatcher() const
-      {
-        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
-        return m_dispatcher;
-      }
-
-      void swap( PipelineLayout & rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        std::swap( m_device, rhs.m_device );
-        std::swap( m_pipelineLayout, rhs.m_pipelineLayout );
-        std::swap( m_allocator, rhs.m_allocator );
-        std::swap( m_dispatcher, rhs.m_dispatcher );
-      }
-
-    private:
-      VULKAN_HPP_NAMESPACE::Device         m_device         = {};
-      VULKAN_HPP_NAMESPACE::PipelineLayout m_pipelineLayout = {};
-      AllocationCallbacks const *          m_allocator      = {};
-      detail::DeviceDispatcher const *     m_dispatcher     = nullptr;
-    };
-
-    template <>
-    struct isVulkanRAIIHandleType<PipelineLayout>
-    {
-      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
-    };
-
-    // wrapper class for handle VkPrivateDataSlot, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkPrivateDataSlot.html
-    class PrivateDataSlot
-    {
-    public:
-      using CType   = VkPrivateDataSlot;
-      using CppType = VULKAN_HPP_NAMESPACE::PrivateDataSlot;
-
-      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::ePrivateDataSlot;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eIndirectCommandsLayoutNV;
       static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eUnknown;
 
     public:
 #  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      PrivateDataSlot( Device const & device, PrivateDataSlotCreateInfo const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
+      IndirectCommandsLayoutNV( Device const &                             device,
+                                IndirectCommandsLayoutCreateInfoNV const & createInfo,
+                                Optional<AllocationCallbacks const>        allocator = nullptr )
       {
-        *this = device.createPrivateDataSlot( createInfo, allocator );
+        *this = device.createIndirectCommandsLayoutNV( createInfo, allocator );
       }
 #  endif
 
-      PrivateDataSlot( Device const & device, VkPrivateDataSlot privateDataSlot, Optional<AllocationCallbacks const> allocator = nullptr )
+      IndirectCommandsLayoutNV( Device const &                      device,
+                                VkIndirectCommandsLayoutNV          indirectCommandsLayout,
+                                Optional<AllocationCallbacks const> allocator = nullptr )
         : m_device( device )
-        , m_privateDataSlot( privateDataSlot )
+        , m_indirectCommandsLayoutNV( indirectCommandsLayout )
         , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
         , m_dispatcher( device.getDispatcher() )
       {
       }
 
-      PrivateDataSlot( std::nullptr_t ) {}
+      IndirectCommandsLayoutNV( std::nullptr_t ) {}
 
-      ~PrivateDataSlot()
+      ~IndirectCommandsLayoutNV()
       {
         clear();
       }
 
-      PrivateDataSlot()                          = delete;
-      PrivateDataSlot( PrivateDataSlot const & ) = delete;
+      IndirectCommandsLayoutNV()                                   = delete;
+      IndirectCommandsLayoutNV( IndirectCommandsLayoutNV const & ) = delete;
 
-      PrivateDataSlot( PrivateDataSlot && rhs ) VULKAN_HPP_NOEXCEPT
+      IndirectCommandsLayoutNV( IndirectCommandsLayoutNV && rhs ) VULKAN_HPP_NOEXCEPT
         : m_device( exchange( rhs.m_device, {} ) )
-        , m_privateDataSlot( exchange( rhs.m_privateDataSlot, {} ) )
+        , m_indirectCommandsLayoutNV( exchange( rhs.m_indirectCommandsLayoutNV, {} ) )
         , m_allocator( exchange( rhs.m_allocator, {} ) )
         , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
       {
       }
 
-      PrivateDataSlot & operator=( PrivateDataSlot const & ) = delete;
+      IndirectCommandsLayoutNV & operator=( IndirectCommandsLayoutNV const & ) = delete;
 
-      PrivateDataSlot & operator=( PrivateDataSlot && rhs ) VULKAN_HPP_NOEXCEPT
+      IndirectCommandsLayoutNV & operator=( IndirectCommandsLayoutNV && rhs ) VULKAN_HPP_NOEXCEPT
       {
         if ( this != &rhs )
         {
           std::swap( m_device, rhs.m_device );
-          std::swap( m_privateDataSlot, rhs.m_privateDataSlot );
+          std::swap( m_indirectCommandsLayoutNV, rhs.m_indirectCommandsLayoutNV );
           std::swap( m_allocator, rhs.m_allocator );
           std::swap( m_dispatcher, rhs.m_dispatcher );
         }
         return *this;
       }
 
-      VULKAN_HPP_NAMESPACE::PrivateDataSlot const & operator*() const & VULKAN_HPP_NOEXCEPT
+      VULKAN_HPP_NAMESPACE::IndirectCommandsLayoutNV const & operator*() const & VULKAN_HPP_NOEXCEPT
       {
-        return m_privateDataSlot;
+        return m_indirectCommandsLayoutNV;
       }
 
-      VULKAN_HPP_NAMESPACE::PrivateDataSlot const && operator*() const && VULKAN_HPP_NOEXCEPT
+      VULKAN_HPP_NAMESPACE::IndirectCommandsLayoutNV const && operator*() const && VULKAN_HPP_NOEXCEPT
       {
-        return std::move( m_privateDataSlot );
+        return std::move( m_indirectCommandsLayoutNV );
       }
 
-      operator VULKAN_HPP_NAMESPACE::PrivateDataSlot() const VULKAN_HPP_NOEXCEPT
+      operator VULKAN_HPP_NAMESPACE::IndirectCommandsLayoutNV() const VULKAN_HPP_NOEXCEPT
       {
-        return m_privateDataSlot;
+        return m_indirectCommandsLayoutNV;
       }
 
       void clear() VULKAN_HPP_NOEXCEPT
       {
-        if ( m_privateDataSlot )
+        if ( m_indirectCommandsLayoutNV )
         {
-          getDispatcher()->vkDestroyPrivateDataSlot( static_cast<VkDevice>( m_device ),
-                                                     static_cast<VkPrivateDataSlot>( m_privateDataSlot ),
-                                                     reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
+          getDispatcher()->vkDestroyIndirectCommandsLayoutNV( static_cast<VkDevice>( m_device ),
+                                                              static_cast<VkIndirectCommandsLayoutNV>( m_indirectCommandsLayoutNV ),
+                                                              reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
         }
-        m_device          = nullptr;
-        m_privateDataSlot = nullptr;
-        m_allocator       = nullptr;
-        m_dispatcher      = nullptr;
+        m_device                   = nullptr;
+        m_indirectCommandsLayoutNV = nullptr;
+        m_allocator                = nullptr;
+        m_dispatcher               = nullptr;
       }
 
-      VULKAN_HPP_NAMESPACE::PrivateDataSlot release()
+      VULKAN_HPP_NAMESPACE::IndirectCommandsLayoutNV release()
       {
         m_device     = nullptr;
         m_allocator  = nullptr;
         m_dispatcher = nullptr;
-        return exchange( m_privateDataSlot, nullptr );
+        return exchange( m_indirectCommandsLayoutNV, nullptr );
       }
 
       VULKAN_HPP_NAMESPACE::Device getDevice() const
@@ -13424,119 +11674,124 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
         return m_dispatcher;
       }
 
-      void swap( PrivateDataSlot & rhs ) VULKAN_HPP_NOEXCEPT
+      void swap( IndirectCommandsLayoutNV & rhs ) VULKAN_HPP_NOEXCEPT
       {
         std::swap( m_device, rhs.m_device );
-        std::swap( m_privateDataSlot, rhs.m_privateDataSlot );
+        std::swap( m_indirectCommandsLayoutNV, rhs.m_indirectCommandsLayoutNV );
         std::swap( m_allocator, rhs.m_allocator );
         std::swap( m_dispatcher, rhs.m_dispatcher );
       }
 
     private:
-      VULKAN_HPP_NAMESPACE::Device          m_device          = {};
-      VULKAN_HPP_NAMESPACE::PrivateDataSlot m_privateDataSlot = {};
-      AllocationCallbacks const *           m_allocator       = {};
-      detail::DeviceDispatcher const *      m_dispatcher      = nullptr;
+      VULKAN_HPP_NAMESPACE::Device                   m_device                   = {};
+      VULKAN_HPP_NAMESPACE::IndirectCommandsLayoutNV m_indirectCommandsLayoutNV = {};
+      AllocationCallbacks const *                    m_allocator                = {};
+      detail::DeviceDispatcher const *               m_dispatcher               = nullptr;
     };
 
     template <>
-    struct isVulkanRAIIHandleType<PrivateDataSlot>
+    struct isVulkanRAIIHandleType<IndirectCommandsLayoutNV>
     {
       static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
     };
 
-    // wrapper class for handle VkQueryPool, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkQueryPool.html
-    class QueryPool
+    // wrapper class for handle VkIndirectCommandsLayoutEXT, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkIndirectCommandsLayoutEXT.html
+    class IndirectCommandsLayoutEXT
     {
     public:
-      using CType   = VkQueryPool;
-      using CppType = VULKAN_HPP_NAMESPACE::QueryPool;
+      using CType   = VkIndirectCommandsLayoutEXT;
+      using CppType = VULKAN_HPP_NAMESPACE::IndirectCommandsLayoutEXT;
 
-      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eQueryPool;
-      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eQueryPool;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eIndirectCommandsLayoutEXT;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eUnknown;
 
     public:
 #  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      QueryPool( Device const & device, QueryPoolCreateInfo const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
+      IndirectCommandsLayoutEXT( Device const &                              device,
+                                 IndirectCommandsLayoutCreateInfoEXT const & createInfo,
+                                 Optional<AllocationCallbacks const>         allocator = nullptr )
       {
-        *this = device.createQueryPool( createInfo, allocator );
+        *this = device.createIndirectCommandsLayoutEXT( createInfo, allocator );
       }
 #  endif
 
-      QueryPool( Device const & device, VkQueryPool queryPool, Optional<AllocationCallbacks const> allocator = nullptr )
+      IndirectCommandsLayoutEXT( Device const &                      device,
+                                 VkIndirectCommandsLayoutEXT         indirectCommandsLayout,
+                                 Optional<AllocationCallbacks const> allocator = nullptr )
         : m_device( device )
-        , m_queryPool( queryPool )
+        , m_indirectCommandsLayoutEXT( indirectCommandsLayout )
         , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
         , m_dispatcher( device.getDispatcher() )
       {
       }
 
-      QueryPool( std::nullptr_t ) {}
+      IndirectCommandsLayoutEXT( std::nullptr_t ) {}
 
-      ~QueryPool()
+      ~IndirectCommandsLayoutEXT()
       {
         clear();
       }
 
-      QueryPool()                    = delete;
-      QueryPool( QueryPool const & ) = delete;
+      IndirectCommandsLayoutEXT()                                    = delete;
+      IndirectCommandsLayoutEXT( IndirectCommandsLayoutEXT const & ) = delete;
 
-      QueryPool( QueryPool && rhs ) VULKAN_HPP_NOEXCEPT
+      IndirectCommandsLayoutEXT( IndirectCommandsLayoutEXT && rhs ) VULKAN_HPP_NOEXCEPT
         : m_device( exchange( rhs.m_device, {} ) )
-        , m_queryPool( exchange( rhs.m_queryPool, {} ) )
+        , m_indirectCommandsLayoutEXT( exchange( rhs.m_indirectCommandsLayoutEXT, {} ) )
         , m_allocator( exchange( rhs.m_allocator, {} ) )
         , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
       {
       }
 
-      QueryPool & operator=( QueryPool const & ) = delete;
+      IndirectCommandsLayoutEXT & operator=( IndirectCommandsLayoutEXT const & ) = delete;
 
-      QueryPool & operator=( QueryPool && rhs ) VULKAN_HPP_NOEXCEPT
+      IndirectCommandsLayoutEXT & operator=( IndirectCommandsLayoutEXT && rhs ) VULKAN_HPP_NOEXCEPT
       {
         if ( this != &rhs )
         {
           std::swap( m_device, rhs.m_device );
-          std::swap( m_queryPool, rhs.m_queryPool );
+          std::swap( m_indirectCommandsLayoutEXT, rhs.m_indirectCommandsLayoutEXT );
           std::swap( m_allocator, rhs.m_allocator );
           std::swap( m_dispatcher, rhs.m_dispatcher );
         }
         return *this;
       }
 
-      VULKAN_HPP_NAMESPACE::QueryPool const & operator*() const & VULKAN_HPP_NOEXCEPT
+      VULKAN_HPP_NAMESPACE::IndirectCommandsLayoutEXT const & operator*() const & VULKAN_HPP_NOEXCEPT
       {
-        return m_queryPool;
+        return m_indirectCommandsLayoutEXT;
       }
 
-      VULKAN_HPP_NAMESPACE::QueryPool const && operator*() const && VULKAN_HPP_NOEXCEPT
+      VULKAN_HPP_NAMESPACE::IndirectCommandsLayoutEXT const && operator*() const && VULKAN_HPP_NOEXCEPT
       {
-        return std::move( m_queryPool );
+        return std::move( m_indirectCommandsLayoutEXT );
       }
 
-      operator VULKAN_HPP_NAMESPACE::QueryPool() const VULKAN_HPP_NOEXCEPT
+      operator VULKAN_HPP_NAMESPACE::IndirectCommandsLayoutEXT() const VULKAN_HPP_NOEXCEPT
       {
-        return m_queryPool;
+        return m_indirectCommandsLayoutEXT;
       }
 
       void clear() VULKAN_HPP_NOEXCEPT
       {
-        if ( m_queryPool )
+        if ( m_indirectCommandsLayoutEXT )
         {
-          getDispatcher()->vkDestroyQueryPool(
-            static_cast<VkDevice>( m_device ), static_cast<VkQueryPool>( m_queryPool ), reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
+          getDispatcher()->vkDestroyIndirectCommandsLayoutEXT( static_cast<VkDevice>( m_device ),
+                                                               static_cast<VkIndirectCommandsLayoutEXT>( m_indirectCommandsLayoutEXT ),
+                                                               reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
         }
-        m_device     = nullptr;
-        m_queryPool  = nullptr;
-        m_allocator  = nullptr;
-        m_dispatcher = nullptr;
+        m_device                    = nullptr;
+        m_indirectCommandsLayoutEXT = nullptr;
+        m_allocator                 = nullptr;
+        m_dispatcher                = nullptr;
       }
 
-      VULKAN_HPP_NAMESPACE::QueryPool release()
+      VULKAN_HPP_NAMESPACE::IndirectCommandsLayoutEXT release()
       {
         m_device     = nullptr;
         m_allocator  = nullptr;
         m_dispatcher = nullptr;
-        return exchange( m_queryPool, nullptr );
+        return exchange( m_indirectCommandsLayoutEXT, nullptr );
       }
 
       VULKAN_HPP_NAMESPACE::Device getDevice() const
@@ -13550,343 +11805,122 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
         return m_dispatcher;
       }
 
-      void swap( QueryPool & rhs ) VULKAN_HPP_NOEXCEPT
+      void swap( IndirectCommandsLayoutEXT & rhs ) VULKAN_HPP_NOEXCEPT
       {
         std::swap( m_device, rhs.m_device );
-        std::swap( m_queryPool, rhs.m_queryPool );
+        std::swap( m_indirectCommandsLayoutEXT, rhs.m_indirectCommandsLayoutEXT );
         std::swap( m_allocator, rhs.m_allocator );
         std::swap( m_dispatcher, rhs.m_dispatcher );
       }
 
-      //=== VK_VERSION_1_0 ===
-
-      // wrapper function for command vkGetQueryPoolResults, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetQueryPoolResults.html
-      VULKAN_HPP_NODISCARD Result getResults(
-        uint32_t firstQuery, uint32_t queryCount, size_t dataSize, void * pData, DeviceSize stride, QueryResultFlags flags ) const VULKAN_HPP_NOEXCEPT;
-
-      // wrapper function for command vkGetQueryPoolResults, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetQueryPoolResults.html
-      template <typename DataType>
-      VULKAN_HPP_NODISCARD ResultValue<std::vector<DataType>> getResults(
-        uint32_t firstQuery, uint32_t queryCount, size_t dataSize, DeviceSize stride, QueryResultFlags flags VULKAN_HPP_DEFAULT_ASSIGNMENT( {} ) ) const;
-
-      // wrapper function for command vkGetQueryPoolResults, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetQueryPoolResults.html
-      template <typename DataType>
-      VULKAN_HPP_NODISCARD ResultValue<DataType>
-        getResult( uint32_t firstQuery, uint32_t queryCount, DeviceSize stride, QueryResultFlags flags VULKAN_HPP_DEFAULT_ASSIGNMENT( {} ) ) const;
-
-      //=== VK_VERSION_1_2 ===
-
-      // wrapper function for command vkResetQueryPool, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkResetQueryPool.html
-      void reset( uint32_t firstQuery, uint32_t queryCount ) const VULKAN_HPP_NOEXCEPT;
-
-      //=== VK_EXT_host_query_reset ===
-
-      // wrapper function for command vkResetQueryPoolEXT, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkResetQueryPoolEXT.html
-      void resetEXT( uint32_t firstQuery, uint32_t queryCount ) const VULKAN_HPP_NOEXCEPT;
-
     private:
-      VULKAN_HPP_NAMESPACE::Device     m_device     = {};
-      VULKAN_HPP_NAMESPACE::QueryPool  m_queryPool  = {};
-      AllocationCallbacks const *      m_allocator  = {};
-      detail::DeviceDispatcher const * m_dispatcher = nullptr;
+      VULKAN_HPP_NAMESPACE::Device                    m_device                    = {};
+      VULKAN_HPP_NAMESPACE::IndirectCommandsLayoutEXT m_indirectCommandsLayoutEXT = {};
+      AllocationCallbacks const *                     m_allocator                 = {};
+      detail::DeviceDispatcher const *                m_dispatcher                = nullptr;
     };
 
     template <>
-    struct isVulkanRAIIHandleType<QueryPool>
+    struct isVulkanRAIIHandleType<IndirectCommandsLayoutEXT>
     {
       static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
     };
 
-    // wrapper class for handle VkQueue, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkQueue.html
-    class Queue
+    // wrapper class for handle VkIndirectExecutionSetEXT, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkIndirectExecutionSetEXT.html
+    class IndirectExecutionSetEXT
     {
     public:
-      using CType   = VkQueue;
-      using CppType = VULKAN_HPP_NAMESPACE::Queue;
+      using CType   = VkIndirectExecutionSetEXT;
+      using CppType = VULKAN_HPP_NAMESPACE::IndirectExecutionSetEXT;
 
-      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eQueue;
-      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eQueue;
-
-    public:
-#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      Queue( Device const & device, uint32_t queueFamilyIndex, uint32_t queueIndex )
-      {
-        *this = device.getQueue( queueFamilyIndex, queueIndex );
-      }
-#  endif
-
-#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      Queue( Device const & device, DeviceQueueInfo2 const & queueInfo )
-      {
-        *this = device.getQueue2( queueInfo );
-      }
-#  endif
-
-      Queue( Device const & device, VkQueue queue ) : m_queue( queue ), m_dispatcher( device.getDispatcher() ) {}
-
-      Queue( std::nullptr_t ) {}
-
-      ~Queue()
-      {
-        clear();
-      }
-
-      Queue() = delete;
-
-      Queue( Queue const & rhs ) : m_queue( rhs.m_queue ), m_dispatcher( rhs.m_dispatcher ) {}
-
-      Queue( Queue && rhs ) VULKAN_HPP_NOEXCEPT
-        : m_queue( exchange( rhs.m_queue, {} ) )
-        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
-      {
-      }
-
-      Queue & operator=( Queue const & rhs )
-      {
-        m_queue      = rhs.m_queue;
-        m_dispatcher = rhs.m_dispatcher;
-        return *this;
-      }
-
-      Queue & operator=( Queue && rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        if ( this != &rhs )
-        {
-          std::swap( m_queue, rhs.m_queue );
-          std::swap( m_dispatcher, rhs.m_dispatcher );
-        }
-        return *this;
-      }
-
-      VULKAN_HPP_NAMESPACE::Queue const & operator*() const & VULKAN_HPP_NOEXCEPT
-      {
-        return m_queue;
-      }
-
-      VULKAN_HPP_NAMESPACE::Queue const && operator*() const && VULKAN_HPP_NOEXCEPT
-      {
-        return std::move( m_queue );
-      }
-
-      operator VULKAN_HPP_NAMESPACE::Queue() const VULKAN_HPP_NOEXCEPT
-      {
-        return m_queue;
-      }
-
-      void clear() VULKAN_HPP_NOEXCEPT
-      {
-        m_queue      = nullptr;
-        m_dispatcher = nullptr;
-      }
-
-      VULKAN_HPP_NAMESPACE::Queue release()
-      {
-        m_dispatcher = nullptr;
-        return exchange( m_queue, nullptr );
-      }
-
-      detail::DeviceDispatcher const * getDispatcher() const
-      {
-        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
-        return m_dispatcher;
-      }
-
-      void swap( Queue & rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        std::swap( m_queue, rhs.m_queue );
-        std::swap( m_dispatcher, rhs.m_dispatcher );
-      }
-
-      //=== VK_VERSION_1_0 ===
-
-      // wrapper function for command vkQueueSubmit, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkQueueSubmit.html
-      typename ResultValueType<void>::type submit( ArrayProxy<SubmitInfo const> const & submits,
-                                                   VULKAN_HPP_NAMESPACE::Fence fence    VULKAN_HPP_DEFAULT_ASSIGNMENT( {} ) ) const;
-
-      // wrapper function for command vkQueueWaitIdle, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkQueueWaitIdle.html
-      typename ResultValueType<void>::type waitIdle() const;
-
-      // wrapper function for command vkQueueBindSparse, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkQueueBindSparse.html
-      typename ResultValueType<void>::type bindSparse( ArrayProxy<BindSparseInfo const> const & bindInfo,
-                                                       VULKAN_HPP_NAMESPACE::Fence fence        VULKAN_HPP_DEFAULT_ASSIGNMENT( {} ) ) const;
-
-      //=== VK_VERSION_1_3 ===
-
-      // wrapper function for command vkQueueSubmit2, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkQueueSubmit2.html
-      typename ResultValueType<void>::type submit2( ArrayProxy<SubmitInfo2 const> const & submits,
-                                                    VULKAN_HPP_NAMESPACE::Fence fence     VULKAN_HPP_DEFAULT_ASSIGNMENT( {} ) ) const;
-
-      //=== VK_KHR_swapchain ===
-
-      // wrapper function for command vkQueuePresentKHR, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkQueuePresentKHR.html
-      VULKAN_HPP_NODISCARD Result presentKHR( PresentInfoKHR const & presentInfo ) const;
-
-      //=== VK_EXT_debug_utils ===
-
-      // wrapper function for command vkQueueBeginDebugUtilsLabelEXT, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkQueueBeginDebugUtilsLabelEXT.html
-      void beginDebugUtilsLabelEXT( DebugUtilsLabelEXT const & labelInfo ) const VULKAN_HPP_NOEXCEPT;
-
-      // wrapper function for command vkQueueEndDebugUtilsLabelEXT, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkQueueEndDebugUtilsLabelEXT.html
-      void endDebugUtilsLabelEXT() const VULKAN_HPP_NOEXCEPT;
-
-      // wrapper function for command vkQueueInsertDebugUtilsLabelEXT, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkQueueInsertDebugUtilsLabelEXT.html
-      void insertDebugUtilsLabelEXT( DebugUtilsLabelEXT const & labelInfo ) const VULKAN_HPP_NOEXCEPT;
-
-      //=== VK_NV_device_diagnostic_checkpoints ===
-
-      // wrapper function for command vkGetQueueCheckpointDataNV, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetQueueCheckpointDataNV.html
-      VULKAN_HPP_NODISCARD std::vector<CheckpointDataNV> getCheckpointDataNV() const;
-
-      // wrapper function for command vkGetQueueCheckpointData2NV, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetQueueCheckpointData2NV.html
-      VULKAN_HPP_NODISCARD std::vector<CheckpointData2NV> getCheckpointData2NV() const;
-
-      //=== VK_INTEL_performance_query ===
-
-      // wrapper function for command vkQueueSetPerformanceConfigurationINTEL, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkQueueSetPerformanceConfigurationINTEL.html
-      typename ResultValueType<void>::type setPerformanceConfigurationINTEL( VULKAN_HPP_NAMESPACE::PerformanceConfigurationINTEL configuration ) const;
-
-      //=== VK_QCOM_queue_perf_hint ===
-
-      // wrapper function for command vkQueueSetPerfHintQCOM, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkQueueSetPerfHintQCOM.html
-      typename ResultValueType<void>::type setPerfHintQCOM( PerfHintInfoQCOM const & perfHintInfo ) const;
-
-      //=== VK_NV_low_latency ===
-
-      // wrapper function for command vkQueueNotifyOutOfBandLegacyNV, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkQueueNotifyOutOfBandLegacyNV.html
-      void notifyOutOfBandLegacyNV( uint32_t queueType ) const VULKAN_HPP_NOEXCEPT;
-
-      //=== VK_KHR_synchronization2 ===
-
-      // wrapper function for command vkQueueSubmit2KHR, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkQueueSubmit2KHR.html
-      typename ResultValueType<void>::type submit2KHR( ArrayProxy<SubmitInfo2 const> const & submits,
-                                                       VULKAN_HPP_NAMESPACE::Fence fence     VULKAN_HPP_DEFAULT_ASSIGNMENT( {} ) ) const;
-
-      //=== VK_NV_low_latency2 ===
-
-      // wrapper function for command vkQueueNotifyOutOfBandNV, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkQueueNotifyOutOfBandNV.html
-      void notifyOutOfBandNV( OutOfBandQueueTypeInfoNV const & queueTypeInfo ) const VULKAN_HPP_NOEXCEPT;
-
-      //=== VK_NV_internal_handle ===
-
-      // wrapper function for command vkGetQueueInternalHandleNV, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetQueueInternalHandleNV.html
-      VULKAN_HPP_NODISCARD InternalHandleNV getInternalHandleNV() const VULKAN_HPP_NOEXCEPT;
-
-    private:
-      VULKAN_HPP_NAMESPACE::Queue      m_queue      = {};
-      detail::DeviceDispatcher const * m_dispatcher = nullptr;
-    };
-
-    template <>
-    struct isVulkanRAIIHandleType<Queue>
-    {
-      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
-    };
-
-    // wrapper class for handle VkRenderPass, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkRenderPass.html
-    class RenderPass
-    {
-    public:
-      using CType   = VkRenderPass;
-      using CppType = VULKAN_HPP_NAMESPACE::RenderPass;
-
-      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eRenderPass;
-      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eRenderPass;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eIndirectExecutionSetEXT;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eUnknown;
 
     public:
 #  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      RenderPass( Device const & device, RenderPassCreateInfo const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
+      IndirectExecutionSetEXT( Device const &                            device,
+                               IndirectExecutionSetCreateInfoEXT const & createInfo,
+                               Optional<AllocationCallbacks const>       allocator = nullptr )
       {
-        *this = device.createRenderPass( createInfo, allocator );
+        *this = device.createIndirectExecutionSetEXT( createInfo, allocator );
       }
 #  endif
 
-#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      RenderPass( Device const & device, RenderPassCreateInfo2 const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
-      {
-        *this = device.createRenderPass2( createInfo, allocator );
-      }
-#  endif
-
-      RenderPass( Device const & device, VkRenderPass renderPass, Optional<AllocationCallbacks const> allocator = nullptr )
+      IndirectExecutionSetEXT( Device const & device, VkIndirectExecutionSetEXT indirectExecutionSet, Optional<AllocationCallbacks const> allocator = nullptr )
         : m_device( device )
-        , m_renderPass( renderPass )
+        , m_indirectExecutionSetEXT( indirectExecutionSet )
         , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
         , m_dispatcher( device.getDispatcher() )
       {
       }
 
-      RenderPass( std::nullptr_t ) {}
+      IndirectExecutionSetEXT( std::nullptr_t ) {}
 
-      ~RenderPass()
+      ~IndirectExecutionSetEXT()
       {
         clear();
       }
 
-      RenderPass()                     = delete;
-      RenderPass( RenderPass const & ) = delete;
+      IndirectExecutionSetEXT()                                  = delete;
+      IndirectExecutionSetEXT( IndirectExecutionSetEXT const & ) = delete;
 
-      RenderPass( RenderPass && rhs ) VULKAN_HPP_NOEXCEPT
+      IndirectExecutionSetEXT( IndirectExecutionSetEXT && rhs ) VULKAN_HPP_NOEXCEPT
         : m_device( exchange( rhs.m_device, {} ) )
-        , m_renderPass( exchange( rhs.m_renderPass, {} ) )
+        , m_indirectExecutionSetEXT( exchange( rhs.m_indirectExecutionSetEXT, {} ) )
         , m_allocator( exchange( rhs.m_allocator, {} ) )
         , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
       {
       }
 
-      RenderPass & operator=( RenderPass const & ) = delete;
+      IndirectExecutionSetEXT & operator=( IndirectExecutionSetEXT const & ) = delete;
 
-      RenderPass & operator=( RenderPass && rhs ) VULKAN_HPP_NOEXCEPT
+      IndirectExecutionSetEXT & operator=( IndirectExecutionSetEXT && rhs ) VULKAN_HPP_NOEXCEPT
       {
         if ( this != &rhs )
         {
           std::swap( m_device, rhs.m_device );
-          std::swap( m_renderPass, rhs.m_renderPass );
+          std::swap( m_indirectExecutionSetEXT, rhs.m_indirectExecutionSetEXT );
           std::swap( m_allocator, rhs.m_allocator );
           std::swap( m_dispatcher, rhs.m_dispatcher );
         }
         return *this;
       }
 
-      VULKAN_HPP_NAMESPACE::RenderPass const & operator*() const & VULKAN_HPP_NOEXCEPT
+      VULKAN_HPP_NAMESPACE::IndirectExecutionSetEXT const & operator*() const & VULKAN_HPP_NOEXCEPT
       {
-        return m_renderPass;
+        return m_indirectExecutionSetEXT;
       }
 
-      VULKAN_HPP_NAMESPACE::RenderPass const && operator*() const && VULKAN_HPP_NOEXCEPT
+      VULKAN_HPP_NAMESPACE::IndirectExecutionSetEXT const && operator*() const && VULKAN_HPP_NOEXCEPT
       {
-        return std::move( m_renderPass );
+        return std::move( m_indirectExecutionSetEXT );
       }
 
-      operator VULKAN_HPP_NAMESPACE::RenderPass() const VULKAN_HPP_NOEXCEPT
+      operator VULKAN_HPP_NAMESPACE::IndirectExecutionSetEXT() const VULKAN_HPP_NOEXCEPT
       {
-        return m_renderPass;
+        return m_indirectExecutionSetEXT;
       }
 
       void clear() VULKAN_HPP_NOEXCEPT
       {
-        if ( m_renderPass )
+        if ( m_indirectExecutionSetEXT )
         {
-          getDispatcher()->vkDestroyRenderPass(
-            static_cast<VkDevice>( m_device ), static_cast<VkRenderPass>( m_renderPass ), reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
+          getDispatcher()->vkDestroyIndirectExecutionSetEXT( static_cast<VkDevice>( m_device ),
+                                                             static_cast<VkIndirectExecutionSetEXT>( m_indirectExecutionSetEXT ),
+                                                             reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
         }
-        m_device     = nullptr;
-        m_renderPass = nullptr;
-        m_allocator  = nullptr;
-        m_dispatcher = nullptr;
+        m_device                  = nullptr;
+        m_indirectExecutionSetEXT = nullptr;
+        m_allocator               = nullptr;
+        m_dispatcher              = nullptr;
       }
 
-      VULKAN_HPP_NAMESPACE::RenderPass release()
+      VULKAN_HPP_NAMESPACE::IndirectExecutionSetEXT release()
       {
         m_device     = nullptr;
         m_allocator  = nullptr;
         m_dispatcher = nullptr;
-        return exchange( m_renderPass, nullptr );
+        return exchange( m_indirectExecutionSetEXT, nullptr );
       }
 
       VULKAN_HPP_NAMESPACE::Device getDevice() const
@@ -13900,127 +11934,134 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
         return m_dispatcher;
       }
 
-      void swap( RenderPass & rhs ) VULKAN_HPP_NOEXCEPT
+      void swap( IndirectExecutionSetEXT & rhs ) VULKAN_HPP_NOEXCEPT
       {
         std::swap( m_device, rhs.m_device );
-        std::swap( m_renderPass, rhs.m_renderPass );
+        std::swap( m_indirectExecutionSetEXT, rhs.m_indirectExecutionSetEXT );
         std::swap( m_allocator, rhs.m_allocator );
         std::swap( m_dispatcher, rhs.m_dispatcher );
       }
 
-      //=== VK_VERSION_1_0 ===
+      //=== VK_EXT_device_generated_commands ===
 
-      // wrapper function for command vkGetRenderAreaGranularity, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetRenderAreaGranularity.html
-      VULKAN_HPP_NODISCARD Extent2D getRenderAreaGranularity() const VULKAN_HPP_NOEXCEPT;
+      // wrapper function for command vkUpdateIndirectExecutionSetPipelineEXT, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkUpdateIndirectExecutionSetPipelineEXT.html
+      void updatePipeline( ArrayProxy<WriteIndirectExecutionSetPipelineEXT const> const & executionSetWrites ) const VULKAN_HPP_NOEXCEPT;
 
-      //=== VK_HUAWEI_subpass_shading ===
-
-      // wrapper function for command vkGetDeviceSubpassShadingMaxWorkgroupSizeHUAWEI, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetDeviceSubpassShadingMaxWorkgroupSizeHUAWEI.html
-      VULKAN_HPP_NODISCARD typename ResultValueType<Extent2D>::type getSubpassShadingMaxWorkgroupSizeHUAWEI() const;
+      // wrapper function for command vkUpdateIndirectExecutionSetShaderEXT, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkUpdateIndirectExecutionSetShaderEXT.html
+      void updateShader( ArrayProxy<WriteIndirectExecutionSetShaderEXT const> const & executionSetWrites ) const VULKAN_HPP_NOEXCEPT;
 
     private:
-      VULKAN_HPP_NAMESPACE::Device     m_device     = {};
-      VULKAN_HPP_NAMESPACE::RenderPass m_renderPass = {};
-      AllocationCallbacks const *      m_allocator  = {};
-      detail::DeviceDispatcher const * m_dispatcher = nullptr;
+      VULKAN_HPP_NAMESPACE::Device                  m_device                  = {};
+      VULKAN_HPP_NAMESPACE::IndirectExecutionSetEXT m_indirectExecutionSetEXT = {};
+      AllocationCallbacks const *                   m_allocator               = {};
+      detail::DeviceDispatcher const *              m_dispatcher              = nullptr;
     };
 
     template <>
-    struct isVulkanRAIIHandleType<RenderPass>
+    struct isVulkanRAIIHandleType<IndirectExecutionSetEXT>
     {
       static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
     };
 
-    // wrapper class for handle VkSampler, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkSampler.html
-    class Sampler
+    // wrapper class for handle VkDescriptorUpdateTemplate, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkDescriptorUpdateTemplate.html
+    class DescriptorUpdateTemplate
     {
     public:
-      using CType   = VkSampler;
-      using CppType = VULKAN_HPP_NAMESPACE::Sampler;
+      using CType   = VkDescriptorUpdateTemplate;
+      using CppType = VULKAN_HPP_NAMESPACE::DescriptorUpdateTemplate;
 
-      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eSampler;
-      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eSampler;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eDescriptorUpdateTemplate;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eDescriptorUpdateTemplate;
 
     public:
 #  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      Sampler( Device const & device, SamplerCreateInfo const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
+      DescriptorUpdateTemplate( Device const &                             device,
+                                DescriptorUpdateTemplateCreateInfo const & createInfo,
+                                Optional<AllocationCallbacks const>        allocator = nullptr )
       {
-        *this = device.createSampler( createInfo, allocator );
+        *this = device.createDescriptorUpdateTemplate( createInfo, allocator );
       }
 #  endif
 
-      Sampler( Device const & device, VkSampler sampler, Optional<AllocationCallbacks const> allocator = nullptr )
-        : m_device( device ), m_sampler( sampler ), m_allocator( static_cast<const AllocationCallbacks *>( allocator ) ), m_dispatcher( device.getDispatcher() )
+      DescriptorUpdateTemplate( Device const &                      device,
+                                VkDescriptorUpdateTemplate          descriptorUpdateTemplate,
+                                Optional<AllocationCallbacks const> allocator = nullptr )
+        : m_device( device )
+        , m_descriptorUpdateTemplate( descriptorUpdateTemplate )
+        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
+        , m_dispatcher( device.getDispatcher() )
       {
       }
 
-      Sampler( std::nullptr_t ) {}
+      DescriptorUpdateTemplate( std::nullptr_t ) {}
 
-      ~Sampler()
+      ~DescriptorUpdateTemplate()
       {
         clear();
       }
 
-      Sampler()                  = delete;
-      Sampler( Sampler const & ) = delete;
+      DescriptorUpdateTemplate()                                   = delete;
+      DescriptorUpdateTemplate( DescriptorUpdateTemplate const & ) = delete;
 
-      Sampler( Sampler && rhs ) VULKAN_HPP_NOEXCEPT
+      DescriptorUpdateTemplate( DescriptorUpdateTemplate && rhs ) VULKAN_HPP_NOEXCEPT
         : m_device( exchange( rhs.m_device, {} ) )
-        , m_sampler( exchange( rhs.m_sampler, {} ) )
+        , m_descriptorUpdateTemplate( exchange( rhs.m_descriptorUpdateTemplate, {} ) )
         , m_allocator( exchange( rhs.m_allocator, {} ) )
         , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
       {
       }
 
-      Sampler & operator=( Sampler const & ) = delete;
+      DescriptorUpdateTemplate & operator=( DescriptorUpdateTemplate const & ) = delete;
 
-      Sampler & operator=( Sampler && rhs ) VULKAN_HPP_NOEXCEPT
+      DescriptorUpdateTemplate & operator=( DescriptorUpdateTemplate && rhs ) VULKAN_HPP_NOEXCEPT
       {
         if ( this != &rhs )
         {
           std::swap( m_device, rhs.m_device );
-          std::swap( m_sampler, rhs.m_sampler );
+          std::swap( m_descriptorUpdateTemplate, rhs.m_descriptorUpdateTemplate );
           std::swap( m_allocator, rhs.m_allocator );
           std::swap( m_dispatcher, rhs.m_dispatcher );
         }
         return *this;
       }
 
-      VULKAN_HPP_NAMESPACE::Sampler const & operator*() const & VULKAN_HPP_NOEXCEPT
+      VULKAN_HPP_NAMESPACE::DescriptorUpdateTemplate const & operator*() const & VULKAN_HPP_NOEXCEPT
       {
-        return m_sampler;
+        return m_descriptorUpdateTemplate;
       }
 
-      VULKAN_HPP_NAMESPACE::Sampler const && operator*() const && VULKAN_HPP_NOEXCEPT
+      VULKAN_HPP_NAMESPACE::DescriptorUpdateTemplate const && operator*() const && VULKAN_HPP_NOEXCEPT
       {
-        return std::move( m_sampler );
+        return std::move( m_descriptorUpdateTemplate );
       }
 
-      operator VULKAN_HPP_NAMESPACE::Sampler() const VULKAN_HPP_NOEXCEPT
+      operator VULKAN_HPP_NAMESPACE::DescriptorUpdateTemplate() const VULKAN_HPP_NOEXCEPT
       {
-        return m_sampler;
+        return m_descriptorUpdateTemplate;
       }
 
       void clear() VULKAN_HPP_NOEXCEPT
       {
-        if ( m_sampler )
+        if ( m_descriptorUpdateTemplate )
         {
-          getDispatcher()->vkDestroySampler(
-            static_cast<VkDevice>( m_device ), static_cast<VkSampler>( m_sampler ), reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
+          getDispatcher()->vkDestroyDescriptorUpdateTemplate( static_cast<VkDevice>( m_device ),
+                                                              static_cast<VkDescriptorUpdateTemplate>( m_descriptorUpdateTemplate ),
+                                                              reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
         }
-        m_device     = nullptr;
-        m_sampler    = nullptr;
-        m_allocator  = nullptr;
-        m_dispatcher = nullptr;
+        m_device                   = nullptr;
+        m_descriptorUpdateTemplate = nullptr;
+        m_allocator                = nullptr;
+        m_dispatcher               = nullptr;
       }
 
-      VULKAN_HPP_NAMESPACE::Sampler release()
+      VULKAN_HPP_NAMESPACE::DescriptorUpdateTemplate release()
       {
         m_device     = nullptr;
         m_allocator  = nullptr;
         m_dispatcher = nullptr;
-        return exchange( m_sampler, nullptr );
+        return exchange( m_descriptorUpdateTemplate, nullptr );
       }
 
       VULKAN_HPP_NAMESPACE::Device getDevice() const
@@ -14034,23 +12075,23 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
         return m_dispatcher;
       }
 
-      void swap( Sampler & rhs ) VULKAN_HPP_NOEXCEPT
+      void swap( DescriptorUpdateTemplate & rhs ) VULKAN_HPP_NOEXCEPT
       {
         std::swap( m_device, rhs.m_device );
-        std::swap( m_sampler, rhs.m_sampler );
+        std::swap( m_descriptorUpdateTemplate, rhs.m_descriptorUpdateTemplate );
         std::swap( m_allocator, rhs.m_allocator );
         std::swap( m_dispatcher, rhs.m_dispatcher );
       }
 
     private:
-      VULKAN_HPP_NAMESPACE::Device     m_device     = {};
-      VULKAN_HPP_NAMESPACE::Sampler    m_sampler    = {};
-      AllocationCallbacks const *      m_allocator  = {};
-      detail::DeviceDispatcher const * m_dispatcher = nullptr;
+      VULKAN_HPP_NAMESPACE::Device                   m_device                   = {};
+      VULKAN_HPP_NAMESPACE::DescriptorUpdateTemplate m_descriptorUpdateTemplate = {};
+      AllocationCallbacks const *                    m_allocator                = {};
+      detail::DeviceDispatcher const *               m_dispatcher               = nullptr;
     };
 
     template <>
-    struct isVulkanRAIIHandleType<Sampler>
+    struct isVulkanRAIIHandleType<DescriptorUpdateTemplate>
     {
       static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
     };
@@ -14184,98 +12225,99 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
       static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
     };
 
-    // wrapper class for handle VkSemaphore, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkSemaphore.html
-    class Semaphore
+    // wrapper class for handle VkValidationCacheEXT, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkValidationCacheEXT.html
+    class ValidationCacheEXT
     {
     public:
-      using CType   = VkSemaphore;
-      using CppType = VULKAN_HPP_NAMESPACE::Semaphore;
+      using CType   = VkValidationCacheEXT;
+      using CppType = VULKAN_HPP_NAMESPACE::ValidationCacheEXT;
 
-      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eSemaphore;
-      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eSemaphore;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eValidationCacheEXT;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eValidationCacheEXT;
 
     public:
 #  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      Semaphore( Device const & device, SemaphoreCreateInfo const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
+      ValidationCacheEXT( Device const & device, ValidationCacheCreateInfoEXT const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
       {
-        *this = device.createSemaphore( createInfo, allocator );
+        *this = device.createValidationCacheEXT( createInfo, allocator );
       }
 #  endif
 
-      Semaphore( Device const & device, VkSemaphore semaphore, Optional<AllocationCallbacks const> allocator = nullptr )
+      ValidationCacheEXT( Device const & device, VkValidationCacheEXT validationCache, Optional<AllocationCallbacks const> allocator = nullptr )
         : m_device( device )
-        , m_semaphore( semaphore )
+        , m_validationCacheEXT( validationCache )
         , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
         , m_dispatcher( device.getDispatcher() )
       {
       }
 
-      Semaphore( std::nullptr_t ) {}
+      ValidationCacheEXT( std::nullptr_t ) {}
 
-      ~Semaphore()
+      ~ValidationCacheEXT()
       {
         clear();
       }
 
-      Semaphore()                    = delete;
-      Semaphore( Semaphore const & ) = delete;
+      ValidationCacheEXT()                             = delete;
+      ValidationCacheEXT( ValidationCacheEXT const & ) = delete;
 
-      Semaphore( Semaphore && rhs ) VULKAN_HPP_NOEXCEPT
+      ValidationCacheEXT( ValidationCacheEXT && rhs ) VULKAN_HPP_NOEXCEPT
         : m_device( exchange( rhs.m_device, {} ) )
-        , m_semaphore( exchange( rhs.m_semaphore, {} ) )
+        , m_validationCacheEXT( exchange( rhs.m_validationCacheEXT, {} ) )
         , m_allocator( exchange( rhs.m_allocator, {} ) )
         , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
       {
       }
 
-      Semaphore & operator=( Semaphore const & ) = delete;
+      ValidationCacheEXT & operator=( ValidationCacheEXT const & ) = delete;
 
-      Semaphore & operator=( Semaphore && rhs ) VULKAN_HPP_NOEXCEPT
+      ValidationCacheEXT & operator=( ValidationCacheEXT && rhs ) VULKAN_HPP_NOEXCEPT
       {
         if ( this != &rhs )
         {
           std::swap( m_device, rhs.m_device );
-          std::swap( m_semaphore, rhs.m_semaphore );
+          std::swap( m_validationCacheEXT, rhs.m_validationCacheEXT );
           std::swap( m_allocator, rhs.m_allocator );
           std::swap( m_dispatcher, rhs.m_dispatcher );
         }
         return *this;
       }
 
-      VULKAN_HPP_NAMESPACE::Semaphore const & operator*() const & VULKAN_HPP_NOEXCEPT
+      VULKAN_HPP_NAMESPACE::ValidationCacheEXT const & operator*() const & VULKAN_HPP_NOEXCEPT
       {
-        return m_semaphore;
+        return m_validationCacheEXT;
       }
 
-      VULKAN_HPP_NAMESPACE::Semaphore const && operator*() const && VULKAN_HPP_NOEXCEPT
+      VULKAN_HPP_NAMESPACE::ValidationCacheEXT const && operator*() const && VULKAN_HPP_NOEXCEPT
       {
-        return std::move( m_semaphore );
+        return std::move( m_validationCacheEXT );
       }
 
-      operator VULKAN_HPP_NAMESPACE::Semaphore() const VULKAN_HPP_NOEXCEPT
+      operator VULKAN_HPP_NAMESPACE::ValidationCacheEXT() const VULKAN_HPP_NOEXCEPT
       {
-        return m_semaphore;
+        return m_validationCacheEXT;
       }
 
       void clear() VULKAN_HPP_NOEXCEPT
       {
-        if ( m_semaphore )
+        if ( m_validationCacheEXT )
         {
-          getDispatcher()->vkDestroySemaphore(
-            static_cast<VkDevice>( m_device ), static_cast<VkSemaphore>( m_semaphore ), reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
+          getDispatcher()->vkDestroyValidationCacheEXT( static_cast<VkDevice>( m_device ),
+                                                        static_cast<VkValidationCacheEXT>( m_validationCacheEXT ),
+                                                        reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
         }
-        m_device     = nullptr;
-        m_semaphore  = nullptr;
-        m_allocator  = nullptr;
-        m_dispatcher = nullptr;
+        m_device             = nullptr;
+        m_validationCacheEXT = nullptr;
+        m_allocator          = nullptr;
+        m_dispatcher         = nullptr;
       }
 
-      VULKAN_HPP_NAMESPACE::Semaphore release()
+      VULKAN_HPP_NAMESPACE::ValidationCacheEXT release()
       {
         m_device     = nullptr;
         m_allocator  = nullptr;
         m_dispatcher = nullptr;
-        return exchange( m_semaphore, nullptr );
+        return exchange( m_validationCacheEXT, nullptr );
       }
 
       VULKAN_HPP_NAMESPACE::Device getDevice() const
@@ -14289,39 +12331,1221 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
         return m_dispatcher;
       }
 
-      void swap( Semaphore & rhs ) VULKAN_HPP_NOEXCEPT
+      void swap( ValidationCacheEXT & rhs ) VULKAN_HPP_NOEXCEPT
       {
         std::swap( m_device, rhs.m_device );
-        std::swap( m_semaphore, rhs.m_semaphore );
+        std::swap( m_validationCacheEXT, rhs.m_validationCacheEXT );
         std::swap( m_allocator, rhs.m_allocator );
         std::swap( m_dispatcher, rhs.m_dispatcher );
       }
 
-      //=== VK_VERSION_1_2 ===
+      //=== VK_EXT_validation_cache ===
 
-      // wrapper function for command vkGetSemaphoreCounterValue, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetSemaphoreCounterValue.html
-      VULKAN_HPP_NODISCARD typename ResultValueType<uint64_t>::type getCounterValue() const;
+      // wrapper function for command vkMergeValidationCachesEXT, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkMergeValidationCachesEXT.html
+      typename ResultValueType<void>::type merge( ArrayProxy<VULKAN_HPP_NAMESPACE::ValidationCacheEXT const> const & srcCaches ) const;
 
-      //=== VK_KHR_timeline_semaphore ===
-
-      // wrapper function for command vkGetSemaphoreCounterValueKHR, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetSemaphoreCounterValueKHR.html
-      VULKAN_HPP_NODISCARD typename ResultValueType<uint64_t>::type getCounterValueKHR() const;
-
-      //=== VK_NV_low_latency ===
-
-      // wrapper function for command vkLatencySleepLegacyNV, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkLatencySleepLegacyNV.html
-      void latencySleepLegacyNV( uint64_t value ) const VULKAN_HPP_NOEXCEPT;
+      // wrapper function for command vkGetValidationCacheDataEXT, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetValidationCacheDataEXT.html
+      VULKAN_HPP_NODISCARD typename ResultValueType<std::vector<uint8_t>>::type getData() const;
 
     private:
-      VULKAN_HPP_NAMESPACE::Device     m_device     = {};
-      VULKAN_HPP_NAMESPACE::Semaphore  m_semaphore  = {};
-      AllocationCallbacks const *      m_allocator  = {};
-      detail::DeviceDispatcher const * m_dispatcher = nullptr;
+      VULKAN_HPP_NAMESPACE::Device             m_device             = {};
+      VULKAN_HPP_NAMESPACE::ValidationCacheEXT m_validationCacheEXT = {};
+      AllocationCallbacks const *              m_allocator          = {};
+      detail::DeviceDispatcher const *         m_dispatcher         = nullptr;
     };
 
     template <>
-    struct isVulkanRAIIHandleType<Semaphore>
+    struct isVulkanRAIIHandleType<ValidationCacheEXT>
+    {
+      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
+    };
+
+    // wrapper class for handle VkAccelerationStructureKHR, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkAccelerationStructureKHR.html
+    class AccelerationStructureKHR
+    {
+    public:
+      using CType   = VkAccelerationStructureKHR;
+      using CppType = VULKAN_HPP_NAMESPACE::AccelerationStructureKHR;
+
+      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eAccelerationStructureKHR;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eAccelerationStructureKHR;
+
+    public:
+#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
+      AccelerationStructureKHR( Device const &                             device,
+                                AccelerationStructureCreateInfoKHR const & createInfo,
+                                Optional<AllocationCallbacks const>        allocator = nullptr )
+      {
+        *this = device.createAccelerationStructureKHR( createInfo, allocator );
+      }
+#  endif
+
+#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
+      AccelerationStructureKHR( Device const &                              device,
+                                AccelerationStructureCreateInfo2KHR const & createInfo,
+                                Optional<AllocationCallbacks const>         allocator = nullptr )
+      {
+        *this = device.createAccelerationStructure2KHR( createInfo, allocator );
+      }
+#  endif
+
+      AccelerationStructureKHR( Device const &                      device,
+                                VkAccelerationStructureKHR          accelerationStructure,
+                                Optional<AllocationCallbacks const> allocator = nullptr )
+        : m_device( device )
+        , m_accelerationStructureKHR( accelerationStructure )
+        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
+        , m_dispatcher( device.getDispatcher() )
+      {
+      }
+
+      AccelerationStructureKHR( std::nullptr_t ) {}
+
+      ~AccelerationStructureKHR()
+      {
+        clear();
+      }
+
+      AccelerationStructureKHR()                                   = delete;
+      AccelerationStructureKHR( AccelerationStructureKHR const & ) = delete;
+
+      AccelerationStructureKHR( AccelerationStructureKHR && rhs ) VULKAN_HPP_NOEXCEPT
+        : m_device( exchange( rhs.m_device, {} ) )
+        , m_accelerationStructureKHR( exchange( rhs.m_accelerationStructureKHR, {} ) )
+        , m_allocator( exchange( rhs.m_allocator, {} ) )
+        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
+      {
+      }
+
+      AccelerationStructureKHR & operator=( AccelerationStructureKHR const & ) = delete;
+
+      AccelerationStructureKHR & operator=( AccelerationStructureKHR && rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        if ( this != &rhs )
+        {
+          std::swap( m_device, rhs.m_device );
+          std::swap( m_accelerationStructureKHR, rhs.m_accelerationStructureKHR );
+          std::swap( m_allocator, rhs.m_allocator );
+          std::swap( m_dispatcher, rhs.m_dispatcher );
+        }
+        return *this;
+      }
+
+      VULKAN_HPP_NAMESPACE::AccelerationStructureKHR const & operator*() const & VULKAN_HPP_NOEXCEPT
+      {
+        return m_accelerationStructureKHR;
+      }
+
+      VULKAN_HPP_NAMESPACE::AccelerationStructureKHR const && operator*() const && VULKAN_HPP_NOEXCEPT
+      {
+        return std::move( m_accelerationStructureKHR );
+      }
+
+      operator VULKAN_HPP_NAMESPACE::AccelerationStructureKHR() const VULKAN_HPP_NOEXCEPT
+      {
+        return m_accelerationStructureKHR;
+      }
+
+      void clear() VULKAN_HPP_NOEXCEPT
+      {
+        if ( m_accelerationStructureKHR )
+        {
+          getDispatcher()->vkDestroyAccelerationStructureKHR( static_cast<VkDevice>( m_device ),
+                                                              static_cast<VkAccelerationStructureKHR>( m_accelerationStructureKHR ),
+                                                              reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
+        }
+        m_device                   = nullptr;
+        m_accelerationStructureKHR = nullptr;
+        m_allocator                = nullptr;
+        m_dispatcher               = nullptr;
+      }
+
+      VULKAN_HPP_NAMESPACE::AccelerationStructureKHR release()
+      {
+        m_device     = nullptr;
+        m_allocator  = nullptr;
+        m_dispatcher = nullptr;
+        return exchange( m_accelerationStructureKHR, nullptr );
+      }
+
+      VULKAN_HPP_NAMESPACE::Device getDevice() const
+      {
+        return m_device;
+      }
+
+      detail::DeviceDispatcher const * getDispatcher() const
+      {
+        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
+        return m_dispatcher;
+      }
+
+      void swap( AccelerationStructureKHR & rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        std::swap( m_device, rhs.m_device );
+        std::swap( m_accelerationStructureKHR, rhs.m_accelerationStructureKHR );
+        std::swap( m_allocator, rhs.m_allocator );
+        std::swap( m_dispatcher, rhs.m_dispatcher );
+      }
+
+    private:
+      VULKAN_HPP_NAMESPACE::Device                   m_device                   = {};
+      VULKAN_HPP_NAMESPACE::AccelerationStructureKHR m_accelerationStructureKHR = {};
+      AllocationCallbacks const *                    m_allocator                = {};
+      detail::DeviceDispatcher const *               m_dispatcher               = nullptr;
+    };
+
+    template <>
+    struct isVulkanRAIIHandleType<AccelerationStructureKHR>
+    {
+      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
+    };
+
+    // wrapper class for handle VkAccelerationStructureNV, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkAccelerationStructureNV.html
+    class AccelerationStructureNV
+    {
+    public:
+      using CType   = VkAccelerationStructureNV;
+      using CppType = VULKAN_HPP_NAMESPACE::AccelerationStructureNV;
+
+      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eAccelerationStructureNV;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eAccelerationStructureNV;
+
+    public:
+#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
+      AccelerationStructureNV( Device const &                            device,
+                               AccelerationStructureCreateInfoNV const & createInfo,
+                               Optional<AllocationCallbacks const>       allocator = nullptr )
+      {
+        *this = device.createAccelerationStructureNV( createInfo, allocator );
+      }
+#  endif
+
+      AccelerationStructureNV( Device const & device, VkAccelerationStructureNV accelerationStructure, Optional<AllocationCallbacks const> allocator = nullptr )
+        : m_device( device )
+        , m_accelerationStructureNV( accelerationStructure )
+        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
+        , m_dispatcher( device.getDispatcher() )
+      {
+      }
+
+      AccelerationStructureNV( std::nullptr_t ) {}
+
+      ~AccelerationStructureNV()
+      {
+        clear();
+      }
+
+      AccelerationStructureNV()                                  = delete;
+      AccelerationStructureNV( AccelerationStructureNV const & ) = delete;
+
+      AccelerationStructureNV( AccelerationStructureNV && rhs ) VULKAN_HPP_NOEXCEPT
+        : m_device( exchange( rhs.m_device, {} ) )
+        , m_accelerationStructureNV( exchange( rhs.m_accelerationStructureNV, {} ) )
+        , m_allocator( exchange( rhs.m_allocator, {} ) )
+        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
+      {
+      }
+
+      AccelerationStructureNV & operator=( AccelerationStructureNV const & ) = delete;
+
+      AccelerationStructureNV & operator=( AccelerationStructureNV && rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        if ( this != &rhs )
+        {
+          std::swap( m_device, rhs.m_device );
+          std::swap( m_accelerationStructureNV, rhs.m_accelerationStructureNV );
+          std::swap( m_allocator, rhs.m_allocator );
+          std::swap( m_dispatcher, rhs.m_dispatcher );
+        }
+        return *this;
+      }
+
+      VULKAN_HPP_NAMESPACE::AccelerationStructureNV const & operator*() const & VULKAN_HPP_NOEXCEPT
+      {
+        return m_accelerationStructureNV;
+      }
+
+      VULKAN_HPP_NAMESPACE::AccelerationStructureNV const && operator*() const && VULKAN_HPP_NOEXCEPT
+      {
+        return std::move( m_accelerationStructureNV );
+      }
+
+      operator VULKAN_HPP_NAMESPACE::AccelerationStructureNV() const VULKAN_HPP_NOEXCEPT
+      {
+        return m_accelerationStructureNV;
+      }
+
+      void clear() VULKAN_HPP_NOEXCEPT
+      {
+        if ( m_accelerationStructureNV )
+        {
+          getDispatcher()->vkDestroyAccelerationStructureNV( static_cast<VkDevice>( m_device ),
+                                                             static_cast<VkAccelerationStructureNV>( m_accelerationStructureNV ),
+                                                             reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
+        }
+        m_device                  = nullptr;
+        m_accelerationStructureNV = nullptr;
+        m_allocator               = nullptr;
+        m_dispatcher              = nullptr;
+      }
+
+      VULKAN_HPP_NAMESPACE::AccelerationStructureNV release()
+      {
+        m_device     = nullptr;
+        m_allocator  = nullptr;
+        m_dispatcher = nullptr;
+        return exchange( m_accelerationStructureNV, nullptr );
+      }
+
+      VULKAN_HPP_NAMESPACE::Device getDevice() const
+      {
+        return m_device;
+      }
+
+      detail::DeviceDispatcher const * getDispatcher() const
+      {
+        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
+        return m_dispatcher;
+      }
+
+      void swap( AccelerationStructureNV & rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        std::swap( m_device, rhs.m_device );
+        std::swap( m_accelerationStructureNV, rhs.m_accelerationStructureNV );
+        std::swap( m_allocator, rhs.m_allocator );
+        std::swap( m_dispatcher, rhs.m_dispatcher );
+      }
+
+      //=== VK_NV_ray_tracing ===
+
+      // wrapper function for command vkGetAccelerationStructureHandleNV, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetAccelerationStructureHandleNV.html
+      VULKAN_HPP_NODISCARD Result getHandle( size_t dataSize, void * pData ) const VULKAN_HPP_NOEXCEPT;
+
+      // wrapper function for command vkGetAccelerationStructureHandleNV, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetAccelerationStructureHandleNV.html
+      template <typename DataType>
+      VULKAN_HPP_NODISCARD typename ResultValueType<std::vector<DataType>>::type getHandle( size_t dataSize ) const;
+
+      // wrapper function for command vkGetAccelerationStructureHandleNV, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetAccelerationStructureHandleNV.html
+      template <typename DataType>
+      VULKAN_HPP_NODISCARD typename ResultValueType<DataType>::type getHandle() const;
+
+    private:
+      VULKAN_HPP_NAMESPACE::Device                  m_device                  = {};
+      VULKAN_HPP_NAMESPACE::AccelerationStructureNV m_accelerationStructureNV = {};
+      AllocationCallbacks const *                   m_allocator               = {};
+      detail::DeviceDispatcher const *              m_dispatcher              = nullptr;
+    };
+
+    template <>
+    struct isVulkanRAIIHandleType<AccelerationStructureNV>
+    {
+      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
+    };
+
+    // wrapper class for handle VkPerformanceConfigurationINTEL, see
+    // https://registry.khronos.org/vulkan/specs/latest/man/html/VkPerformanceConfigurationINTEL.html
+    class PerformanceConfigurationINTEL
+    {
+    public:
+      using CType   = VkPerformanceConfigurationINTEL;
+      using CppType = VULKAN_HPP_NAMESPACE::PerformanceConfigurationINTEL;
+
+      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::ePerformanceConfigurationINTEL;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eUnknown;
+
+    public:
+#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
+      PerformanceConfigurationINTEL( Device const & device, PerformanceConfigurationAcquireInfoINTEL const & acquireInfo )
+      {
+        *this = device.acquirePerformanceConfigurationINTEL( acquireInfo );
+      }
+#  endif
+
+      PerformanceConfigurationINTEL( Device const & device, VkPerformanceConfigurationINTEL configuration )
+        : m_device( device ), m_performanceConfigurationINTEL( configuration ), m_dispatcher( device.getDispatcher() )
+      {
+      }
+
+      PerformanceConfigurationINTEL( std::nullptr_t ) {}
+
+      ~PerformanceConfigurationINTEL()
+      {
+        clear();
+      }
+
+      PerformanceConfigurationINTEL()                                        = delete;
+      PerformanceConfigurationINTEL( PerformanceConfigurationINTEL const & ) = delete;
+
+      PerformanceConfigurationINTEL( PerformanceConfigurationINTEL && rhs ) VULKAN_HPP_NOEXCEPT
+        : m_device( exchange( rhs.m_device, {} ) )
+        , m_performanceConfigurationINTEL( exchange( rhs.m_performanceConfigurationINTEL, {} ) )
+        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
+      {
+      }
+
+      PerformanceConfigurationINTEL & operator=( PerformanceConfigurationINTEL const & ) = delete;
+
+      PerformanceConfigurationINTEL & operator=( PerformanceConfigurationINTEL && rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        if ( this != &rhs )
+        {
+          std::swap( m_device, rhs.m_device );
+          std::swap( m_performanceConfigurationINTEL, rhs.m_performanceConfigurationINTEL );
+          std::swap( m_dispatcher, rhs.m_dispatcher );
+        }
+        return *this;
+      }
+
+      VULKAN_HPP_NAMESPACE::PerformanceConfigurationINTEL const & operator*() const & VULKAN_HPP_NOEXCEPT
+      {
+        return m_performanceConfigurationINTEL;
+      }
+
+      VULKAN_HPP_NAMESPACE::PerformanceConfigurationINTEL const && operator*() const && VULKAN_HPP_NOEXCEPT
+      {
+        return std::move( m_performanceConfigurationINTEL );
+      }
+
+      operator VULKAN_HPP_NAMESPACE::PerformanceConfigurationINTEL() const VULKAN_HPP_NOEXCEPT
+      {
+        return m_performanceConfigurationINTEL;
+      }
+
+      void clear() VULKAN_HPP_NOEXCEPT
+      {
+        if ( m_performanceConfigurationINTEL )
+        {
+          getDispatcher()->vkReleasePerformanceConfigurationINTEL( static_cast<VkDevice>( m_device ),
+                                                                   static_cast<VkPerformanceConfigurationINTEL>( m_performanceConfigurationINTEL ) );
+        }
+        m_device                        = nullptr;
+        m_performanceConfigurationINTEL = nullptr;
+        m_dispatcher                    = nullptr;
+      }
+
+      VULKAN_HPP_NAMESPACE::PerformanceConfigurationINTEL release()
+      {
+        m_device     = nullptr;
+        m_dispatcher = nullptr;
+        return exchange( m_performanceConfigurationINTEL, nullptr );
+      }
+
+      VULKAN_HPP_NAMESPACE::Device getDevice() const
+      {
+        return m_device;
+      }
+
+      detail::DeviceDispatcher const * getDispatcher() const
+      {
+        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
+        return m_dispatcher;
+      }
+
+      void swap( PerformanceConfigurationINTEL & rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        std::swap( m_device, rhs.m_device );
+        std::swap( m_performanceConfigurationINTEL, rhs.m_performanceConfigurationINTEL );
+        std::swap( m_dispatcher, rhs.m_dispatcher );
+      }
+
+    private:
+      VULKAN_HPP_NAMESPACE::Device                        m_device                        = {};
+      VULKAN_HPP_NAMESPACE::PerformanceConfigurationINTEL m_performanceConfigurationINTEL = {};
+      detail::DeviceDispatcher const *                    m_dispatcher                    = nullptr;
+    };
+
+    template <>
+    struct isVulkanRAIIHandleType<PerformanceConfigurationINTEL>
+    {
+      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
+    };
+
+    // wrapper class for handle VkBufferCollectionFUCHSIA, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkBufferCollectionFUCHSIA.html
+#  if defined( VK_USE_PLATFORM_FUCHSIA )
+    class BufferCollectionFUCHSIA
+    {
+    public:
+      using CType   = VkBufferCollectionFUCHSIA;
+      using CppType = VULKAN_HPP_NAMESPACE::BufferCollectionFUCHSIA;
+
+      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eBufferCollectionFUCHSIA;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eBufferCollectionFUCHSIA;
+
+    public:
+#    if !defined( VULKAN_HPP_NO_EXCEPTIONS )
+      BufferCollectionFUCHSIA( Device const &                            device,
+                               BufferCollectionCreateInfoFUCHSIA const & createInfo,
+                               Optional<AllocationCallbacks const>       allocator = nullptr )
+      {
+        *this = device.createBufferCollectionFUCHSIA( createInfo, allocator );
+      }
+#    endif
+
+      BufferCollectionFUCHSIA( Device const & device, VkBufferCollectionFUCHSIA collection, Optional<AllocationCallbacks const> allocator = nullptr )
+        : m_device( device )
+        , m_bufferCollectionFUCHSIA( collection )
+        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
+        , m_dispatcher( device.getDispatcher() )
+      {
+      }
+
+      BufferCollectionFUCHSIA( std::nullptr_t ) {}
+
+      ~BufferCollectionFUCHSIA()
+      {
+        clear();
+      }
+
+      BufferCollectionFUCHSIA()                                  = delete;
+      BufferCollectionFUCHSIA( BufferCollectionFUCHSIA const & ) = delete;
+
+      BufferCollectionFUCHSIA( BufferCollectionFUCHSIA && rhs ) VULKAN_HPP_NOEXCEPT
+        : m_device( exchange( rhs.m_device, {} ) )
+        , m_bufferCollectionFUCHSIA( exchange( rhs.m_bufferCollectionFUCHSIA, {} ) )
+        , m_allocator( exchange( rhs.m_allocator, {} ) )
+        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
+      {
+      }
+
+      BufferCollectionFUCHSIA & operator=( BufferCollectionFUCHSIA const & ) = delete;
+
+      BufferCollectionFUCHSIA & operator=( BufferCollectionFUCHSIA && rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        if ( this != &rhs )
+        {
+          std::swap( m_device, rhs.m_device );
+          std::swap( m_bufferCollectionFUCHSIA, rhs.m_bufferCollectionFUCHSIA );
+          std::swap( m_allocator, rhs.m_allocator );
+          std::swap( m_dispatcher, rhs.m_dispatcher );
+        }
+        return *this;
+      }
+
+      VULKAN_HPP_NAMESPACE::BufferCollectionFUCHSIA const & operator*() const & VULKAN_HPP_NOEXCEPT
+      {
+        return m_bufferCollectionFUCHSIA;
+      }
+
+      VULKAN_HPP_NAMESPACE::BufferCollectionFUCHSIA const && operator*() const && VULKAN_HPP_NOEXCEPT
+      {
+        return std::move( m_bufferCollectionFUCHSIA );
+      }
+
+      operator VULKAN_HPP_NAMESPACE::BufferCollectionFUCHSIA() const VULKAN_HPP_NOEXCEPT
+      {
+        return m_bufferCollectionFUCHSIA;
+      }
+
+      void clear() VULKAN_HPP_NOEXCEPT
+      {
+        if ( m_bufferCollectionFUCHSIA )
+        {
+          getDispatcher()->vkDestroyBufferCollectionFUCHSIA( static_cast<VkDevice>( m_device ),
+                                                             static_cast<VkBufferCollectionFUCHSIA>( m_bufferCollectionFUCHSIA ),
+                                                             reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
+        }
+        m_device                  = nullptr;
+        m_bufferCollectionFUCHSIA = nullptr;
+        m_allocator               = nullptr;
+        m_dispatcher              = nullptr;
+      }
+
+      VULKAN_HPP_NAMESPACE::BufferCollectionFUCHSIA release()
+      {
+        m_device     = nullptr;
+        m_allocator  = nullptr;
+        m_dispatcher = nullptr;
+        return exchange( m_bufferCollectionFUCHSIA, nullptr );
+      }
+
+      VULKAN_HPP_NAMESPACE::Device getDevice() const
+      {
+        return m_device;
+      }
+
+      detail::DeviceDispatcher const * getDispatcher() const
+      {
+        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
+        return m_dispatcher;
+      }
+
+      void swap( BufferCollectionFUCHSIA & rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        std::swap( m_device, rhs.m_device );
+        std::swap( m_bufferCollectionFUCHSIA, rhs.m_bufferCollectionFUCHSIA );
+        std::swap( m_allocator, rhs.m_allocator );
+        std::swap( m_dispatcher, rhs.m_dispatcher );
+      }
+
+      //=== VK_FUCHSIA_buffer_collection ===
+
+      // wrapper function for command vkSetBufferCollectionImageConstraintsFUCHSIA, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkSetBufferCollectionImageConstraintsFUCHSIA.html
+      typename ResultValueType<void>::type setImageConstraints( ImageConstraintsInfoFUCHSIA const & imageConstraintsInfo ) const;
+
+      // wrapper function for command vkSetBufferCollectionBufferConstraintsFUCHSIA, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkSetBufferCollectionBufferConstraintsFUCHSIA.html
+      typename ResultValueType<void>::type setBufferConstraints( BufferConstraintsInfoFUCHSIA const & bufferConstraintsInfo ) const;
+
+      // wrapper function for command vkGetBufferCollectionPropertiesFUCHSIA, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetBufferCollectionPropertiesFUCHSIA.html
+      VULKAN_HPP_NODISCARD typename ResultValueType<BufferCollectionPropertiesFUCHSIA>::type getProperties() const;
+
+    private:
+      VULKAN_HPP_NAMESPACE::Device                  m_device                  = {};
+      VULKAN_HPP_NAMESPACE::BufferCollectionFUCHSIA m_bufferCollectionFUCHSIA = {};
+      AllocationCallbacks const *                   m_allocator               = {};
+      detail::DeviceDispatcher const *              m_dispatcher              = nullptr;
+    };
+
+    template <>
+    struct isVulkanRAIIHandleType<BufferCollectionFUCHSIA>
+    {
+      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
+    };
+
+#  endif /*VK_USE_PLATFORM_FUCHSIA*/
+
+    // wrapper class for handle VkPrivateDataSlot, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkPrivateDataSlot.html
+    class PrivateDataSlot
+    {
+    public:
+      using CType   = VkPrivateDataSlot;
+      using CppType = VULKAN_HPP_NAMESPACE::PrivateDataSlot;
+
+      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::ePrivateDataSlot;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eUnknown;
+
+    public:
+#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
+      PrivateDataSlot( Device const & device, PrivateDataSlotCreateInfo const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
+      {
+        *this = device.createPrivateDataSlot( createInfo, allocator );
+      }
+#  endif
+
+      PrivateDataSlot( Device const & device, VkPrivateDataSlot privateDataSlot, Optional<AllocationCallbacks const> allocator = nullptr )
+        : m_device( device )
+        , m_privateDataSlot( privateDataSlot )
+        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
+        , m_dispatcher( device.getDispatcher() )
+      {
+      }
+
+      PrivateDataSlot( std::nullptr_t ) {}
+
+      ~PrivateDataSlot()
+      {
+        clear();
+      }
+
+      PrivateDataSlot()                          = delete;
+      PrivateDataSlot( PrivateDataSlot const & ) = delete;
+
+      PrivateDataSlot( PrivateDataSlot && rhs ) VULKAN_HPP_NOEXCEPT
+        : m_device( exchange( rhs.m_device, {} ) )
+        , m_privateDataSlot( exchange( rhs.m_privateDataSlot, {} ) )
+        , m_allocator( exchange( rhs.m_allocator, {} ) )
+        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
+      {
+      }
+
+      PrivateDataSlot & operator=( PrivateDataSlot const & ) = delete;
+
+      PrivateDataSlot & operator=( PrivateDataSlot && rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        if ( this != &rhs )
+        {
+          std::swap( m_device, rhs.m_device );
+          std::swap( m_privateDataSlot, rhs.m_privateDataSlot );
+          std::swap( m_allocator, rhs.m_allocator );
+          std::swap( m_dispatcher, rhs.m_dispatcher );
+        }
+        return *this;
+      }
+
+      VULKAN_HPP_NAMESPACE::PrivateDataSlot const & operator*() const & VULKAN_HPP_NOEXCEPT
+      {
+        return m_privateDataSlot;
+      }
+
+      VULKAN_HPP_NAMESPACE::PrivateDataSlot const && operator*() const && VULKAN_HPP_NOEXCEPT
+      {
+        return std::move( m_privateDataSlot );
+      }
+
+      operator VULKAN_HPP_NAMESPACE::PrivateDataSlot() const VULKAN_HPP_NOEXCEPT
+      {
+        return m_privateDataSlot;
+      }
+
+      void clear() VULKAN_HPP_NOEXCEPT
+      {
+        if ( m_privateDataSlot )
+        {
+          getDispatcher()->vkDestroyPrivateDataSlot( static_cast<VkDevice>( m_device ),
+                                                     static_cast<VkPrivateDataSlot>( m_privateDataSlot ),
+                                                     reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
+        }
+        m_device          = nullptr;
+        m_privateDataSlot = nullptr;
+        m_allocator       = nullptr;
+        m_dispatcher      = nullptr;
+      }
+
+      VULKAN_HPP_NAMESPACE::PrivateDataSlot release()
+      {
+        m_device     = nullptr;
+        m_allocator  = nullptr;
+        m_dispatcher = nullptr;
+        return exchange( m_privateDataSlot, nullptr );
+      }
+
+      VULKAN_HPP_NAMESPACE::Device getDevice() const
+      {
+        return m_device;
+      }
+
+      detail::DeviceDispatcher const * getDispatcher() const
+      {
+        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
+        return m_dispatcher;
+      }
+
+      void swap( PrivateDataSlot & rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        std::swap( m_device, rhs.m_device );
+        std::swap( m_privateDataSlot, rhs.m_privateDataSlot );
+        std::swap( m_allocator, rhs.m_allocator );
+        std::swap( m_dispatcher, rhs.m_dispatcher );
+      }
+
+    private:
+      VULKAN_HPP_NAMESPACE::Device          m_device          = {};
+      VULKAN_HPP_NAMESPACE::PrivateDataSlot m_privateDataSlot = {};
+      AllocationCallbacks const *           m_allocator       = {};
+      detail::DeviceDispatcher const *      m_dispatcher      = nullptr;
+    };
+
+    template <>
+    struct isVulkanRAIIHandleType<PrivateDataSlot>
+    {
+      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
+    };
+
+    // wrapper class for handle VkCuModuleNVX, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkCuModuleNVX.html
+    class CuModuleNVX
+    {
+    public:
+      using CType   = VkCuModuleNVX;
+      using CppType = VULKAN_HPP_NAMESPACE::CuModuleNVX;
+
+      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eCuModuleNVX;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eCuModuleNVX;
+
+    public:
+#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
+      CuModuleNVX( Device const & device, CuModuleCreateInfoNVX const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
+      {
+        *this = device.createCuModuleNVX( createInfo, allocator );
+      }
+#  endif
+
+      CuModuleNVX( Device const & device, VkCuModuleNVX module, Optional<AllocationCallbacks const> allocator = nullptr )
+        : m_device( device )
+        , m_cuModuleNVX( module )
+        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
+        , m_dispatcher( device.getDispatcher() )
+      {
+      }
+
+      CuModuleNVX( std::nullptr_t ) {}
+
+      ~CuModuleNVX()
+      {
+        clear();
+      }
+
+      CuModuleNVX()                      = delete;
+      CuModuleNVX( CuModuleNVX const & ) = delete;
+
+      CuModuleNVX( CuModuleNVX && rhs ) VULKAN_HPP_NOEXCEPT
+        : m_device( exchange( rhs.m_device, {} ) )
+        , m_cuModuleNVX( exchange( rhs.m_cuModuleNVX, {} ) )
+        , m_allocator( exchange( rhs.m_allocator, {} ) )
+        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
+      {
+      }
+
+      CuModuleNVX & operator=( CuModuleNVX const & ) = delete;
+
+      CuModuleNVX & operator=( CuModuleNVX && rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        if ( this != &rhs )
+        {
+          std::swap( m_device, rhs.m_device );
+          std::swap( m_cuModuleNVX, rhs.m_cuModuleNVX );
+          std::swap( m_allocator, rhs.m_allocator );
+          std::swap( m_dispatcher, rhs.m_dispatcher );
+        }
+        return *this;
+      }
+
+      VULKAN_HPP_NAMESPACE::CuModuleNVX const & operator*() const & VULKAN_HPP_NOEXCEPT
+      {
+        return m_cuModuleNVX;
+      }
+
+      VULKAN_HPP_NAMESPACE::CuModuleNVX const && operator*() const && VULKAN_HPP_NOEXCEPT
+      {
+        return std::move( m_cuModuleNVX );
+      }
+
+      operator VULKAN_HPP_NAMESPACE::CuModuleNVX() const VULKAN_HPP_NOEXCEPT
+      {
+        return m_cuModuleNVX;
+      }
+
+      void clear() VULKAN_HPP_NOEXCEPT
+      {
+        if ( m_cuModuleNVX )
+        {
+          getDispatcher()->vkDestroyCuModuleNVX(
+            static_cast<VkDevice>( m_device ), static_cast<VkCuModuleNVX>( m_cuModuleNVX ), reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
+        }
+        m_device      = nullptr;
+        m_cuModuleNVX = nullptr;
+        m_allocator   = nullptr;
+        m_dispatcher  = nullptr;
+      }
+
+      VULKAN_HPP_NAMESPACE::CuModuleNVX release()
+      {
+        m_device     = nullptr;
+        m_allocator  = nullptr;
+        m_dispatcher = nullptr;
+        return exchange( m_cuModuleNVX, nullptr );
+      }
+
+      VULKAN_HPP_NAMESPACE::Device getDevice() const
+      {
+        return m_device;
+      }
+
+      detail::DeviceDispatcher const * getDispatcher() const
+      {
+        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
+        return m_dispatcher;
+      }
+
+      void swap( CuModuleNVX & rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        std::swap( m_device, rhs.m_device );
+        std::swap( m_cuModuleNVX, rhs.m_cuModuleNVX );
+        std::swap( m_allocator, rhs.m_allocator );
+        std::swap( m_dispatcher, rhs.m_dispatcher );
+      }
+
+    private:
+      VULKAN_HPP_NAMESPACE::Device      m_device      = {};
+      VULKAN_HPP_NAMESPACE::CuModuleNVX m_cuModuleNVX = {};
+      AllocationCallbacks const *       m_allocator   = {};
+      detail::DeviceDispatcher const *  m_dispatcher  = nullptr;
+    };
+
+    template <>
+    struct isVulkanRAIIHandleType<CuModuleNVX>
+    {
+      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
+    };
+
+    // wrapper class for handle VkCuFunctionNVX, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkCuFunctionNVX.html
+    class CuFunctionNVX
+    {
+    public:
+      using CType   = VkCuFunctionNVX;
+      using CppType = VULKAN_HPP_NAMESPACE::CuFunctionNVX;
+
+      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eCuFunctionNVX;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eCuFunctionNVX;
+
+    public:
+#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
+      CuFunctionNVX( Device const & device, CuFunctionCreateInfoNVX const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
+      {
+        *this = device.createCuFunctionNVX( createInfo, allocator );
+      }
+#  endif
+
+      CuFunctionNVX( Device const & device, VkCuFunctionNVX function, Optional<AllocationCallbacks const> allocator = nullptr )
+        : m_device( device )
+        , m_cuFunctionNVX( function )
+        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
+        , m_dispatcher( device.getDispatcher() )
+      {
+      }
+
+      CuFunctionNVX( std::nullptr_t ) {}
+
+      ~CuFunctionNVX()
+      {
+        clear();
+      }
+
+      CuFunctionNVX()                        = delete;
+      CuFunctionNVX( CuFunctionNVX const & ) = delete;
+
+      CuFunctionNVX( CuFunctionNVX && rhs ) VULKAN_HPP_NOEXCEPT
+        : m_device( exchange( rhs.m_device, {} ) )
+        , m_cuFunctionNVX( exchange( rhs.m_cuFunctionNVX, {} ) )
+        , m_allocator( exchange( rhs.m_allocator, {} ) )
+        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
+      {
+      }
+
+      CuFunctionNVX & operator=( CuFunctionNVX const & ) = delete;
+
+      CuFunctionNVX & operator=( CuFunctionNVX && rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        if ( this != &rhs )
+        {
+          std::swap( m_device, rhs.m_device );
+          std::swap( m_cuFunctionNVX, rhs.m_cuFunctionNVX );
+          std::swap( m_allocator, rhs.m_allocator );
+          std::swap( m_dispatcher, rhs.m_dispatcher );
+        }
+        return *this;
+      }
+
+      VULKAN_HPP_NAMESPACE::CuFunctionNVX const & operator*() const & VULKAN_HPP_NOEXCEPT
+      {
+        return m_cuFunctionNVX;
+      }
+
+      VULKAN_HPP_NAMESPACE::CuFunctionNVX const && operator*() const && VULKAN_HPP_NOEXCEPT
+      {
+        return std::move( m_cuFunctionNVX );
+      }
+
+      operator VULKAN_HPP_NAMESPACE::CuFunctionNVX() const VULKAN_HPP_NOEXCEPT
+      {
+        return m_cuFunctionNVX;
+      }
+
+      void clear() VULKAN_HPP_NOEXCEPT
+      {
+        if ( m_cuFunctionNVX )
+        {
+          getDispatcher()->vkDestroyCuFunctionNVX( static_cast<VkDevice>( m_device ),
+                                                   static_cast<VkCuFunctionNVX>( m_cuFunctionNVX ),
+                                                   reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
+        }
+        m_device        = nullptr;
+        m_cuFunctionNVX = nullptr;
+        m_allocator     = nullptr;
+        m_dispatcher    = nullptr;
+      }
+
+      VULKAN_HPP_NAMESPACE::CuFunctionNVX release()
+      {
+        m_device     = nullptr;
+        m_allocator  = nullptr;
+        m_dispatcher = nullptr;
+        return exchange( m_cuFunctionNVX, nullptr );
+      }
+
+      VULKAN_HPP_NAMESPACE::Device getDevice() const
+      {
+        return m_device;
+      }
+
+      detail::DeviceDispatcher const * getDispatcher() const
+      {
+        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
+        return m_dispatcher;
+      }
+
+      void swap( CuFunctionNVX & rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        std::swap( m_device, rhs.m_device );
+        std::swap( m_cuFunctionNVX, rhs.m_cuFunctionNVX );
+        std::swap( m_allocator, rhs.m_allocator );
+        std::swap( m_dispatcher, rhs.m_dispatcher );
+      }
+
+    private:
+      VULKAN_HPP_NAMESPACE::Device        m_device        = {};
+      VULKAN_HPP_NAMESPACE::CuFunctionNVX m_cuFunctionNVX = {};
+      AllocationCallbacks const *         m_allocator     = {};
+      detail::DeviceDispatcher const *    m_dispatcher    = nullptr;
+    };
+
+    template <>
+    struct isVulkanRAIIHandleType<CuFunctionNVX>
+    {
+      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
+    };
+
+    // wrapper class for handle VkOpticalFlowSessionNV, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkOpticalFlowSessionNV.html
+    class OpticalFlowSessionNV
+    {
+    public:
+      using CType   = VkOpticalFlowSessionNV;
+      using CppType = VULKAN_HPP_NAMESPACE::OpticalFlowSessionNV;
+
+      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eOpticalFlowSessionNV;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eUnknown;
+
+    public:
+#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
+      OpticalFlowSessionNV( Device const & device, OpticalFlowSessionCreateInfoNV const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
+      {
+        *this = device.createOpticalFlowSessionNV( createInfo, allocator );
+      }
+#  endif
+
+      OpticalFlowSessionNV( Device const & device, VkOpticalFlowSessionNV session, Optional<AllocationCallbacks const> allocator = nullptr )
+        : m_device( device )
+        , m_opticalFlowSessionNV( session )
+        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
+        , m_dispatcher( device.getDispatcher() )
+      {
+      }
+
+      OpticalFlowSessionNV( std::nullptr_t ) {}
+
+      ~OpticalFlowSessionNV()
+      {
+        clear();
+      }
+
+      OpticalFlowSessionNV()                               = delete;
+      OpticalFlowSessionNV( OpticalFlowSessionNV const & ) = delete;
+
+      OpticalFlowSessionNV( OpticalFlowSessionNV && rhs ) VULKAN_HPP_NOEXCEPT
+        : m_device( exchange( rhs.m_device, {} ) )
+        , m_opticalFlowSessionNV( exchange( rhs.m_opticalFlowSessionNV, {} ) )
+        , m_allocator( exchange( rhs.m_allocator, {} ) )
+        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
+      {
+      }
+
+      OpticalFlowSessionNV & operator=( OpticalFlowSessionNV const & ) = delete;
+
+      OpticalFlowSessionNV & operator=( OpticalFlowSessionNV && rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        if ( this != &rhs )
+        {
+          std::swap( m_device, rhs.m_device );
+          std::swap( m_opticalFlowSessionNV, rhs.m_opticalFlowSessionNV );
+          std::swap( m_allocator, rhs.m_allocator );
+          std::swap( m_dispatcher, rhs.m_dispatcher );
+        }
+        return *this;
+      }
+
+      VULKAN_HPP_NAMESPACE::OpticalFlowSessionNV const & operator*() const & VULKAN_HPP_NOEXCEPT
+      {
+        return m_opticalFlowSessionNV;
+      }
+
+      VULKAN_HPP_NAMESPACE::OpticalFlowSessionNV const && operator*() const && VULKAN_HPP_NOEXCEPT
+      {
+        return std::move( m_opticalFlowSessionNV );
+      }
+
+      operator VULKAN_HPP_NAMESPACE::OpticalFlowSessionNV() const VULKAN_HPP_NOEXCEPT
+      {
+        return m_opticalFlowSessionNV;
+      }
+
+      void clear() VULKAN_HPP_NOEXCEPT
+      {
+        if ( m_opticalFlowSessionNV )
+        {
+          getDispatcher()->vkDestroyOpticalFlowSessionNV( static_cast<VkDevice>( m_device ),
+                                                          static_cast<VkOpticalFlowSessionNV>( m_opticalFlowSessionNV ),
+                                                          reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
+        }
+        m_device               = nullptr;
+        m_opticalFlowSessionNV = nullptr;
+        m_allocator            = nullptr;
+        m_dispatcher           = nullptr;
+      }
+
+      VULKAN_HPP_NAMESPACE::OpticalFlowSessionNV release()
+      {
+        m_device     = nullptr;
+        m_allocator  = nullptr;
+        m_dispatcher = nullptr;
+        return exchange( m_opticalFlowSessionNV, nullptr );
+      }
+
+      VULKAN_HPP_NAMESPACE::Device getDevice() const
+      {
+        return m_device;
+      }
+
+      detail::DeviceDispatcher const * getDispatcher() const
+      {
+        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
+        return m_dispatcher;
+      }
+
+      void swap( OpticalFlowSessionNV & rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        std::swap( m_device, rhs.m_device );
+        std::swap( m_opticalFlowSessionNV, rhs.m_opticalFlowSessionNV );
+        std::swap( m_allocator, rhs.m_allocator );
+        std::swap( m_dispatcher, rhs.m_dispatcher );
+      }
+
+      //=== VK_NV_optical_flow ===
+
+      // wrapper function for command vkBindOpticalFlowSessionImageNV, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkBindOpticalFlowSessionImageNV.html
+      typename ResultValueType<void>::type
+        bindImage( OpticalFlowSessionBindingPointNV bindingPoint, VULKAN_HPP_NAMESPACE::ImageView view, ImageLayout layout ) const;
+
+    private:
+      VULKAN_HPP_NAMESPACE::Device               m_device               = {};
+      VULKAN_HPP_NAMESPACE::OpticalFlowSessionNV m_opticalFlowSessionNV = {};
+      AllocationCallbacks const *                m_allocator            = {};
+      detail::DeviceDispatcher const *           m_dispatcher           = nullptr;
+    };
+
+    template <>
+    struct isVulkanRAIIHandleType<OpticalFlowSessionNV>
+    {
+      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
+    };
+
+    // wrapper class for handle VkMicromapEXT, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkMicromapEXT.html
+    class MicromapEXT
+    {
+    public:
+      using CType   = VkMicromapEXT;
+      using CppType = VULKAN_HPP_NAMESPACE::MicromapEXT;
+
+      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eMicromapEXT;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eUnknown;
+
+    public:
+#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
+      MicromapEXT( Device const & device, MicromapCreateInfoEXT const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
+      {
+        *this = device.createMicromapEXT( createInfo, allocator );
+      }
+#  endif
+
+      MicromapEXT( Device const & device, VkMicromapEXT micromap, Optional<AllocationCallbacks const> allocator = nullptr )
+        : m_device( device )
+        , m_micromapEXT( micromap )
+        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
+        , m_dispatcher( device.getDispatcher() )
+      {
+      }
+
+      MicromapEXT( std::nullptr_t ) {}
+
+      ~MicromapEXT()
+      {
+        clear();
+      }
+
+      MicromapEXT()                      = delete;
+      MicromapEXT( MicromapEXT const & ) = delete;
+
+      MicromapEXT( MicromapEXT && rhs ) VULKAN_HPP_NOEXCEPT
+        : m_device( exchange( rhs.m_device, {} ) )
+        , m_micromapEXT( exchange( rhs.m_micromapEXT, {} ) )
+        , m_allocator( exchange( rhs.m_allocator, {} ) )
+        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
+      {
+      }
+
+      MicromapEXT & operator=( MicromapEXT const & ) = delete;
+
+      MicromapEXT & operator=( MicromapEXT && rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        if ( this != &rhs )
+        {
+          std::swap( m_device, rhs.m_device );
+          std::swap( m_micromapEXT, rhs.m_micromapEXT );
+          std::swap( m_allocator, rhs.m_allocator );
+          std::swap( m_dispatcher, rhs.m_dispatcher );
+        }
+        return *this;
+      }
+
+      VULKAN_HPP_NAMESPACE::MicromapEXT const & operator*() const & VULKAN_HPP_NOEXCEPT
+      {
+        return m_micromapEXT;
+      }
+
+      VULKAN_HPP_NAMESPACE::MicromapEXT const && operator*() const && VULKAN_HPP_NOEXCEPT
+      {
+        return std::move( m_micromapEXT );
+      }
+
+      operator VULKAN_HPP_NAMESPACE::MicromapEXT() const VULKAN_HPP_NOEXCEPT
+      {
+        return m_micromapEXT;
+      }
+
+      void clear() VULKAN_HPP_NOEXCEPT
+      {
+        if ( m_micromapEXT )
+        {
+          getDispatcher()->vkDestroyMicromapEXT(
+            static_cast<VkDevice>( m_device ), static_cast<VkMicromapEXT>( m_micromapEXT ), reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
+        }
+        m_device      = nullptr;
+        m_micromapEXT = nullptr;
+        m_allocator   = nullptr;
+        m_dispatcher  = nullptr;
+      }
+
+      VULKAN_HPP_NAMESPACE::MicromapEXT release()
+      {
+        m_device     = nullptr;
+        m_allocator  = nullptr;
+        m_dispatcher = nullptr;
+        return exchange( m_micromapEXT, nullptr );
+      }
+
+      VULKAN_HPP_NAMESPACE::Device getDevice() const
+      {
+        return m_device;
+      }
+
+      detail::DeviceDispatcher const * getDispatcher() const
+      {
+        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
+        return m_dispatcher;
+      }
+
+      void swap( MicromapEXT & rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        std::swap( m_device, rhs.m_device );
+        std::swap( m_micromapEXT, rhs.m_micromapEXT );
+        std::swap( m_allocator, rhs.m_allocator );
+        std::swap( m_dispatcher, rhs.m_dispatcher );
+      }
+
+    private:
+      VULKAN_HPP_NAMESPACE::Device      m_device      = {};
+      VULKAN_HPP_NAMESPACE::MicromapEXT m_micromapEXT = {};
+      AllocationCallbacks const *       m_allocator   = {};
+      detail::DeviceDispatcher const *  m_dispatcher  = nullptr;
+    };
+
+    template <>
+    struct isVulkanRAIIHandleType<MicromapEXT>
     {
       static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
     };
@@ -14493,6 +13717,388 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
       }
     };
 
+    // wrapper class for handle VkTensorARM, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkTensorARM.html
+    class TensorARM
+    {
+    public:
+      using CType   = VkTensorARM;
+      using CppType = VULKAN_HPP_NAMESPACE::TensorARM;
+
+      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eTensorARM;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eUnknown;
+
+    public:
+#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
+      TensorARM( Device const & device, TensorCreateInfoARM const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
+      {
+        *this = device.createTensorARM( createInfo, allocator );
+      }
+#  endif
+
+      TensorARM( Device const & device, VkTensorARM tensor, Optional<AllocationCallbacks const> allocator = nullptr )
+        : m_device( device )
+        , m_tensorARM( tensor )
+        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
+        , m_dispatcher( device.getDispatcher() )
+      {
+      }
+
+      TensorARM( std::nullptr_t ) {}
+
+      ~TensorARM()
+      {
+        clear();
+      }
+
+      TensorARM()                    = delete;
+      TensorARM( TensorARM const & ) = delete;
+
+      TensorARM( TensorARM && rhs ) VULKAN_HPP_NOEXCEPT
+        : m_device( exchange( rhs.m_device, {} ) )
+        , m_tensorARM( exchange( rhs.m_tensorARM, {} ) )
+        , m_allocator( exchange( rhs.m_allocator, {} ) )
+        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
+      {
+      }
+
+      TensorARM & operator=( TensorARM const & ) = delete;
+
+      TensorARM & operator=( TensorARM && rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        if ( this != &rhs )
+        {
+          std::swap( m_device, rhs.m_device );
+          std::swap( m_tensorARM, rhs.m_tensorARM );
+          std::swap( m_allocator, rhs.m_allocator );
+          std::swap( m_dispatcher, rhs.m_dispatcher );
+        }
+        return *this;
+      }
+
+      VULKAN_HPP_NAMESPACE::TensorARM const & operator*() const & VULKAN_HPP_NOEXCEPT
+      {
+        return m_tensorARM;
+      }
+
+      VULKAN_HPP_NAMESPACE::TensorARM const && operator*() const && VULKAN_HPP_NOEXCEPT
+      {
+        return std::move( m_tensorARM );
+      }
+
+      operator VULKAN_HPP_NAMESPACE::TensorARM() const VULKAN_HPP_NOEXCEPT
+      {
+        return m_tensorARM;
+      }
+
+      void clear() VULKAN_HPP_NOEXCEPT
+      {
+        if ( m_tensorARM )
+        {
+          getDispatcher()->vkDestroyTensorARM(
+            static_cast<VkDevice>( m_device ), static_cast<VkTensorARM>( m_tensorARM ), reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
+        }
+        m_device     = nullptr;
+        m_tensorARM  = nullptr;
+        m_allocator  = nullptr;
+        m_dispatcher = nullptr;
+      }
+
+      VULKAN_HPP_NAMESPACE::TensorARM release()
+      {
+        m_device     = nullptr;
+        m_allocator  = nullptr;
+        m_dispatcher = nullptr;
+        return exchange( m_tensorARM, nullptr );
+      }
+
+      VULKAN_HPP_NAMESPACE::Device getDevice() const
+      {
+        return m_device;
+      }
+
+      detail::DeviceDispatcher const * getDispatcher() const
+      {
+        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
+        return m_dispatcher;
+      }
+
+      void swap( TensorARM & rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        std::swap( m_device, rhs.m_device );
+        std::swap( m_tensorARM, rhs.m_tensorARM );
+        std::swap( m_allocator, rhs.m_allocator );
+        std::swap( m_dispatcher, rhs.m_dispatcher );
+      }
+
+    private:
+      VULKAN_HPP_NAMESPACE::Device     m_device     = {};
+      VULKAN_HPP_NAMESPACE::TensorARM  m_tensorARM  = {};
+      AllocationCallbacks const *      m_allocator  = {};
+      detail::DeviceDispatcher const * m_dispatcher = nullptr;
+    };
+
+    template <>
+    struct isVulkanRAIIHandleType<TensorARM>
+    {
+      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
+    };
+
+    // wrapper class for handle VkTensorViewARM, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkTensorViewARM.html
+    class TensorViewARM
+    {
+    public:
+      using CType   = VkTensorViewARM;
+      using CppType = VULKAN_HPP_NAMESPACE::TensorViewARM;
+
+      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eTensorViewARM;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eUnknown;
+
+    public:
+#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
+      TensorViewARM( Device const & device, TensorViewCreateInfoARM const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
+      {
+        *this = device.createTensorViewARM( createInfo, allocator );
+      }
+#  endif
+
+      TensorViewARM( Device const & device, VkTensorViewARM tensorView, Optional<AllocationCallbacks const> allocator = nullptr )
+        : m_device( device )
+        , m_tensorViewARM( tensorView )
+        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
+        , m_dispatcher( device.getDispatcher() )
+      {
+      }
+
+      TensorViewARM( std::nullptr_t ) {}
+
+      ~TensorViewARM()
+      {
+        clear();
+      }
+
+      TensorViewARM()                        = delete;
+      TensorViewARM( TensorViewARM const & ) = delete;
+
+      TensorViewARM( TensorViewARM && rhs ) VULKAN_HPP_NOEXCEPT
+        : m_device( exchange( rhs.m_device, {} ) )
+        , m_tensorViewARM( exchange( rhs.m_tensorViewARM, {} ) )
+        , m_allocator( exchange( rhs.m_allocator, {} ) )
+        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
+      {
+      }
+
+      TensorViewARM & operator=( TensorViewARM const & ) = delete;
+
+      TensorViewARM & operator=( TensorViewARM && rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        if ( this != &rhs )
+        {
+          std::swap( m_device, rhs.m_device );
+          std::swap( m_tensorViewARM, rhs.m_tensorViewARM );
+          std::swap( m_allocator, rhs.m_allocator );
+          std::swap( m_dispatcher, rhs.m_dispatcher );
+        }
+        return *this;
+      }
+
+      VULKAN_HPP_NAMESPACE::TensorViewARM const & operator*() const & VULKAN_HPP_NOEXCEPT
+      {
+        return m_tensorViewARM;
+      }
+
+      VULKAN_HPP_NAMESPACE::TensorViewARM const && operator*() const && VULKAN_HPP_NOEXCEPT
+      {
+        return std::move( m_tensorViewARM );
+      }
+
+      operator VULKAN_HPP_NAMESPACE::TensorViewARM() const VULKAN_HPP_NOEXCEPT
+      {
+        return m_tensorViewARM;
+      }
+
+      void clear() VULKAN_HPP_NOEXCEPT
+      {
+        if ( m_tensorViewARM )
+        {
+          getDispatcher()->vkDestroyTensorViewARM( static_cast<VkDevice>( m_device ),
+                                                   static_cast<VkTensorViewARM>( m_tensorViewARM ),
+                                                   reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
+        }
+        m_device        = nullptr;
+        m_tensorViewARM = nullptr;
+        m_allocator     = nullptr;
+        m_dispatcher    = nullptr;
+      }
+
+      VULKAN_HPP_NAMESPACE::TensorViewARM release()
+      {
+        m_device     = nullptr;
+        m_allocator  = nullptr;
+        m_dispatcher = nullptr;
+        return exchange( m_tensorViewARM, nullptr );
+      }
+
+      VULKAN_HPP_NAMESPACE::Device getDevice() const
+      {
+        return m_device;
+      }
+
+      detail::DeviceDispatcher const * getDispatcher() const
+      {
+        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
+        return m_dispatcher;
+      }
+
+      void swap( TensorViewARM & rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        std::swap( m_device, rhs.m_device );
+        std::swap( m_tensorViewARM, rhs.m_tensorViewARM );
+        std::swap( m_allocator, rhs.m_allocator );
+        std::swap( m_dispatcher, rhs.m_dispatcher );
+      }
+
+    private:
+      VULKAN_HPP_NAMESPACE::Device        m_device        = {};
+      VULKAN_HPP_NAMESPACE::TensorViewARM m_tensorViewARM = {};
+      AllocationCallbacks const *         m_allocator     = {};
+      detail::DeviceDispatcher const *    m_dispatcher    = nullptr;
+    };
+
+    template <>
+    struct isVulkanRAIIHandleType<TensorViewARM>
+    {
+      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
+    };
+
+    // wrapper class for handle VkDataGraphPipelineSessionARM, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkDataGraphPipelineSessionARM.html
+    class DataGraphPipelineSessionARM
+    {
+    public:
+      using CType   = VkDataGraphPipelineSessionARM;
+      using CppType = VULKAN_HPP_NAMESPACE::DataGraphPipelineSessionARM;
+
+      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eDataGraphPipelineSessionARM;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eUnknown;
+
+    public:
+#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
+      DataGraphPipelineSessionARM( Device const &                                device,
+                                   DataGraphPipelineSessionCreateInfoARM const & createInfo,
+                                   Optional<AllocationCallbacks const>           allocator = nullptr )
+      {
+        *this = device.createDataGraphPipelineSessionARM( createInfo, allocator );
+      }
+#  endif
+
+      DataGraphPipelineSessionARM( Device const & device, VkDataGraphPipelineSessionARM session, Optional<AllocationCallbacks const> allocator = nullptr )
+        : m_device( device )
+        , m_dataGraphPipelineSessionARM( session )
+        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
+        , m_dispatcher( device.getDispatcher() )
+      {
+      }
+
+      DataGraphPipelineSessionARM( std::nullptr_t ) {}
+
+      ~DataGraphPipelineSessionARM()
+      {
+        clear();
+      }
+
+      DataGraphPipelineSessionARM()                                      = delete;
+      DataGraphPipelineSessionARM( DataGraphPipelineSessionARM const & ) = delete;
+
+      DataGraphPipelineSessionARM( DataGraphPipelineSessionARM && rhs ) VULKAN_HPP_NOEXCEPT
+        : m_device( exchange( rhs.m_device, {} ) )
+        , m_dataGraphPipelineSessionARM( exchange( rhs.m_dataGraphPipelineSessionARM, {} ) )
+        , m_allocator( exchange( rhs.m_allocator, {} ) )
+        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
+      {
+      }
+
+      DataGraphPipelineSessionARM & operator=( DataGraphPipelineSessionARM const & ) = delete;
+
+      DataGraphPipelineSessionARM & operator=( DataGraphPipelineSessionARM && rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        if ( this != &rhs )
+        {
+          std::swap( m_device, rhs.m_device );
+          std::swap( m_dataGraphPipelineSessionARM, rhs.m_dataGraphPipelineSessionARM );
+          std::swap( m_allocator, rhs.m_allocator );
+          std::swap( m_dispatcher, rhs.m_dispatcher );
+        }
+        return *this;
+      }
+
+      VULKAN_HPP_NAMESPACE::DataGraphPipelineSessionARM const & operator*() const & VULKAN_HPP_NOEXCEPT
+      {
+        return m_dataGraphPipelineSessionARM;
+      }
+
+      VULKAN_HPP_NAMESPACE::DataGraphPipelineSessionARM const && operator*() const && VULKAN_HPP_NOEXCEPT
+      {
+        return std::move( m_dataGraphPipelineSessionARM );
+      }
+
+      operator VULKAN_HPP_NAMESPACE::DataGraphPipelineSessionARM() const VULKAN_HPP_NOEXCEPT
+      {
+        return m_dataGraphPipelineSessionARM;
+      }
+
+      void clear() VULKAN_HPP_NOEXCEPT
+      {
+        if ( m_dataGraphPipelineSessionARM )
+        {
+          getDispatcher()->vkDestroyDataGraphPipelineSessionARM( static_cast<VkDevice>( m_device ),
+                                                                 static_cast<VkDataGraphPipelineSessionARM>( m_dataGraphPipelineSessionARM ),
+                                                                 reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
+        }
+        m_device                      = nullptr;
+        m_dataGraphPipelineSessionARM = nullptr;
+        m_allocator                   = nullptr;
+        m_dispatcher                  = nullptr;
+      }
+
+      VULKAN_HPP_NAMESPACE::DataGraphPipelineSessionARM release()
+      {
+        m_device     = nullptr;
+        m_allocator  = nullptr;
+        m_dispatcher = nullptr;
+        return exchange( m_dataGraphPipelineSessionARM, nullptr );
+      }
+
+      VULKAN_HPP_NAMESPACE::Device getDevice() const
+      {
+        return m_device;
+      }
+
+      detail::DeviceDispatcher const * getDispatcher() const
+      {
+        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
+        return m_dispatcher;
+      }
+
+      void swap( DataGraphPipelineSessionARM & rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        std::swap( m_device, rhs.m_device );
+        std::swap( m_dataGraphPipelineSessionARM, rhs.m_dataGraphPipelineSessionARM );
+        std::swap( m_allocator, rhs.m_allocator );
+        std::swap( m_dispatcher, rhs.m_dispatcher );
+      }
+
+    private:
+      VULKAN_HPP_NAMESPACE::Device                      m_device                      = {};
+      VULKAN_HPP_NAMESPACE::DataGraphPipelineSessionARM m_dataGraphPipelineSessionARM = {};
+      AllocationCallbacks const *                       m_allocator                   = {};
+      detail::DeviceDispatcher const *                  m_dispatcher                  = nullptr;
+    };
+
+    template <>
+    struct isVulkanRAIIHandleType<DataGraphPipelineSessionARM>
+    {
+      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
+    };
+
     // wrapper class for handle VkShaderInstrumentationARM, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkShaderInstrumentationARM.html
     class ShaderInstrumentationARM
     {
@@ -14634,98 +14240,99 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
       static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
     };
 
-    // wrapper class for handle VkShaderModule, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkShaderModule.html
-    class ShaderModule
+    // wrapper class for handle VkGpaSessionAMD, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkGpaSessionAMD.html
+    class GpaSessionAMD
     {
     public:
-      using CType   = VkShaderModule;
-      using CppType = VULKAN_HPP_NAMESPACE::ShaderModule;
+      using CType   = VkGpaSessionAMD;
+      using CppType = VULKAN_HPP_NAMESPACE::GpaSessionAMD;
 
-      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eShaderModule;
-      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eShaderModule;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eGpaSessionAMD;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eUnknown;
 
     public:
 #  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      ShaderModule( Device const & device, ShaderModuleCreateInfo const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
+      GpaSessionAMD( Device const & device, GpaSessionCreateInfoAMD const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
       {
-        *this = device.createShaderModule( createInfo, allocator );
+        *this = device.createGpaSessionAMD( createInfo, allocator );
       }
 #  endif
 
-      ShaderModule( Device const & device, VkShaderModule shaderModule, Optional<AllocationCallbacks const> allocator = nullptr )
+      GpaSessionAMD( Device const & device, VkGpaSessionAMD gpaSession, Optional<AllocationCallbacks const> allocator = nullptr )
         : m_device( device )
-        , m_shaderModule( shaderModule )
+        , m_gpaSessionAMD( gpaSession )
         , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
         , m_dispatcher( device.getDispatcher() )
       {
       }
 
-      ShaderModule( std::nullptr_t ) {}
+      GpaSessionAMD( std::nullptr_t ) {}
 
-      ~ShaderModule()
+      ~GpaSessionAMD()
       {
         clear();
       }
 
-      ShaderModule()                       = delete;
-      ShaderModule( ShaderModule const & ) = delete;
+      GpaSessionAMD()                        = delete;
+      GpaSessionAMD( GpaSessionAMD const & ) = delete;
 
-      ShaderModule( ShaderModule && rhs ) VULKAN_HPP_NOEXCEPT
+      GpaSessionAMD( GpaSessionAMD && rhs ) VULKAN_HPP_NOEXCEPT
         : m_device( exchange( rhs.m_device, {} ) )
-        , m_shaderModule( exchange( rhs.m_shaderModule, {} ) )
+        , m_gpaSessionAMD( exchange( rhs.m_gpaSessionAMD, {} ) )
         , m_allocator( exchange( rhs.m_allocator, {} ) )
         , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
       {
       }
 
-      ShaderModule & operator=( ShaderModule const & ) = delete;
+      GpaSessionAMD & operator=( GpaSessionAMD const & ) = delete;
 
-      ShaderModule & operator=( ShaderModule && rhs ) VULKAN_HPP_NOEXCEPT
+      GpaSessionAMD & operator=( GpaSessionAMD && rhs ) VULKAN_HPP_NOEXCEPT
       {
         if ( this != &rhs )
         {
           std::swap( m_device, rhs.m_device );
-          std::swap( m_shaderModule, rhs.m_shaderModule );
+          std::swap( m_gpaSessionAMD, rhs.m_gpaSessionAMD );
           std::swap( m_allocator, rhs.m_allocator );
           std::swap( m_dispatcher, rhs.m_dispatcher );
         }
         return *this;
       }
 
-      VULKAN_HPP_NAMESPACE::ShaderModule const & operator*() const & VULKAN_HPP_NOEXCEPT
+      VULKAN_HPP_NAMESPACE::GpaSessionAMD const & operator*() const & VULKAN_HPP_NOEXCEPT
       {
-        return m_shaderModule;
+        return m_gpaSessionAMD;
       }
 
-      VULKAN_HPP_NAMESPACE::ShaderModule const && operator*() const && VULKAN_HPP_NOEXCEPT
+      VULKAN_HPP_NAMESPACE::GpaSessionAMD const && operator*() const && VULKAN_HPP_NOEXCEPT
       {
-        return std::move( m_shaderModule );
+        return std::move( m_gpaSessionAMD );
       }
 
-      operator VULKAN_HPP_NAMESPACE::ShaderModule() const VULKAN_HPP_NOEXCEPT
+      operator VULKAN_HPP_NAMESPACE::GpaSessionAMD() const VULKAN_HPP_NOEXCEPT
       {
-        return m_shaderModule;
+        return m_gpaSessionAMD;
       }
 
       void clear() VULKAN_HPP_NOEXCEPT
       {
-        if ( m_shaderModule )
+        if ( m_gpaSessionAMD )
         {
-          getDispatcher()->vkDestroyShaderModule(
-            static_cast<VkDevice>( m_device ), static_cast<VkShaderModule>( m_shaderModule ), reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
+          getDispatcher()->vkDestroyGpaSessionAMD( static_cast<VkDevice>( m_device ),
+                                                   static_cast<VkGpaSessionAMD>( m_gpaSessionAMD ),
+                                                   reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
         }
-        m_device       = nullptr;
-        m_shaderModule = nullptr;
-        m_allocator    = nullptr;
-        m_dispatcher   = nullptr;
+        m_device        = nullptr;
+        m_gpaSessionAMD = nullptr;
+        m_allocator     = nullptr;
+        m_dispatcher    = nullptr;
       }
 
-      VULKAN_HPP_NAMESPACE::ShaderModule release()
+      VULKAN_HPP_NAMESPACE::GpaSessionAMD release()
       {
         m_device     = nullptr;
         m_allocator  = nullptr;
         m_dispatcher = nullptr;
-        return exchange( m_shaderModule, nullptr );
+        return exchange( m_gpaSessionAMD, nullptr );
       }
 
       VULKAN_HPP_NAMESPACE::Device getDevice() const
@@ -14739,29 +14346,153 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
         return m_dispatcher;
       }
 
-      void swap( ShaderModule & rhs ) VULKAN_HPP_NOEXCEPT
+      void swap( GpaSessionAMD & rhs ) VULKAN_HPP_NOEXCEPT
       {
         std::swap( m_device, rhs.m_device );
-        std::swap( m_shaderModule, rhs.m_shaderModule );
+        std::swap( m_gpaSessionAMD, rhs.m_gpaSessionAMD );
         std::swap( m_allocator, rhs.m_allocator );
         std::swap( m_dispatcher, rhs.m_dispatcher );
       }
 
-      //=== VK_EXT_shader_module_identifier ===
+      //=== VK_AMD_gpa_interface ===
 
-      // wrapper function for command vkGetShaderModuleIdentifierEXT, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetShaderModuleIdentifierEXT.html
-      VULKAN_HPP_NODISCARD ShaderModuleIdentifierEXT getIdentifierEXT() const VULKAN_HPP_NOEXCEPT;
+      // wrapper function for command vkGetGpaSessionStatusAMD, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetGpaSessionStatusAMD.html
+      typename ResultValueType<void>::type getStatus() const;
+
+      // wrapper function for command vkGetGpaSessionResultsAMD, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetGpaSessionResultsAMD.html
+      VULKAN_HPP_NODISCARD typename ResultValueType<std::vector<uint8_t>>::type getResults( uint32_t sampleID ) const;
+
+      // wrapper function for command vkResetGpaSessionAMD, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkResetGpaSessionAMD.html
+      typename ResultValueType<void>::type reset() const;
 
     private:
-      VULKAN_HPP_NAMESPACE::Device       m_device       = {};
-      VULKAN_HPP_NAMESPACE::ShaderModule m_shaderModule = {};
-      AllocationCallbacks const *        m_allocator    = {};
-      detail::DeviceDispatcher const *   m_dispatcher   = nullptr;
+      VULKAN_HPP_NAMESPACE::Device        m_device        = {};
+      VULKAN_HPP_NAMESPACE::GpaSessionAMD m_gpaSessionAMD = {};
+      AllocationCallbacks const *         m_allocator     = {};
+      detail::DeviceDispatcher const *    m_dispatcher    = nullptr;
     };
 
     template <>
-    struct isVulkanRAIIHandleType<ShaderModule>
+    struct isVulkanRAIIHandleType<GpaSessionAMD>
+    {
+      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
+    };
+
+    // wrapper class for handle VkDisplayModeKHR, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkDisplayModeKHR.html
+    class DisplayModeKHR
+    {
+    public:
+      using CType   = VkDisplayModeKHR;
+      using CppType = VULKAN_HPP_NAMESPACE::DisplayModeKHR;
+
+      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eDisplayModeKHR;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eDisplayModeKHR;
+
+    public:
+#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
+      DisplayModeKHR( DisplayKHR const & display, DisplayModeCreateInfoKHR const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
+      {
+        *this = display.createMode( createInfo, allocator );
+      }
+#  endif
+
+      DisplayModeKHR( DisplayKHR const & display, VkDisplayModeKHR displayModeKHR )
+        : m_physicalDevice( display.getPhysicalDevice() ), m_displayModeKHR( displayModeKHR ), m_dispatcher( display.getDispatcher() )
+      {
+      }
+
+      DisplayModeKHR( std::nullptr_t ) {}
+
+      ~DisplayModeKHR()
+      {
+        clear();
+      }
+
+      DisplayModeKHR() = delete;
+
+      DisplayModeKHR( DisplayModeKHR const & rhs ) : m_displayModeKHR( rhs.m_displayModeKHR ), m_dispatcher( rhs.m_dispatcher ) {}
+
+      DisplayModeKHR( DisplayModeKHR && rhs ) VULKAN_HPP_NOEXCEPT
+        : m_physicalDevice( exchange( rhs.m_physicalDevice, {} ) )
+        , m_displayModeKHR( exchange( rhs.m_displayModeKHR, {} ) )
+        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
+      {
+      }
+
+      DisplayModeKHR & operator=( DisplayModeKHR const & rhs )
+      {
+        m_displayModeKHR = rhs.m_displayModeKHR;
+        m_dispatcher     = rhs.m_dispatcher;
+        return *this;
+      }
+
+      DisplayModeKHR & operator=( DisplayModeKHR && rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        if ( this != &rhs )
+        {
+          std::swap( m_physicalDevice, rhs.m_physicalDevice );
+          std::swap( m_displayModeKHR, rhs.m_displayModeKHR );
+          std::swap( m_dispatcher, rhs.m_dispatcher );
+        }
+        return *this;
+      }
+
+      VULKAN_HPP_NAMESPACE::DisplayModeKHR const & operator*() const & VULKAN_HPP_NOEXCEPT
+      {
+        return m_displayModeKHR;
+      }
+
+      VULKAN_HPP_NAMESPACE::DisplayModeKHR const && operator*() const && VULKAN_HPP_NOEXCEPT
+      {
+        return std::move( m_displayModeKHR );
+      }
+
+      operator VULKAN_HPP_NAMESPACE::DisplayModeKHR() const VULKAN_HPP_NOEXCEPT
+      {
+        return m_displayModeKHR;
+      }
+
+      void clear() VULKAN_HPP_NOEXCEPT
+      {
+        m_physicalDevice = nullptr;
+        m_displayModeKHR = nullptr;
+        m_dispatcher     = nullptr;
+      }
+
+      VULKAN_HPP_NAMESPACE::DisplayModeKHR release()
+      {
+        m_physicalDevice = nullptr;
+        m_dispatcher     = nullptr;
+        return exchange( m_displayModeKHR, nullptr );
+      }
+
+      detail::InstanceDispatcher const * getDispatcher() const
+      {
+        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
+        return m_dispatcher;
+      }
+
+      void swap( DisplayModeKHR & rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        std::swap( m_physicalDevice, rhs.m_physicalDevice );
+        std::swap( m_displayModeKHR, rhs.m_displayModeKHR );
+        std::swap( m_dispatcher, rhs.m_dispatcher );
+      }
+
+      //=== VK_KHR_display ===
+
+      // wrapper function for command vkGetDisplayPlaneCapabilitiesKHR, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetDisplayPlaneCapabilitiesKHR.html
+      VULKAN_HPP_NODISCARD typename ResultValueType<DisplayPlaneCapabilitiesKHR>::type getDisplayPlaneCapabilities( uint32_t planeIndex ) const;
+
+    private:
+      VULKAN_HPP_NAMESPACE::PhysicalDevice m_physicalDevice = {};
+      VULKAN_HPP_NAMESPACE::DisplayModeKHR m_displayModeKHR = {};
+      detail::InstanceDispatcher const *   m_dispatcher     = nullptr;
+    };
+
+    template <>
+    struct isVulkanRAIIHandleType<DisplayModeKHR>
     {
       static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
     };
@@ -15282,391 +15013,260 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
       }
     };
 
-    // wrapper class for handle VkTensorARM, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkTensorARM.html
-    class TensorARM
+    // wrapper class for handle VkDebugReportCallbackEXT, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkDebugReportCallbackEXT.html
+    class DebugReportCallbackEXT
     {
     public:
-      using CType   = VkTensorARM;
-      using CppType = VULKAN_HPP_NAMESPACE::TensorARM;
+      using CType   = VkDebugReportCallbackEXT;
+      using CppType = VULKAN_HPP_NAMESPACE::DebugReportCallbackEXT;
 
-      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eTensorARM;
-      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eUnknown;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eDebugReportCallbackEXT;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eDebugReportCallbackEXT;
 
     public:
 #  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      TensorARM( Device const & device, TensorCreateInfoARM const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
+      DebugReportCallbackEXT( Instance const &                         instance,
+                              DebugReportCallbackCreateInfoEXT const & createInfo,
+                              Optional<AllocationCallbacks const>      allocator = nullptr )
       {
-        *this = device.createTensorARM( createInfo, allocator );
+        *this = instance.createDebugReportCallbackEXT( createInfo, allocator );
       }
 #  endif
 
-      TensorARM( Device const & device, VkTensorARM tensor, Optional<AllocationCallbacks const> allocator = nullptr )
-        : m_device( device )
-        , m_tensorARM( tensor )
+      DebugReportCallbackEXT( Instance const & instance, VkDebugReportCallbackEXT callback, Optional<AllocationCallbacks const> allocator = nullptr )
+        : m_instance( instance )
+        , m_debugReportCallbackEXT( callback )
         , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
-        , m_dispatcher( device.getDispatcher() )
+        , m_dispatcher( instance.getDispatcher() )
       {
       }
 
-      TensorARM( std::nullptr_t ) {}
+      DebugReportCallbackEXT( std::nullptr_t ) {}
 
-      ~TensorARM()
+      ~DebugReportCallbackEXT()
       {
         clear();
       }
 
-      TensorARM()                    = delete;
-      TensorARM( TensorARM const & ) = delete;
+      DebugReportCallbackEXT()                                 = delete;
+      DebugReportCallbackEXT( DebugReportCallbackEXT const & ) = delete;
 
-      TensorARM( TensorARM && rhs ) VULKAN_HPP_NOEXCEPT
-        : m_device( exchange( rhs.m_device, {} ) )
-        , m_tensorARM( exchange( rhs.m_tensorARM, {} ) )
+      DebugReportCallbackEXT( DebugReportCallbackEXT && rhs ) VULKAN_HPP_NOEXCEPT
+        : m_instance( exchange( rhs.m_instance, {} ) )
+        , m_debugReportCallbackEXT( exchange( rhs.m_debugReportCallbackEXT, {} ) )
         , m_allocator( exchange( rhs.m_allocator, {} ) )
         , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
       {
       }
 
-      TensorARM & operator=( TensorARM const & ) = delete;
+      DebugReportCallbackEXT & operator=( DebugReportCallbackEXT const & ) = delete;
 
-      TensorARM & operator=( TensorARM && rhs ) VULKAN_HPP_NOEXCEPT
+      DebugReportCallbackEXT & operator=( DebugReportCallbackEXT && rhs ) VULKAN_HPP_NOEXCEPT
       {
         if ( this != &rhs )
         {
-          std::swap( m_device, rhs.m_device );
-          std::swap( m_tensorARM, rhs.m_tensorARM );
+          std::swap( m_instance, rhs.m_instance );
+          std::swap( m_debugReportCallbackEXT, rhs.m_debugReportCallbackEXT );
           std::swap( m_allocator, rhs.m_allocator );
           std::swap( m_dispatcher, rhs.m_dispatcher );
         }
         return *this;
       }
 
-      VULKAN_HPP_NAMESPACE::TensorARM const & operator*() const & VULKAN_HPP_NOEXCEPT
+      VULKAN_HPP_NAMESPACE::DebugReportCallbackEXT const & operator*() const & VULKAN_HPP_NOEXCEPT
       {
-        return m_tensorARM;
+        return m_debugReportCallbackEXT;
       }
 
-      VULKAN_HPP_NAMESPACE::TensorARM const && operator*() const && VULKAN_HPP_NOEXCEPT
+      VULKAN_HPP_NAMESPACE::DebugReportCallbackEXT const && operator*() const && VULKAN_HPP_NOEXCEPT
       {
-        return std::move( m_tensorARM );
+        return std::move( m_debugReportCallbackEXT );
       }
 
-      operator VULKAN_HPP_NAMESPACE::TensorARM() const VULKAN_HPP_NOEXCEPT
+      operator VULKAN_HPP_NAMESPACE::DebugReportCallbackEXT() const VULKAN_HPP_NOEXCEPT
       {
-        return m_tensorARM;
+        return m_debugReportCallbackEXT;
       }
 
       void clear() VULKAN_HPP_NOEXCEPT
       {
-        if ( m_tensorARM )
+        if ( m_debugReportCallbackEXT )
         {
-          getDispatcher()->vkDestroyTensorARM(
-            static_cast<VkDevice>( m_device ), static_cast<VkTensorARM>( m_tensorARM ), reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
+          getDispatcher()->vkDestroyDebugReportCallbackEXT( static_cast<VkInstance>( m_instance ),
+                                                            static_cast<VkDebugReportCallbackEXT>( m_debugReportCallbackEXT ),
+                                                            reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
         }
-        m_device     = nullptr;
-        m_tensorARM  = nullptr;
+        m_instance               = nullptr;
+        m_debugReportCallbackEXT = nullptr;
+        m_allocator              = nullptr;
+        m_dispatcher             = nullptr;
+      }
+
+      VULKAN_HPP_NAMESPACE::DebugReportCallbackEXT release()
+      {
+        m_instance   = nullptr;
         m_allocator  = nullptr;
         m_dispatcher = nullptr;
+        return exchange( m_debugReportCallbackEXT, nullptr );
       }
 
-      VULKAN_HPP_NAMESPACE::TensorARM release()
+      VULKAN_HPP_NAMESPACE::Instance getInstance() const
       {
-        m_device     = nullptr;
-        m_allocator  = nullptr;
-        m_dispatcher = nullptr;
-        return exchange( m_tensorARM, nullptr );
+        return m_instance;
       }
 
-      VULKAN_HPP_NAMESPACE::Device getDevice() const
-      {
-        return m_device;
-      }
-
-      detail::DeviceDispatcher const * getDispatcher() const
+      detail::InstanceDispatcher const * getDispatcher() const
       {
         VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
         return m_dispatcher;
       }
 
-      void swap( TensorARM & rhs ) VULKAN_HPP_NOEXCEPT
+      void swap( DebugReportCallbackEXT & rhs ) VULKAN_HPP_NOEXCEPT
       {
-        std::swap( m_device, rhs.m_device );
-        std::swap( m_tensorARM, rhs.m_tensorARM );
+        std::swap( m_instance, rhs.m_instance );
+        std::swap( m_debugReportCallbackEXT, rhs.m_debugReportCallbackEXT );
         std::swap( m_allocator, rhs.m_allocator );
         std::swap( m_dispatcher, rhs.m_dispatcher );
       }
 
     private:
-      VULKAN_HPP_NAMESPACE::Device     m_device     = {};
-      VULKAN_HPP_NAMESPACE::TensorARM  m_tensorARM  = {};
-      AllocationCallbacks const *      m_allocator  = {};
-      detail::DeviceDispatcher const * m_dispatcher = nullptr;
+      VULKAN_HPP_NAMESPACE::Instance               m_instance               = {};
+      VULKAN_HPP_NAMESPACE::DebugReportCallbackEXT m_debugReportCallbackEXT = {};
+      AllocationCallbacks const *                  m_allocator              = {};
+      detail::InstanceDispatcher const *           m_dispatcher             = nullptr;
     };
 
     template <>
-    struct isVulkanRAIIHandleType<TensorARM>
+    struct isVulkanRAIIHandleType<DebugReportCallbackEXT>
     {
       static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
     };
 
-    // wrapper class for handle VkTensorViewARM, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkTensorViewARM.html
-    class TensorViewARM
+    // wrapper class for handle VkDebugUtilsMessengerEXT, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkDebugUtilsMessengerEXT.html
+    class DebugUtilsMessengerEXT
     {
     public:
-      using CType   = VkTensorViewARM;
-      using CppType = VULKAN_HPP_NAMESPACE::TensorViewARM;
+      using CType   = VkDebugUtilsMessengerEXT;
+      using CppType = VULKAN_HPP_NAMESPACE::DebugUtilsMessengerEXT;
 
-      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eTensorViewARM;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eDebugUtilsMessengerEXT;
       static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eUnknown;
 
     public:
 #  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      TensorViewARM( Device const & device, TensorViewCreateInfoARM const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
+      DebugUtilsMessengerEXT( Instance const &                         instance,
+                              DebugUtilsMessengerCreateInfoEXT const & createInfo,
+                              Optional<AllocationCallbacks const>      allocator = nullptr )
       {
-        *this = device.createTensorViewARM( createInfo, allocator );
+        *this = instance.createDebugUtilsMessengerEXT( createInfo, allocator );
       }
 #  endif
 
-      TensorViewARM( Device const & device, VkTensorViewARM tensorView, Optional<AllocationCallbacks const> allocator = nullptr )
-        : m_device( device )
-        , m_tensorViewARM( tensorView )
+      DebugUtilsMessengerEXT( Instance const & instance, VkDebugUtilsMessengerEXT messenger, Optional<AllocationCallbacks const> allocator = nullptr )
+        : m_instance( instance )
+        , m_debugUtilsMessengerEXT( messenger )
         , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
-        , m_dispatcher( device.getDispatcher() )
+        , m_dispatcher( instance.getDispatcher() )
       {
       }
 
-      TensorViewARM( std::nullptr_t ) {}
+      DebugUtilsMessengerEXT( std::nullptr_t ) {}
 
-      ~TensorViewARM()
+      ~DebugUtilsMessengerEXT()
       {
         clear();
       }
 
-      TensorViewARM()                        = delete;
-      TensorViewARM( TensorViewARM const & ) = delete;
+      DebugUtilsMessengerEXT()                                 = delete;
+      DebugUtilsMessengerEXT( DebugUtilsMessengerEXT const & ) = delete;
 
-      TensorViewARM( TensorViewARM && rhs ) VULKAN_HPP_NOEXCEPT
-        : m_device( exchange( rhs.m_device, {} ) )
-        , m_tensorViewARM( exchange( rhs.m_tensorViewARM, {} ) )
+      DebugUtilsMessengerEXT( DebugUtilsMessengerEXT && rhs ) VULKAN_HPP_NOEXCEPT
+        : m_instance( exchange( rhs.m_instance, {} ) )
+        , m_debugUtilsMessengerEXT( exchange( rhs.m_debugUtilsMessengerEXT, {} ) )
         , m_allocator( exchange( rhs.m_allocator, {} ) )
         , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
       {
       }
 
-      TensorViewARM & operator=( TensorViewARM const & ) = delete;
+      DebugUtilsMessengerEXT & operator=( DebugUtilsMessengerEXT const & ) = delete;
 
-      TensorViewARM & operator=( TensorViewARM && rhs ) VULKAN_HPP_NOEXCEPT
+      DebugUtilsMessengerEXT & operator=( DebugUtilsMessengerEXT && rhs ) VULKAN_HPP_NOEXCEPT
       {
         if ( this != &rhs )
         {
-          std::swap( m_device, rhs.m_device );
-          std::swap( m_tensorViewARM, rhs.m_tensorViewARM );
+          std::swap( m_instance, rhs.m_instance );
+          std::swap( m_debugUtilsMessengerEXT, rhs.m_debugUtilsMessengerEXT );
           std::swap( m_allocator, rhs.m_allocator );
           std::swap( m_dispatcher, rhs.m_dispatcher );
         }
         return *this;
       }
 
-      VULKAN_HPP_NAMESPACE::TensorViewARM const & operator*() const & VULKAN_HPP_NOEXCEPT
+      VULKAN_HPP_NAMESPACE::DebugUtilsMessengerEXT const & operator*() const & VULKAN_HPP_NOEXCEPT
       {
-        return m_tensorViewARM;
+        return m_debugUtilsMessengerEXT;
       }
 
-      VULKAN_HPP_NAMESPACE::TensorViewARM const && operator*() const && VULKAN_HPP_NOEXCEPT
+      VULKAN_HPP_NAMESPACE::DebugUtilsMessengerEXT const && operator*() const && VULKAN_HPP_NOEXCEPT
       {
-        return std::move( m_tensorViewARM );
+        return std::move( m_debugUtilsMessengerEXT );
       }
 
-      operator VULKAN_HPP_NAMESPACE::TensorViewARM() const VULKAN_HPP_NOEXCEPT
+      operator VULKAN_HPP_NAMESPACE::DebugUtilsMessengerEXT() const VULKAN_HPP_NOEXCEPT
       {
-        return m_tensorViewARM;
+        return m_debugUtilsMessengerEXT;
       }
 
       void clear() VULKAN_HPP_NOEXCEPT
       {
-        if ( m_tensorViewARM )
+        if ( m_debugUtilsMessengerEXT )
         {
-          getDispatcher()->vkDestroyTensorViewARM( static_cast<VkDevice>( m_device ),
-                                                   static_cast<VkTensorViewARM>( m_tensorViewARM ),
-                                                   reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
+          getDispatcher()->vkDestroyDebugUtilsMessengerEXT( static_cast<VkInstance>( m_instance ),
+                                                            static_cast<VkDebugUtilsMessengerEXT>( m_debugUtilsMessengerEXT ),
+                                                            reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
         }
-        m_device        = nullptr;
-        m_tensorViewARM = nullptr;
-        m_allocator     = nullptr;
-        m_dispatcher    = nullptr;
+        m_instance               = nullptr;
+        m_debugUtilsMessengerEXT = nullptr;
+        m_allocator              = nullptr;
+        m_dispatcher             = nullptr;
       }
 
-      VULKAN_HPP_NAMESPACE::TensorViewARM release()
+      VULKAN_HPP_NAMESPACE::DebugUtilsMessengerEXT release()
       {
-        m_device     = nullptr;
+        m_instance   = nullptr;
         m_allocator  = nullptr;
         m_dispatcher = nullptr;
-        return exchange( m_tensorViewARM, nullptr );
+        return exchange( m_debugUtilsMessengerEXT, nullptr );
       }
 
-      VULKAN_HPP_NAMESPACE::Device getDevice() const
+      VULKAN_HPP_NAMESPACE::Instance getInstance() const
       {
-        return m_device;
+        return m_instance;
       }
 
-      detail::DeviceDispatcher const * getDispatcher() const
+      detail::InstanceDispatcher const * getDispatcher() const
       {
         VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
         return m_dispatcher;
       }
 
-      void swap( TensorViewARM & rhs ) VULKAN_HPP_NOEXCEPT
+      void swap( DebugUtilsMessengerEXT & rhs ) VULKAN_HPP_NOEXCEPT
       {
-        std::swap( m_device, rhs.m_device );
-        std::swap( m_tensorViewARM, rhs.m_tensorViewARM );
+        std::swap( m_instance, rhs.m_instance );
+        std::swap( m_debugUtilsMessengerEXT, rhs.m_debugUtilsMessengerEXT );
         std::swap( m_allocator, rhs.m_allocator );
         std::swap( m_dispatcher, rhs.m_dispatcher );
       }
 
     private:
-      VULKAN_HPP_NAMESPACE::Device        m_device        = {};
-      VULKAN_HPP_NAMESPACE::TensorViewARM m_tensorViewARM = {};
-      AllocationCallbacks const *         m_allocator     = {};
-      detail::DeviceDispatcher const *    m_dispatcher    = nullptr;
+      VULKAN_HPP_NAMESPACE::Instance               m_instance               = {};
+      VULKAN_HPP_NAMESPACE::DebugUtilsMessengerEXT m_debugUtilsMessengerEXT = {};
+      AllocationCallbacks const *                  m_allocator              = {};
+      detail::InstanceDispatcher const *           m_dispatcher             = nullptr;
     };
 
     template <>
-    struct isVulkanRAIIHandleType<TensorViewARM>
-    {
-      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
-    };
-
-    // wrapper class for handle VkValidationCacheEXT, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkValidationCacheEXT.html
-    class ValidationCacheEXT
-    {
-    public:
-      using CType   = VkValidationCacheEXT;
-      using CppType = VULKAN_HPP_NAMESPACE::ValidationCacheEXT;
-
-      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eValidationCacheEXT;
-      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eValidationCacheEXT;
-
-    public:
-#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
-      ValidationCacheEXT( Device const & device, ValidationCacheCreateInfoEXT const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
-      {
-        *this = device.createValidationCacheEXT( createInfo, allocator );
-      }
-#  endif
-
-      ValidationCacheEXT( Device const & device, VkValidationCacheEXT validationCache, Optional<AllocationCallbacks const> allocator = nullptr )
-        : m_device( device )
-        , m_validationCacheEXT( validationCache )
-        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
-        , m_dispatcher( device.getDispatcher() )
-      {
-      }
-
-      ValidationCacheEXT( std::nullptr_t ) {}
-
-      ~ValidationCacheEXT()
-      {
-        clear();
-      }
-
-      ValidationCacheEXT()                             = delete;
-      ValidationCacheEXT( ValidationCacheEXT const & ) = delete;
-
-      ValidationCacheEXT( ValidationCacheEXT && rhs ) VULKAN_HPP_NOEXCEPT
-        : m_device( exchange( rhs.m_device, {} ) )
-        , m_validationCacheEXT( exchange( rhs.m_validationCacheEXT, {} ) )
-        , m_allocator( exchange( rhs.m_allocator, {} ) )
-        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
-      {
-      }
-
-      ValidationCacheEXT & operator=( ValidationCacheEXT const & ) = delete;
-
-      ValidationCacheEXT & operator=( ValidationCacheEXT && rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        if ( this != &rhs )
-        {
-          std::swap( m_device, rhs.m_device );
-          std::swap( m_validationCacheEXT, rhs.m_validationCacheEXT );
-          std::swap( m_allocator, rhs.m_allocator );
-          std::swap( m_dispatcher, rhs.m_dispatcher );
-        }
-        return *this;
-      }
-
-      VULKAN_HPP_NAMESPACE::ValidationCacheEXT const & operator*() const & VULKAN_HPP_NOEXCEPT
-      {
-        return m_validationCacheEXT;
-      }
-
-      VULKAN_HPP_NAMESPACE::ValidationCacheEXT const && operator*() const && VULKAN_HPP_NOEXCEPT
-      {
-        return std::move( m_validationCacheEXT );
-      }
-
-      operator VULKAN_HPP_NAMESPACE::ValidationCacheEXT() const VULKAN_HPP_NOEXCEPT
-      {
-        return m_validationCacheEXT;
-      }
-
-      void clear() VULKAN_HPP_NOEXCEPT
-      {
-        if ( m_validationCacheEXT )
-        {
-          getDispatcher()->vkDestroyValidationCacheEXT( static_cast<VkDevice>( m_device ),
-                                                        static_cast<VkValidationCacheEXT>( m_validationCacheEXT ),
-                                                        reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
-        }
-        m_device             = nullptr;
-        m_validationCacheEXT = nullptr;
-        m_allocator          = nullptr;
-        m_dispatcher         = nullptr;
-      }
-
-      VULKAN_HPP_NAMESPACE::ValidationCacheEXT release()
-      {
-        m_device     = nullptr;
-        m_allocator  = nullptr;
-        m_dispatcher = nullptr;
-        return exchange( m_validationCacheEXT, nullptr );
-      }
-
-      VULKAN_HPP_NAMESPACE::Device getDevice() const
-      {
-        return m_device;
-      }
-
-      detail::DeviceDispatcher const * getDispatcher() const
-      {
-        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
-        return m_dispatcher;
-      }
-
-      void swap( ValidationCacheEXT & rhs ) VULKAN_HPP_NOEXCEPT
-      {
-        std::swap( m_device, rhs.m_device );
-        std::swap( m_validationCacheEXT, rhs.m_validationCacheEXT );
-        std::swap( m_allocator, rhs.m_allocator );
-        std::swap( m_dispatcher, rhs.m_dispatcher );
-      }
-
-      //=== VK_EXT_validation_cache ===
-
-      // wrapper function for command vkMergeValidationCachesEXT, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkMergeValidationCachesEXT.html
-      typename ResultValueType<void>::type merge( ArrayProxy<VULKAN_HPP_NAMESPACE::ValidationCacheEXT const> const & srcCaches ) const;
-
-      // wrapper function for command vkGetValidationCacheDataEXT, see
-      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetValidationCacheDataEXT.html
-      VULKAN_HPP_NODISCARD typename ResultValueType<std::vector<uint8_t>>::type getData() const;
-
-    private:
-      VULKAN_HPP_NAMESPACE::Device             m_device             = {};
-      VULKAN_HPP_NAMESPACE::ValidationCacheEXT m_validationCacheEXT = {};
-      AllocationCallbacks const *              m_allocator          = {};
-      detail::DeviceDispatcher const *         m_dispatcher         = nullptr;
-    };
-
-    template <>
-    struct isVulkanRAIIHandleType<ValidationCacheEXT>
+    struct isVulkanRAIIHandleType<DebugUtilsMessengerEXT>
     {
       static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
     };
@@ -15941,6 +15541,406 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
 
     template <>
     struct isVulkanRAIIHandleType<VideoSessionParametersKHR>
+    {
+      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
+    };
+
+    // wrapper class for handle VkCudaModuleNV, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkCudaModuleNV.html
+#  if defined( VK_ENABLE_BETA_EXTENSIONS )
+    class CudaModuleNV
+    {
+    public:
+      using CType   = VkCudaModuleNV;
+      using CppType = VULKAN_HPP_NAMESPACE::CudaModuleNV;
+
+      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eCudaModuleNV;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eCudaModuleNV;
+
+    public:
+#    if !defined( VULKAN_HPP_NO_EXCEPTIONS )
+      CudaModuleNV( Device const & device, CudaModuleCreateInfoNV const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
+      {
+        *this = device.createCudaModuleNV( createInfo, allocator );
+      }
+#    endif
+
+      CudaModuleNV( Device const & device, VkCudaModuleNV module, Optional<AllocationCallbacks const> allocator = nullptr )
+        : m_device( device )
+        , m_cudaModuleNV( module )
+        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
+        , m_dispatcher( device.getDispatcher() )
+      {
+      }
+
+      CudaModuleNV( std::nullptr_t ) {}
+
+      ~CudaModuleNV()
+      {
+        clear();
+      }
+
+      CudaModuleNV()                       = delete;
+      CudaModuleNV( CudaModuleNV const & ) = delete;
+
+      CudaModuleNV( CudaModuleNV && rhs ) VULKAN_HPP_NOEXCEPT
+        : m_device( exchange( rhs.m_device, {} ) )
+        , m_cudaModuleNV( exchange( rhs.m_cudaModuleNV, {} ) )
+        , m_allocator( exchange( rhs.m_allocator, {} ) )
+        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
+      {
+      }
+
+      CudaModuleNV & operator=( CudaModuleNV const & ) = delete;
+
+      CudaModuleNV & operator=( CudaModuleNV && rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        if ( this != &rhs )
+        {
+          std::swap( m_device, rhs.m_device );
+          std::swap( m_cudaModuleNV, rhs.m_cudaModuleNV );
+          std::swap( m_allocator, rhs.m_allocator );
+          std::swap( m_dispatcher, rhs.m_dispatcher );
+        }
+        return *this;
+      }
+
+      VULKAN_HPP_NAMESPACE::CudaModuleNV const & operator*() const & VULKAN_HPP_NOEXCEPT
+      {
+        return m_cudaModuleNV;
+      }
+
+      VULKAN_HPP_NAMESPACE::CudaModuleNV const && operator*() const && VULKAN_HPP_NOEXCEPT
+      {
+        return std::move( m_cudaModuleNV );
+      }
+
+      operator VULKAN_HPP_NAMESPACE::CudaModuleNV() const VULKAN_HPP_NOEXCEPT
+      {
+        return m_cudaModuleNV;
+      }
+
+      void clear() VULKAN_HPP_NOEXCEPT
+      {
+        if ( m_cudaModuleNV )
+        {
+          getDispatcher()->vkDestroyCudaModuleNV(
+            static_cast<VkDevice>( m_device ), static_cast<VkCudaModuleNV>( m_cudaModuleNV ), reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
+        }
+        m_device       = nullptr;
+        m_cudaModuleNV = nullptr;
+        m_allocator    = nullptr;
+        m_dispatcher   = nullptr;
+      }
+
+      VULKAN_HPP_NAMESPACE::CudaModuleNV release()
+      {
+        m_device     = nullptr;
+        m_allocator  = nullptr;
+        m_dispatcher = nullptr;
+        return exchange( m_cudaModuleNV, nullptr );
+      }
+
+      VULKAN_HPP_NAMESPACE::Device getDevice() const
+      {
+        return m_device;
+      }
+
+      detail::DeviceDispatcher const * getDispatcher() const
+      {
+        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
+        return m_dispatcher;
+      }
+
+      void swap( CudaModuleNV & rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        std::swap( m_device, rhs.m_device );
+        std::swap( m_cudaModuleNV, rhs.m_cudaModuleNV );
+        std::swap( m_allocator, rhs.m_allocator );
+        std::swap( m_dispatcher, rhs.m_dispatcher );
+      }
+
+      //=== VK_NV_cuda_kernel_launch ===
+
+      // wrapper function for command vkGetCudaModuleCacheNV, see https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetCudaModuleCacheNV.html
+      VULKAN_HPP_NODISCARD typename ResultValueType<std::vector<uint8_t>>::type getCache() const;
+
+    private:
+      VULKAN_HPP_NAMESPACE::Device       m_device       = {};
+      VULKAN_HPP_NAMESPACE::CudaModuleNV m_cudaModuleNV = {};
+      AllocationCallbacks const *        m_allocator    = {};
+      detail::DeviceDispatcher const *   m_dispatcher   = nullptr;
+    };
+
+    template <>
+    struct isVulkanRAIIHandleType<CudaModuleNV>
+    {
+      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
+    };
+
+#  endif /*VK_ENABLE_BETA_EXTENSIONS*/
+
+    // wrapper class for handle VkCudaFunctionNV, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkCudaFunctionNV.html
+#  if defined( VK_ENABLE_BETA_EXTENSIONS )
+    class CudaFunctionNV
+    {
+    public:
+      using CType   = VkCudaFunctionNV;
+      using CppType = VULKAN_HPP_NAMESPACE::CudaFunctionNV;
+
+      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eCudaFunctionNV;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eCudaFunctionNV;
+
+    public:
+#    if !defined( VULKAN_HPP_NO_EXCEPTIONS )
+      CudaFunctionNV( Device const & device, CudaFunctionCreateInfoNV const & createInfo, Optional<AllocationCallbacks const> allocator = nullptr )
+      {
+        *this = device.createCudaFunctionNV( createInfo, allocator );
+      }
+#    endif
+
+      CudaFunctionNV( Device const & device, VkCudaFunctionNV function, Optional<AllocationCallbacks const> allocator = nullptr )
+        : m_device( device )
+        , m_cudaFunctionNV( function )
+        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
+        , m_dispatcher( device.getDispatcher() )
+      {
+      }
+
+      CudaFunctionNV( std::nullptr_t ) {}
+
+      ~CudaFunctionNV()
+      {
+        clear();
+      }
+
+      CudaFunctionNV()                         = delete;
+      CudaFunctionNV( CudaFunctionNV const & ) = delete;
+
+      CudaFunctionNV( CudaFunctionNV && rhs ) VULKAN_HPP_NOEXCEPT
+        : m_device( exchange( rhs.m_device, {} ) )
+        , m_cudaFunctionNV( exchange( rhs.m_cudaFunctionNV, {} ) )
+        , m_allocator( exchange( rhs.m_allocator, {} ) )
+        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
+      {
+      }
+
+      CudaFunctionNV & operator=( CudaFunctionNV const & ) = delete;
+
+      CudaFunctionNV & operator=( CudaFunctionNV && rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        if ( this != &rhs )
+        {
+          std::swap( m_device, rhs.m_device );
+          std::swap( m_cudaFunctionNV, rhs.m_cudaFunctionNV );
+          std::swap( m_allocator, rhs.m_allocator );
+          std::swap( m_dispatcher, rhs.m_dispatcher );
+        }
+        return *this;
+      }
+
+      VULKAN_HPP_NAMESPACE::CudaFunctionNV const & operator*() const & VULKAN_HPP_NOEXCEPT
+      {
+        return m_cudaFunctionNV;
+      }
+
+      VULKAN_HPP_NAMESPACE::CudaFunctionNV const && operator*() const && VULKAN_HPP_NOEXCEPT
+      {
+        return std::move( m_cudaFunctionNV );
+      }
+
+      operator VULKAN_HPP_NAMESPACE::CudaFunctionNV() const VULKAN_HPP_NOEXCEPT
+      {
+        return m_cudaFunctionNV;
+      }
+
+      void clear() VULKAN_HPP_NOEXCEPT
+      {
+        if ( m_cudaFunctionNV )
+        {
+          getDispatcher()->vkDestroyCudaFunctionNV( static_cast<VkDevice>( m_device ),
+                                                    static_cast<VkCudaFunctionNV>( m_cudaFunctionNV ),
+                                                    reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
+        }
+        m_device         = nullptr;
+        m_cudaFunctionNV = nullptr;
+        m_allocator      = nullptr;
+        m_dispatcher     = nullptr;
+      }
+
+      VULKAN_HPP_NAMESPACE::CudaFunctionNV release()
+      {
+        m_device     = nullptr;
+        m_allocator  = nullptr;
+        m_dispatcher = nullptr;
+        return exchange( m_cudaFunctionNV, nullptr );
+      }
+
+      VULKAN_HPP_NAMESPACE::Device getDevice() const
+      {
+        return m_device;
+      }
+
+      detail::DeviceDispatcher const * getDispatcher() const
+      {
+        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
+        return m_dispatcher;
+      }
+
+      void swap( CudaFunctionNV & rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        std::swap( m_device, rhs.m_device );
+        std::swap( m_cudaFunctionNV, rhs.m_cudaFunctionNV );
+        std::swap( m_allocator, rhs.m_allocator );
+        std::swap( m_dispatcher, rhs.m_dispatcher );
+      }
+
+    private:
+      VULKAN_HPP_NAMESPACE::Device         m_device         = {};
+      VULKAN_HPP_NAMESPACE::CudaFunctionNV m_cudaFunctionNV = {};
+      AllocationCallbacks const *          m_allocator      = {};
+      detail::DeviceDispatcher const *     m_dispatcher     = nullptr;
+    };
+
+    template <>
+    struct isVulkanRAIIHandleType<CudaFunctionNV>
+    {
+      static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
+    };
+
+#  endif /*VK_ENABLE_BETA_EXTENSIONS*/
+
+    // wrapper class for handle VkExternalComputeQueueNV, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkExternalComputeQueueNV.html
+    class ExternalComputeQueueNV
+    {
+    public:
+      using CType   = VkExternalComputeQueueNV;
+      using CppType = VULKAN_HPP_NAMESPACE::ExternalComputeQueueNV;
+
+      static VULKAN_HPP_CONST_OR_CONSTEXPR ObjectType               objectType            = ObjectType::eExternalComputeQueueNV;
+      static VULKAN_HPP_CONST_OR_CONSTEXPR DebugReportObjectTypeEXT debugReportObjectType = DebugReportObjectTypeEXT::eUnknown;
+
+    public:
+#  if !defined( VULKAN_HPP_NO_EXCEPTIONS )
+      ExternalComputeQueueNV( Device const &                           device,
+                              ExternalComputeQueueCreateInfoNV const & createInfo,
+                              Optional<AllocationCallbacks const>      allocator = nullptr )
+      {
+        *this = device.createExternalComputeQueueNV( createInfo, allocator );
+      }
+#  endif
+
+      ExternalComputeQueueNV( Device const & device, VkExternalComputeQueueNV externalQueue, Optional<AllocationCallbacks const> allocator = nullptr )
+        : m_device( device )
+        , m_externalComputeQueueNV( externalQueue )
+        , m_allocator( static_cast<const AllocationCallbacks *>( allocator ) )
+        , m_dispatcher( device.getDispatcher() )
+      {
+      }
+
+      ExternalComputeQueueNV( std::nullptr_t ) {}
+
+      ~ExternalComputeQueueNV()
+      {
+        clear();
+      }
+
+      ExternalComputeQueueNV()                                 = delete;
+      ExternalComputeQueueNV( ExternalComputeQueueNV const & ) = delete;
+
+      ExternalComputeQueueNV( ExternalComputeQueueNV && rhs ) VULKAN_HPP_NOEXCEPT
+        : m_device( exchange( rhs.m_device, {} ) )
+        , m_externalComputeQueueNV( exchange( rhs.m_externalComputeQueueNV, {} ) )
+        , m_allocator( exchange( rhs.m_allocator, {} ) )
+        , m_dispatcher( exchange( rhs.m_dispatcher, nullptr ) )
+      {
+      }
+
+      ExternalComputeQueueNV & operator=( ExternalComputeQueueNV const & ) = delete;
+
+      ExternalComputeQueueNV & operator=( ExternalComputeQueueNV && rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        if ( this != &rhs )
+        {
+          std::swap( m_device, rhs.m_device );
+          std::swap( m_externalComputeQueueNV, rhs.m_externalComputeQueueNV );
+          std::swap( m_allocator, rhs.m_allocator );
+          std::swap( m_dispatcher, rhs.m_dispatcher );
+        }
+        return *this;
+      }
+
+      VULKAN_HPP_NAMESPACE::ExternalComputeQueueNV const & operator*() const & VULKAN_HPP_NOEXCEPT
+      {
+        return m_externalComputeQueueNV;
+      }
+
+      VULKAN_HPP_NAMESPACE::ExternalComputeQueueNV const && operator*() const && VULKAN_HPP_NOEXCEPT
+      {
+        return std::move( m_externalComputeQueueNV );
+      }
+
+      operator VULKAN_HPP_NAMESPACE::ExternalComputeQueueNV() const VULKAN_HPP_NOEXCEPT
+      {
+        return m_externalComputeQueueNV;
+      }
+
+      void clear() VULKAN_HPP_NOEXCEPT
+      {
+        if ( m_externalComputeQueueNV )
+        {
+          getDispatcher()->vkDestroyExternalComputeQueueNV( static_cast<VkDevice>( m_device ),
+                                                            static_cast<VkExternalComputeQueueNV>( m_externalComputeQueueNV ),
+                                                            reinterpret_cast<VkAllocationCallbacks const *>( m_allocator ) );
+        }
+        m_device                 = nullptr;
+        m_externalComputeQueueNV = nullptr;
+        m_allocator              = nullptr;
+        m_dispatcher             = nullptr;
+      }
+
+      VULKAN_HPP_NAMESPACE::ExternalComputeQueueNV release()
+      {
+        m_device     = nullptr;
+        m_allocator  = nullptr;
+        m_dispatcher = nullptr;
+        return exchange( m_externalComputeQueueNV, nullptr );
+      }
+
+      VULKAN_HPP_NAMESPACE::Device getDevice() const
+      {
+        return m_device;
+      }
+
+      detail::DeviceDispatcher const * getDispatcher() const
+      {
+        VULKAN_HPP_ASSERT( m_dispatcher->getVkHeaderVersion() == VK_HEADER_VERSION );
+        return m_dispatcher;
+      }
+
+      void swap( ExternalComputeQueueNV & rhs ) VULKAN_HPP_NOEXCEPT
+      {
+        std::swap( m_device, rhs.m_device );
+        std::swap( m_externalComputeQueueNV, rhs.m_externalComputeQueueNV );
+        std::swap( m_allocator, rhs.m_allocator );
+        std::swap( m_dispatcher, rhs.m_dispatcher );
+      }
+
+      //=== VK_NV_external_compute_queue ===
+
+      // wrapper function for command vkGetExternalComputeQueueDataNV, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetExternalComputeQueueDataNV.html
+      template <typename DataType>
+      VULKAN_HPP_NODISCARD std::pair<ExternalComputeQueueDataParamsNV, DataType> getData() const VULKAN_HPP_NOEXCEPT;
+
+    private:
+      VULKAN_HPP_NAMESPACE::Device                 m_device                 = {};
+      VULKAN_HPP_NAMESPACE::ExternalComputeQueueNV m_externalComputeQueueNV = {};
+      AllocationCallbacks const *                  m_allocator              = {};
+      detail::DeviceDispatcher const *             m_dispatcher             = nullptr;
+    };
+
+    template <>
+    struct isVulkanRAIIHandleType<ExternalComputeQueueNV>
     {
       static VULKAN_HPP_CONST_OR_CONSTEXPR bool value = true;
     };

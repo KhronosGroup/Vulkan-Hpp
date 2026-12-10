@@ -6,6 +6,8 @@
 #include "DependencyParser.hpp"
 #include "XMLHelper.hpp"
 
+#include <algorithm>
+#include <ranges>
 #include <vector>
 
 void checkProperties( std::vector<PropertyElement> const & properties, Vkxml const & vkxml, std::string const & requireType, std::string const & requireName );
@@ -24,19 +26,20 @@ template <typename... T>
 std::string getName( std::variant<T...> const & value );
 int         getXMLLine( ExtensionRequireEnumVariant const & enumVariant );
 template <typename... T>
-int                  getXMLLine( std::variant<T...> const & value );
-bool                 isLenByStructMember( std::string const & name, std::vector<Param> const & params, std::vector<TypeStruct> const & structs );
-void                 markAsRequiredBy( std::vector<RequireType> const & types, std::string const & title, std::string const & requiredBy, Vkxml & vkxml );
-void                 normalizeVersion( std::vector<std::vector<std::string>> & dependencies );
-Alias                parseAlias( tinyxml2::XMLElement const * element, std::map<std::string, std::string> const & attributes, std::string const & category );
-BitmaskValueVariant  parseBitmaskValue( tinyxml2::XMLElement const * element );
-CommandVariant       parseCommand( tinyxml2::XMLElement const * element );
-std::vector<Command> parseCommands( tinyxml2::XMLElement const * element );
-Component            parseComponent( tinyxml2::XMLElement const * element );
-ConstantValue        parseConstantValue( tinyxml2::XMLElement const * element );
-Deprecate            parseDeprecate( tinyxml2::XMLElement const * element );
-DynamicState         parseDynamicState( tinyxml2::XMLElement const * element );
-DynamicStateCmd      parseDynamicStateCmd( tinyxml2::XMLElement const * element );
+int   getXMLLine( std::variant<T...> const & value );
+bool  isConstructor( std::string const & command, std::string const & handle, std::vector<Command> const & commands, std::vector<TypeStruct> const & structs );
+bool  isLenByStructMember( std::string const & name, std::vector<Param> const & params, std::vector<TypeStruct> const & structs );
+void  markAsRequiredBy( std::vector<RequireType> const & types, std::string const & title, std::string const & requiredBy, Vkxml & vkxml );
+void  normalizeVersion( std::vector<std::vector<std::string>> & dependencies );
+Alias parseAlias( tinyxml2::XMLElement const * element, std::map<std::string, std::string> const & attributes, std::string const & category );
+BitmaskValueVariant         parseBitmaskValue( tinyxml2::XMLElement const * element );
+CommandVariant              parseCommand( tinyxml2::XMLElement const * element );
+std::vector<Command>        parseCommands( tinyxml2::XMLElement const * element );
+Component                   parseComponent( tinyxml2::XMLElement const * element );
+ConstantValue               parseConstantValue( tinyxml2::XMLElement const * element );
+Deprecate                   parseDeprecate( tinyxml2::XMLElement const * element );
+DynamicState                parseDynamicState( tinyxml2::XMLElement const * element );
+DynamicStateCmd             parseDynamicStateCmd( tinyxml2::XMLElement const * element );
 DynamicStateEnableVariant   parseDynamicStateEnable( tinyxml2::XMLElement const * element );
 DynamicStateEnableExtension parseDynamicStateEnableExtension( tinyxml2::XMLElement const * element, std::map<std::string, std::string> const & attributes );
 DynamicStateEnableStruct    parseDynamicStateEnableStruct( tinyxml2::XMLElement const * element, std::map<std::string, std::string> const & attributes );
@@ -347,6 +350,34 @@ template <typename... T>
 int getXMLLine( std::variant<T...> const & value )
 {
   return std::visit( []( auto const & val ) { return val.xmlLine; }, value );
+}
+
+bool isConstructor( std::string const & command, std::string const & handle, std::vector<Command> const & commands, std::vector<TypeStruct> const & structs )
+{
+  auto commandIt = findByName( commands, command );
+  assert( commandIt != commands.end() );
+
+  return std::ranges::any_of( commandIt->params,
+                              [&handle, &structs]( Param const & param )
+                              {
+                                if ( param.type.isNonConstPointer() )
+                                {
+                                  if ( param.type.name == handle )
+                                  {
+                                    return true;
+                                  }
+                                  else
+                                  {
+                                    auto structIt = findByName( structs, param.type.name );
+                                    if ( structIt != structs.end() )
+                                    {
+                                      return std::ranges::any_of( structIt->members,
+                                                                  [&handle]( StructMember const & member ) { return member.type.name == handle; } );
+                                    }
+                                  }
+                                }
+                                return false;
+                              } );
 }
 
 bool isLenByStructMember( std::string const & name, std::vector<Param> const & params, std::vector<TypeStruct> const & structs )
@@ -3917,6 +3948,68 @@ Vkxml parseRegistry( tinyxml2::XMLElement const * element, std::string const & a
                      "struct <" + structure.name + "> has a member <" + member.name + "> of unknown type <" + member.type.name + ">" );
     }
   }
+
+  // compile some information that could have been encoded in the XML, but is not
+
+  std::set<std::string> const constructorPrefixes{ "vkAcquire",         "vkAllocate",
+                                                   "vkCreate",          "vkEnumerate",
+                                                   "vkGetDeviceQueue",  "vkGetDisplayPlaneSupportedDisplays",
+                                                   "vkGetDrmDisplay",   "vkGetRandROutputDisplay",
+                                                   "vkGetWinrtDisplay", "vkRegister" };
+  std::set<std::string> const nonConstructors{ "vkEnumeratePhysicalDeviceGroups" };
+  std::vector<std::string>    constructors;
+  for ( auto const & command : vkxml.commands )
+  {
+    if ( !std::ranges::any_of( constructors, [&command]( std::string const & constructor ) { return constructor == command.name; } ) &&
+         !nonConstructors.contains( command.name ) &&
+         std::ranges::any_of( constructorPrefixes, [&command]( std::string const & prefix ) { return command.name.starts_with( prefix ); } ) )
+    {
+      constructors.push_back( command.name );
+    }
+  }
+  for ( auto & handle : vkxml.types.handles )
+  {
+    auto constructorIt = std::ranges::find_if(
+      constructors, [&handle, &vkxml]( auto const & constructor ) { return isConstructor( constructor, handle.name, vkxml.commands, vkxml.types.structs ); } );
+    while ( constructorIt != constructors.end() )
+    {
+      handle.constructors.push_back( *constructorIt );
+      constructors.erase( constructorIt );
+      constructorIt = std::ranges::find_if( constructors,
+                                            [&handle, &vkxml]( auto const & constructor )
+                                            { return isConstructor( constructor, handle.name, vkxml.commands, vkxml.types.structs ); } );
+    }
+    checkForError( "vk.xml", !handle.constructors.empty(), handle.xmlLine, "handle <" + handle.name + "> has no constructor command" );
+  }
+
+  // handles could have some attribute "destructor" that names to a command that destroys the handle
+  // here, we try to identify the destructor commands by their names, which is not 100% reliable, but should work for all current handles
+  const std::set<std::string> destructorPrefixes{ "vkDestroy", "vkFree", "vkRelease" };
+  std::set<std::string>       destructors;
+  for ( auto const & command : vkxml.commands )
+  {
+    if ( std::ranges::any_of( destructorPrefixes, [&command]( std::string const & prefix ) { return command.name.starts_with( prefix ); } ) )
+    {
+      destructors.insert( command.name );
+    }
+  }
+  const std::set<std::string> handlesWithoutDestructor = { "VkDisplayModeKHR", "VkPhysicalDevice", "VkQueue" };
+  for ( auto & handle : vkxml.types.handles )
+  {
+    if ( !handlesWithoutDestructor.contains( handle.name ) )
+    {
+      std::string const handleNameWithoutPrefix =
+        ( handle.name == "VkDeviceMemory" ) ? "Memory" : ( ( handle.name == "VkDisplayKHR" ) ? "DisplayEXT" : handle.name.substr( 2 ) );
+      auto destructorIt =
+        std::ranges::find_if( destructors,
+                              [&handleNameWithoutPrefix]( auto const & destructor )
+                              { return destructor.ends_with( handleNameWithoutPrefix ) || ( destructor == "vkFree" + handleNameWithoutPrefix + "s" ); } );
+      checkForError( "vk.xml", destructorIt != destructors.end(), handle.xmlLine, "handle <" + handle.name + "> has no destructor command" );
+      handle.destructor = *destructorIt;
+      destructors.erase( destructorIt );
+    }
+  }
+
   return vkxml;
 }
 

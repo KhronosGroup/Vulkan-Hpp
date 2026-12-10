@@ -108,9 +108,14 @@ public:
   void generateStaticAssertionsHppFile() const;
   void generateStructsHppFile() const;
   void generateToStringHppFile() const;
-  void prepareRAIIHandles();
 
 private:
+  enum class CommandLevel
+  {
+    first,
+    second
+  };
+
   struct NameLine
   {
     std::string name    = {};
@@ -168,33 +173,11 @@ private:
     int                   xmlLine    = {};
   };
 
-  struct NameData
-  {
-    std::string              name       = {};
-    std::vector<std::string> arraySizes = {};
-  };
-
   struct DefinesPartition
   {
     std::map<std::string, TypeDefine> callees = {};
     std::map<std::string, TypeDefine> callers = {};
     std::map<std::string, TypeDefine> values  = {};
-  };
-
-  struct HandleData
-  {
-    std::set<std::string> childrenHandles     = {};
-    std::set<std::string> commands            = {};
-    std::string           deleteCommand       = {};
-    std::string           deletePool          = {};
-    std::string           destructorType      = {};
-    std::set<std::string> secondLevelCommands = {};
-    bool                  isDispatchable      = {};
-    int                   xmlLine             = {};
-
-    // RAII data
-    size_t              destructorIndex    = {};  // index into m_vkxml.commands
-    std::vector<size_t> constructorIndices = {};  // indices into m_vkxml.commands
   };
 
   struct VectorParamData
@@ -205,7 +188,6 @@ private:
   };
 
 private:
-  void        addCommandToHandle( std::string const & name, Command const & command );
   std::string addTitleAndProtection( std::string const & title, std::string const & strIf, std::string const & strElse = {} ) const;
   template <typename RequireType>
   void appendCppModuleCommands( std::vector<RequireType> const & requireTypes,
@@ -217,7 +199,7 @@ private:
   void checkCorrectness() const;
   void checkDefineCorrectness() const;
   void checkEnumCorrectness() const;
-  bool checkEquivalentSingularConstructor( std::vector<size_t> const &        constructorIndices,
+  bool checkEquivalentSingularConstructor( std::vector<std::string> const &   constructors,
                                            Command const &                    singularConstructor,
                                            std::vector<Param>::const_iterator lenIt ) const;
   void checkExtensionCorrectness() const;
@@ -261,8 +243,6 @@ private:
   bool                     determineEnumeration( std::map<size_t, VectorParamData> const & vectorParams, std::vector<size_t> const & returnParams ) const;
   size_t                   determineInitialSkipCount( std::string const & commandName ) const;
   std::vector<size_t>      determineReturnParams( std::vector<Param> const & params ) const;
-  std::vector<size_t>      determineRAIIHandleConstructors( std::string const & handleType, size_t destructorIndex ) const;
-  size_t                   determineRAIIHandleDestructor( std::string const & handleType ) const;
   std::set<size_t>         determineSingularParams( size_t returnParam, std::map<size_t, VectorParamData> const & vectorParams ) const;
   std::set<size_t>         determineSkippedParams( std::vector<Param> const &                params,
                                                    size_t                                    initialSkipCount,
@@ -297,9 +277,8 @@ private:
                                     std::set<std::string> &                                             encounteredEnumConstants,
                                     std::function<void( ExtensionRequireEnumConstant const & )> const & enumConstantAction ) const;
   template <typename RequireType>
-  void                  forEachRequiredHandle( std::vector<RequireType> const &                                          requireTypes,
-                                               std::function<void( std::pair<std::string, HandleData> const & )> const & handleAction ) const;
-  std::set<std::string> gatherResultCodes() const;
+  void forEachRequiredHandle( std::vector<RequireType> const & requireTypes, std::function<void( TypeHandle const & )> const & handleAction ) const;
+  std::set<std::string>                                          gatherResultCodes() const;
   std::tuple<std::string, std::string, std::string, std::string> generateAllocatorTemplates( std::vector<size_t> const &               returnParams,
                                                                                              std::vector<std::string> const &          returnDataTypes,
                                                                                              std::map<size_t, VectorParamData> const & vectorParams,
@@ -608,10 +587,10 @@ private:
   std::string generateFuncPointer( TypeFuncPointer const & funcPointer ) const;
   std::string generateFuncPointers() const;
   std::string generateFunctionPointerCheck( std::string const & function, std::set<std::string> const & requiredBy, bool raii ) const;
-  std::string generateHandle( std::pair<std::string, HandleData> const & handle, std::set<std::string> & listedHandles ) const;
-  std::string generateHandleCommandDeclarations( std::set<std::string> const & commands ) const;
-  std::string generateHandleDependencies( std::pair<std::string, HandleData> const & handle, std::set<std::string> & listedHandles ) const;
-  std::string generateHandleEmpty( HandleData const & handleData ) const;
+  std::string generateHandle( TypeHandle const & handle, std::set<std::string> & listedHandles ) const;
+  std::string generateHandleCommandDeclarations( std::string const & handle ) const;
+  std::string generateHandleDependencies( std::string const & handle, std::set<std::string> & listedHandles ) const;
+  std::string generateHandleEmpty() const;
   std::string generateHandleForwardDeclarations() const;
   template <typename RequireType>
   std::string generateHandleForwardDeclarations( std::vector<RequireType> const & requireTypes, std::string const & title ) const;
@@ -667,14 +646,14 @@ private:
                                                              std::string const &              title ) const;
   std::string generateRAIIDispatchers() const;
   std::string generateRAIIFactoryReturnStatements( Command const &     command,
-                                                   std::string const & vkType,
+                                                   TypeHandle const &  handle,
                                                    bool                enumerating,
                                                    std::string const & returnType,
                                                    std::string const & returnVariable,
                                                    bool                singular ) const;
-  std::string generateRAIIHandle( std::pair<std::string, HandleData> const & handle, std::set<std::string> & listedHandles ) const;
+  std::string generateRAIIHandle( TypeHandle const & handle, std::set<std::string> & listedHandles ) const;
   std::string generateRAIIHandleCommand( std::string const & name, size_t initialSkipCount, bool definition ) const;
-  std::string generateRAIIHandleCommandDeclarations( std::pair<std::string, HandleData> const & handle ) const;
+  std::string generateRAIIHandleCommandDeclarations( std::string const & handle ) const;
   std::string generateRAIIHandleCommandEnhanced( std::string const &                       name,
                                                  Command const &                           command,
                                                  size_t                                    initialSkipCount,
@@ -694,53 +673,37 @@ private:
                                                             bool                       definition,
                                                             bool                       singular ) const;
   std::string generateRAIIHandleCommandStandard( std::string const & name, Command const & command, size_t initialSkipCount, bool definition, bool raii ) const;
-  std::pair<std::string, std::string> generateRAIIHandleConstructor( std::pair<std::string, HandleData> const & handle,
-                                                                     Command const &                            constructor,
-                                                                     std::string const &                        enter,
-                                                                     std::string const &                        leave ) const;
-  std::string                         generateRAIIHandleConstructorByCall( std::pair<std::string, HandleData> const & handle,
-                                                                           Command const &                            constructor,
-                                                                           std::string const &                        enter,
-                                                                           std::string const &                        leave,
-                                                                           bool                                       isPlural,
-                                                                           bool                                       forceSingular ) const;
-  std::pair<std::string, std::string> generateRAIIHandleConstructor1Return2Vector( std::pair<std::string, HandleData> const & handle,
-                                                                                   Command const &                            constructor,
-                                                                                   std::string const &                        enter,
-                                                                                   std::string const &                        leave,
-                                                                                   size_t                                     returnParam,
-                                                                                   std::map<size_t, VectorParamData> const &  vectorParamIndices ) const;
-  std::pair<std::string, std::string> generateRAIIHandleConstructors( std::pair<std::string, HandleData> const & handle ) const;
+  std::pair<std::string, std::string>
+    generateRAIIHandleConstructor( TypeHandle const & handle, Command const & constructor, std::string const & enter, std::string const & leave ) const;
+  std::string generateRAIIHandleConstructorByCall(
+    TypeHandle const & handle, Command const & constructor, std::string const & enter, std::string const & leave, bool isPlural, bool forceSingular ) const;
+  std::pair<std::string, std::string> generateRAIIHandleConstructor1Return2Vector( TypeHandle const &                        handle,
+                                                                                   Command const &                           constructor,
+                                                                                   std::string const &                       enter,
+                                                                                   std::string const &                       leave,
+                                                                                   size_t                                    returnParam,
+                                                                                   std::map<size_t, VectorParamData> const & vectorParamIndices ) const;
+  std::pair<std::string, std::string> generateRAIIHandleConstructors( TypeHandle const & handle ) const;
   std::string                         generateRAIIHandleConstructorArgument( Param const & param, bool definition, bool singular, bool takesOwnership ) const;
-  std::string                         generateRAIIHandleConstructorArguments( std::pair<std::string, HandleData> const & handle,
-                                                                              Command const &                            constructor,
-                                                                              bool                                       singular,
-                                                                              bool                                       takesOwnership ) const;
-  std::string generateRAIIHandleConstructorArgumentsNoDestructor( std::pair<std::string, HandleData> const & handle, bool takesOwnership ) const;
-  std::string
-    generateRAIIHandleConstructorInitializationList( std::pair<std::string, HandleData> const & handle, Command const & destructor, bool takesOwnership ) const;
-  std::string generateRAIIHandleConstructorInitializationListNoDestructor( std::pair<std::string, HandleData> const & handle, bool takesOwnership ) const;
+  std::string generateRAIIHandleConstructorArguments( TypeHandle const & handle, Command const & constructor, bool singular, bool takesOwnership ) const;
+  std::string generateRAIIHandleConstructorArgumentsNoDestructor( TypeHandle const & handle, bool takesOwnership ) const;
+  std::string generateRAIIHandleConstructorInitializationList( TypeHandle const & handle, Command const & destructor, bool takesOwnership ) const;
+  std::string generateRAIIHandleConstructorInitializationListNoDestructor( TypeHandle const & handle, bool takesOwnership ) const;
   std::string generateRAIIHandleConstructorParamName( std::string const & type, Command const & destructor ) const;
-  std::pair<std::string, std::string> generateRAIIHandleConstructorResult( std::pair<std::string, HandleData> const & handle,
-                                                                           Command const &                            constructor,
-                                                                           std::string const &                        enter,
-                                                                           std::string const &                        leave ) const;
-  std::string                         generateRAIIHandleConstructorTakeOwnership( std::pair<std::string, HandleData> const & handle ) const;
-  std::pair<std::string, std::string> generateRAIIHandleConstructorVoid( std::pair<std::string, HandleData> const & handle,
-                                                                         Command const &                            constructor,
-                                                                         std::string const &                        enter,
-                                                                         std::string const &                        leave ) const;
-  std::string                         generateRAIIHandleContext( std::pair<std::string, HandleData> const & handle ) const;
-  std::string                         generateRAIIHandleDestructorCallArguments( std::string const & handleType, Command const & destructor ) const;
+  std::pair<std::string, std::string>
+    generateRAIIHandleConstructorResult( TypeHandle const & handle, Command const & constructor, std::string const & enter, std::string const & leave ) const;
+  std::string generateRAIIHandleConstructorTakeOwnership( TypeHandle const & handle ) const;
+  std::pair<std::string, std::string>
+    generateRAIIHandleConstructorVoid( TypeHandle const & handle, Command const & constructor, std::string const & enter, std::string const & leave ) const;
+  std::string generateRAIIHandleContext() const;
+  std::string generateRAIIHandleDestructorCallArguments( std::string const & handleType, Command const & destructor ) const;
   std::tuple<std::string, std::string, std::string, std::string, std::string, std::string, std::string, std::string, std::string>
-    generateRAIIHandleDetails( std::pair<std::string, HandleData> const & handle ) const;
+    generateRAIIHandleDetails( TypeHandle const & handle ) const;
   template <typename RequireType>
   std::string generateRAIIHandleForwardDeclarations( std::vector<RequireType> const & requireTypes, std::string const & title ) const;
   std::string generateRAIIHandles() const;
-  std::string generateRAIIHandleSingularConstructorArguments( std::pair<std::string, HandleData> const & handle,
-                                                              std::vector<Param> const &                 params,
-                                                              std::string const &                        argumentType,
-                                                              std::string const &                        argumentName ) const;
+  std::string
+    generateRAIIHandleSingularConstructorArguments( TypeHandle const & handle, std::vector<Param> const & params, std::string const & argumentName ) const;
   template <class Predicate, class Extraction>
   std::string generateReplacedExtensionsList( Predicate p, Extraction e ) const;
   std::string generateResultAssignment( Command const & command ) const;
@@ -817,14 +780,14 @@ private:
                                      CommandFlavourFlags                       flavourFlags ) const;
   std::string generateUnion( TypeUnion const & vkUnion ) const;
   std::string generateUnionSetter( TypeUnion const & vkUnion, size_t index ) const;
-  std::string generateUniqueHandle( std::pair<std::string, HandleData> const & handleData ) const;
+  std::string generateUniqueHandle( TypeHandle const & handle ) const;
   template <typename RequireType>
   std::string generateUniqueHandle( std::vector<RequireType> const & requireType, std::string const & title, std::set<std::string> & listedHandles ) const;
   std::string generateUniqueHandles() const;
-  std::string generateSharedHandle( std::pair<std::string, HandleData> const & handleData ) const;
+  std::string generateSharedHandle( TypeHandle const & handle ) const;
   template <typename RequireType>
   std::string generateSharedHandle( std::vector<RequireType> const & requireTypes, std::string const & title, std::set<std::string> & listedHandles ) const;
-  std::string generateSharedHandleNoDestroy( std::pair<std::string, HandleData> const & handleData ) const;
+  std::string generateSharedHandleNoDestroy( TypeHandle const & handle ) const;
   template <typename RequireType>
   std::string                         generateSharedHandleNoDestroy( std::vector<RequireType> const & requireTypes, std::string const & title ) const;
   std::string                         generateSharedHandles() const;
@@ -836,7 +799,7 @@ private:
                                                                std::map<size_t, std::vector<size_t>> const & countToVectorMap,
                                                                std::set<size_t> const &                      skippedParams,
                                                                bool                                          onlyThrows ) const;
-  std::pair<std::string, std::string> getParentTypeAndName( std::pair<std::string, HandleData> const & handle ) const;
+  std::pair<std::string, std::string> getParentTypeAndName( TypeHandle const & handle ) const;
   std::pair<std::string, std::string> getPoolTypeAndName( std::string const & type ) const;
   std::string                         getProtectFromPlatform( std::string const & platformName ) const;
   std::string                         getProtectFromTitle( std::string const & title ) const;
@@ -853,7 +816,6 @@ private:
   void handleRemovals();
   template <typename RequireType>
   bool handleRemovalType( std::string const & type, std::vector<RequireType> & requireTypes );
-  bool hasArrayConstructor( HandleData const & handleData ) const;
   bool hasLen( StructMember const & member, std::vector<StructMember> const & members ) const;
   bool hasParentHandle( std::string const & handle, std::string const & parent ) const;
   bool hasPointerParams( std::vector<Param> const & params ) const;
@@ -866,7 +828,7 @@ private:
   bool isHandleTypeByStructure( std::string const & type ) const;
   bool isLenByStructMember( std::string const & name, std::vector<Param> const & params ) const;
   bool isLenByStructMember( std::string const & name, Param const & param ) const;
-  bool isMultiSuccessCodeConstructor( std::vector<size_t> const & constructorIndices ) const;
+  bool isMultiSuccessCodeConstructor( std::vector<std::string> const & constructors ) const;
   bool isParam( std::string const & name, std::vector<Param> const & params ) const;
   bool isSimpleStructure( std::string const & name ) const;
   bool isStructMember( std::string const & name, std::vector<StructMember> const & members ) const;
@@ -884,13 +846,13 @@ private:
                                                                                std::set<size_t> const &                  singularParams,
                                                                                std::set<size_t> const &                  skippedParams ) const;
   DefinesPartition                                       partitionDefines( std::vector<TypeDefine> const & defines ) const;
-  void                                                   registerDeleter( Command const & command );
-  void rescheduleRAIIHandle( std::string & str, std::pair<std::string, HandleData> const & handle, std::set<std::string> & listedHandles ) const;
+  void                                                   registerCommand( std::string const & name, Command const & command );
+  void rescheduleRAIIHandle( std::string & str, TypeHandle const & handle, std::set<std::string> & listedHandles ) const;
   template <typename RequireType>
-  std::vector<std::string> selectCommandsByHandle( std::vector<RequireType> const & requireTypes,
-                                                   std::set<std::string> const &    handleCommands,
-                                                   std::set<std::string> &          listedCommands ) const;
-  bool                     skipLeadingGrandParent( std::pair<std::string, HandleData> const & handle ) const;
+  std::vector<std::string> selectCommandsByHandle( std::vector<RequireType> const &                          requireTypes,
+                                                   std::vector<std::pair<std::string, CommandLevel>> const & handleCommands,
+                                                   std::set<std::string> &                                   listedCommands ) const;
+  bool                     skipLeadingGrandParent( TypeHandle const & handle ) const;
   std::string              stripPluralS( std::string const & name ) const;
   bool                     structureChainHoldsHandle( std::string const & name ) const;
   bool                     structureChainHoldsVector( std::string const & name ) const;
@@ -900,13 +862,13 @@ private:
   StructMember const &     vectorMemberByStructure( std::string const & structureType ) const;
 
 private:
-  std::string                       m_api;
-  std::string                       m_copyrightMessage;
-  DefinesPartition                  m_definesPartition;  // partition defined macros into mutually-exclusive sets of callees, callers, and values
-  std::map<std::string, EnumData>   m_enums;
-  std::map<std::string, HandleData> m_handles;
-  std::string                       m_version;
-  Vkxml                             m_vkxml;
+  std::string                                                              m_api;
+  std::string                                                              m_copyrightMessage;
+  std::map<std::string, std::vector<std::pair<std::string, CommandLevel>>> m_commandsByHandle;
+  DefinesPartition                m_definesPartition;  // partition defined macros into mutually-exclusive sets of callees, callers, and values
+  std::map<std::string, EnumData> m_enums;
+  std::string                     m_version;
+  Vkxml                           m_vkxml;
 
   mutable std::set<std::string> m_generatedCommands;
 };

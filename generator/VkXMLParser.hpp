@@ -80,6 +80,10 @@ struct TypeHandle
   std::set<std::string>      requiredBy  = {};
   Type                       type        = {};
   int                        xmlLine     = {};
+
+  // some information that could have been encoded in the XML, but isn't, so we have to keep track of it ourselves
+  std::vector<std::string> constructors = {};
+  std::string              destructor   = {};
 };
 
 using HandleVariant = std::variant<TypeHandle, Alias>;

@@ -31,6 +31,7 @@ if( NOT ( ( CMAKE_CXX_COMPILER_ID STREQUAL "Clang" ) AND ( CMAKE_CXX_COMPILER_VE
 endif()
 vulkan_hpp__setup_test( NAME NoSmartHandle )
 vulkan_hpp__setup_test( NAME Reflection )
+vulkan_hpp__setup_test( NAME SamplesUtilsHeaders )
 vulkan_hpp__setup_test( NAME StridedArrayProxy )
 vulkan_hpp__setup_test( NAME StructureChain )
 # add_subdirectory( UniqueHandle ) # really messy setup, test needs to be shortened

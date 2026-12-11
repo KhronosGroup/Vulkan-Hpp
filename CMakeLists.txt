@@ -48,6 +48,7 @@ option( VULKAN_HPP_BUILD_WITH_LOCAL_VULKAN_HPP "Build with local Vulkan headers"
 # See https://cmake.org/cmake/help/latest/manual/cmake-cxxmodules.7.html
 cmake_dependent_option( VULKAN_HPP_BUILD_CXX_MODULE "Build and test the C++ named module." ON
 	[[ CMAKE_CXX_STDLIB_MODULES_JSON ]] OFF )
+cmake_dependent_option( VULKAN_HPP_SAMPLES_BUILD_MODULES_ONLY "Build only the C++ module (MODULE_*) sample variants, skipping the plain ones" OFF "VULKAN_HPP_BUILD_CXX_MODULE" OFF )
 
 # options for vulkan hpp compile definitions (see https://github.com/KhronosGroup/Vulkan-Hpp/tree/main?tab=readme-ov-file#configuration-options for details)
 option( VULKAN_HPP_DISABLE_ENHANCED_MODE "Disable all enhanced functionality apart from scoped enums, bitmasks, default initialization and vk::StructureChain" OFF )
@@ -234,31 +235,41 @@ if( VULKAN_HPP_RUN_GENERATOR )
 	add_custom_target( build_video_hpp ALL DEPENDS "${vulkan_video_hpp}" "${video_spec}" )
 endif()
 
-function( vulkan_hpp__setup_vulkan_module )
+# declares a target providing one or more C++ named modules (FILE_SET of *.cppm files); usable from subdirectories too
+function( vulkan_hpp__setup_cxx_module )
 	set( options )
 	set( oneValueArgs NAME FILE_SET_NAME )
-	set( multiValueArgs FILE_SET ALIAS )
+	set( multiValueArgs FILE_SET ALIAS LINK_LIBRARIES )
 	cmake_parse_arguments( TARGET "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN} )
 
 	if ( NOT TARGET_NAME )
-		message( FATAL_ERROR "NAME must be defined in vulkan_hpp__setup_module" )
+		message( FATAL_ERROR "NAME must be defined in vulkan_hpp__setup_cxx_module" )
 	endif()
 
 	add_library( ${TARGET_NAME} )
 	foreach( TARGET_ALIAS_NAME IN LISTS TARGET_ALIAS )
 		add_library(${TARGET_ALIAS_NAME} ALIAS ${TARGET_NAME})
 	endforeach()
-
-	target_compile_features( ${TARGET_NAME} PUBLIC cxx_std_23 )
+	target_compile_features( ${TARGET_NAME} PUBLIC cxx_std_20 )
 	set_target_properties( ${TARGET_NAME} PROPERTIES CXX_SCAN_FOR_MODULES ON )
 
+	# Clang building `import std;` against MSVC's STL isn't warning-clean yet (https://github.com/microsoft/STL/issues/5975).
+	# Propagate these flags to module consumers so their synthetic module builds use the same options.
+	if( CMAKE_CXX_COMPILER_ID STREQUAL "Clang" )
+		if( CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC" )
+			target_compile_options( ${TARGET_NAME} PUBLIC /clang:-Wno-reserved-module-identifier /clang:-Wno-include-angled-in-module-purview )
+		else()
+			target_compile_options( ${TARGET_NAME} PUBLIC -Wno-reserved-module-identifier -Wno-include-angled-in-module-purview )
+		endif()
+	endif()
+
 	if ( NOT TARGET_FILE_SET )
-		message( FATAL_ERROR "FILE_SET must be defined in vulkan_hpp__setup_module" )
+		message( FATAL_ERROR "FILE_SET must be defined in vulkan_hpp__setup_cxx_module" )
 	endif()
 
 	list(LENGTH TARGET_FILE_SET TARGET_FILE_SET_LENGTH)
 	if ( TARGET_FILE_SET_LENGTH LESS 1 )
-		message(FATAL_ERROR "FILE_SET in vulkan_hpp__setup_module must at least one source file")
+		message(FATAL_ERROR "FILE_SET in vulkan_hpp__setup_cxx_module must at least one source file")
 	endif()
 
 	target_sources( ${TARGET_NAME} PUBLIC
@@ -266,10 +277,83 @@ function( vulkan_hpp__setup_vulkan_module )
 		BASE_DIRS ${CMAKE_CURRENT_FUNCTION_LIST_DIR}
 		TYPE CXX_MODULES
 		FILES ${TARGET_FILE_SET} )
-	target_link_libraries( ${TARGET_NAME} PUBLIC Vulkan::Hpp )
+	if( TARGET_LINK_LIBRARIES )
+		target_link_libraries( ${TARGET_NAME} PUBLIC ${TARGET_LINK_LIBRARIES} )
+	endif()
 endfunction()
 
-# shared local-vs-system Vulkan include directory setup
+# declares a target providing VulkanHpp and VulkanVideoHpp as the C++ named modules `vulkan` and `vulkan_video`;
+# its include directories and compile definitions come from LINK_LIBRARIES (e.g. Vulkan::Hpp), or are set by the caller
+function( vulkan_hpp__setup_vulkan_module )
+	set( options )
+	set( oneValueArgs NAME )
+	set( multiValueArgs ALIAS LINK_LIBRARIES )
+	cmake_parse_arguments( TARGET "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN} )
+
+	vulkan_hpp__setup_cxx_module( NAME ${TARGET_NAME}
+		ALIAS ${TARGET_ALIAS}
+		FILE_SET_NAME vulkan_module_file
+		FILE_SET
+			"${CMAKE_CURRENT_FUNCTION_LIST_DIR}/vulkan/vulkan.cppm"
+			"${CMAKE_CURRENT_FUNCTION_LIST_DIR}/vulkan/vulkan_video.cppm"
+		LINK_LIBRARIES ${TARGET_LINK_LIBRARIES} )
+	# platform-conditional constants (e.g. KHRWin32SurfaceExtensionName) are baked into the module at
+	# build time, so the module needs the same VK_USE_PLATFORM_* macro as any other consuming target.
+	vulkan_hpp__setup_platform( NAME ${TARGET_NAME} )
+	if( VULKAN_HPP_RUN_GENERATOR )
+		add_dependencies( ${TARGET_NAME} build_vulkan_hpp build_video_hpp )
+	endif()
+endfunction()
+
+# builds glm's C++ named module (glm/glm/glm.cppm), reusing the header-only glm::glm target for its dependencies.
+function( vulkan_hpp__setup_glm_module )
+	vulkan_hpp__setup_cxx_module(
+		NAME glm_module
+		ALIAS glm::module
+		FILE_SET_NAME glm_module_file
+		FILE_SET "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/glm/glm/glm.cppm"
+		LINK_LIBRARIES glm::glm )
+	# without these, glm.cppm only exports lookAt/perspective/radians/... as glm::gtc::x / glm::ext::x
+	target_compile_definitions( glm_module PRIVATE GLM_GTC_INLINE_NAMESPACE GLM_EXT_INLINE_NAMESPACE )
+endfunction()
+
+# applies the compile definitions selected by the VULKAN_HPP_* options to target NAME, with the given SCOPE.
+# The dispatcher (VULKAN_HPP_DISPATCH_LOADER_DYNAMIC, VK_NO_PROTOTYPES) is left to the caller, as are the options in EXCLUDE.
+function( vulkan_hpp__setup_vulkan_definitions )
+	set( options )
+	set( oneValueArgs NAME SCOPE )
+	set( multiValueArgs EXCLUDE )
+	cmake_parse_arguments( TARGET "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN} )
+
+	# most options map 1:1 to an identically named compile definition
+	foreach( VULKAN_HPP_OPTION
+		VULKAN_HPP_DISABLE_ENHANCED_MODE
+		VULKAN_HPP_FLAGS_MASK_TYPE_AS_PUBLIC
+		VULKAN_HPP_HANDLE_ERROR_OUT_OF_DATE_AS_SUCCESS
+		VULKAN_HPP_HANDLES_MOVE_EXCHANGE
+		VULKAN_HPP_NO_CONSTRUCTORS
+		VULKAN_HPP_NO_DEFAULT_DISPATCHER
+		VULKAN_HPP_NO_EXCEPTIONS
+		VULKAN_HPP_NO_NODISCARD_WARNINGS
+		VULKAN_HPP_NO_SETTERS
+		VULKAN_HPP_NO_SMART_HANDLE
+		VULKAN_HPP_NO_SPACESHIP_OPERATOR
+		VULKAN_HPP_NO_TO_STRING
+		VULKAN_HPP_NO_WIN32_PROTOTYPES
+		VULKAN_HPP_RAII_NO_EXCEPTIONS
+		VULKAN_HPP_SMART_HANDLE_IMPLICIT_CAST
+		VULKAN_HPP_USE_REFLECT
+		VULKAN_HPP_USE_STD_EXPECTED )
+		if( ${VULKAN_HPP_OPTION} AND NOT VULKAN_HPP_OPTION IN_LIST TARGET_EXCLUDE )
+			target_compile_definitions( ${TARGET_NAME} ${TARGET_SCOPE} "${VULKAN_HPP_OPTION}" )
+		endif()
+	endforeach()
+	# VULKAN_HPP_TYPESAFE_CONVERSION is inverted and carries an explicit value when disabled
+	if( NOT VULKAN_HPP_TYPESAFE_CONVERSION AND NOT "VULKAN_HPP_TYPESAFE_CONVERSION" IN_LIST TARGET_EXCLUDE )
+		target_compile_definitions( ${TARGET_NAME} ${TARGET_SCOPE} "VULKAN_HPP_TYPESAFE_CONVERSION=0" )
+	endif()
+endfunction()
+
 function( vulkan_hpp__setup_vulkan_include_dirs )
 	set( options )
 	set( oneValueArgs NAME SCOPE )
@@ -297,30 +381,10 @@ function( vulkan_hpp__setup_vulkan_targets )
 	endif()
 
 	# set up compile definitions
-	# most options map 1:1 to an identically named compile definition
-	foreach( VULKAN_HPP_OPTION
-		VK_NO_PROTOTYPES
-		VULKAN_HPP_DISABLE_ENHANCED_MODE
-		VULKAN_HPP_FLAGS_MASK_TYPE_AS_PUBLIC
-		VULKAN_HPP_HANDLE_ERROR_OUT_OF_DATE_AS_SUCCESS
-		VULKAN_HPP_HANDLES_MOVE_EXCHANGE
-		VULKAN_HPP_NO_CONSTRUCTORS
-		VULKAN_HPP_NO_DEFAULT_DISPATCHER
-		VULKAN_HPP_NO_EXCEPTIONS
-		VULKAN_HPP_NO_NODISCARD_WARNINGS
-		VULKAN_HPP_NO_SETTERS
-		VULKAN_HPP_NO_SMART_HANDLE
-		VULKAN_HPP_NO_SPACESHIP_OPERATOR
-		VULKAN_HPP_NO_TO_STRING
-		VULKAN_HPP_NO_WIN32_PROTOTYPES
-		VULKAN_HPP_RAII_NO_EXCEPTIONS
-		VULKAN_HPP_SMART_HANDLE_IMPLICIT_CAST
-		VULKAN_HPP_USE_REFLECT
-		VULKAN_HPP_USE_STD_EXPECTED )
-		if( ${VULKAN_HPP_OPTION} )
-			target_compile_definitions( VulkanHpp INTERFACE "${VULKAN_HPP_OPTION}" )
-		endif()
-	endforeach()
+	vulkan_hpp__setup_vulkan_definitions( NAME VulkanHpp SCOPE INTERFACE )
+	if( VK_NO_PROTOTYPES )
+		target_compile_definitions( VulkanHpp INTERFACE "VK_NO_PROTOTYPES" )
+	endif()
 	if( VULKAN_HPP_DISPATCH_LOADER_DYNAMIC )
 		target_compile_definitions(VulkanHpp INTERFACE "VULKAN_HPP_DISPATCH_LOADER_DYNAMIC" )
 		if( UNIX )
@@ -334,20 +398,10 @@ function( vulkan_hpp__setup_vulkan_targets )
 			message(WARNING "Could not link to system Vulkan libraries, consider using VULKAN_HPP_DISPATCH_LOADER_DYNAMIC")
 		endif()
 	endif()
-	# VULKAN_HPP_TYPESAFE_CONVERSION is inverted and carries an explicit value when disabled
-	if( NOT VULKAN_HPP_TYPESAFE_CONVERSION )
-		target_compile_definitions(VulkanHpp INTERFACE "VULKAN_HPP_TYPESAFE_CONVERSION=0" )
-	endif()
 
 	# Build Vulkan-Hpp as a module
 	if( VULKAN_HPP_BUILD_CXX_MODULE )
-		# create target providing VulkanHpp and VulkanVideoHpp as C++ named modules
-		vulkan_hpp__setup_vulkan_module( NAME VulkanHppModule
-			FILE_SET_NAME vulkan_module_file
-			FILE_SET
-				"${CMAKE_CURRENT_FUNCTION_LIST_DIR}/vulkan/vulkan.cppm"
-				"${CMAKE_CURRENT_FUNCTION_LIST_DIR}/vulkan/vulkan_video.cppm"
-			ALIAS Vulkan::HppModule )
+		vulkan_hpp__setup_vulkan_module( NAME VulkanHppModule ALIAS Vulkan::HppModule LINK_LIBRARIES Vulkan::Hpp )
 	endif()
 endfunction()
 
@@ -422,7 +476,15 @@ function( vulkan_hpp__setup_sample )
 
 	vulkan_hpp__setup_project( NAME ${TARGET_NAME} )
 	add_executable( ${TARGET_NAME} ${TARGET_HEADERS} ${TARGET_SOURCES} )
-	vulkan_hpp__setup_target_defaults( NAME ${TARGET_NAME} )
+	if( VULKAN_HPP_BUILD_CXX_MODULE )
+		vulkan_hpp__setup_platform( NAME ${TARGET_NAME} )
+		target_compile_definitions( ${TARGET_NAME} PRIVATE VULKAN_HPP_USE_CXX_MODULE )
+		set_target_properties( ${TARGET_NAME} PROPERTIES
+			CXX_STANDARD_REQUIRED ON
+			CXX_SCAN_FOR_MODULES ON )
+	else()
+		vulkan_hpp__setup_target_defaults( NAME ${TARGET_NAME} )
+	endif()
 
 	if( TARGET_FOLDER )
 		set_target_properties( ${TARGET_NAME} PROPERTIES FOLDER "${TARGET_FOLDER}" )
@@ -432,7 +494,7 @@ function( vulkan_hpp__setup_sample )
 		target_link_libraries( ${TARGET_NAME} PRIVATE "${TARGET_LIBS}" )
 	endif()
 
-	if( VULKAN_HPP_PRECOMPILE )
+	if( VULKAN_HPP_PRECOMPILE AND NOT VULKAN_HPP_BUILD_CXX_MODULE )
 		if( TARGET_PCH_REUSE )
 			target_precompile_headers( ${TARGET_NAME} REUSE_FROM "${TARGET_PCH_REUSE}" )
 		elseif( TARGET_PCH )
@@ -441,10 +503,12 @@ function( vulkan_hpp__setup_sample )
 	endif()
 endfunction()
 
-# sets up a sample executable, reusing the utils_<LINKAGE> library (static or dynamic).
-# RAII additionally prefixes the target name with RAII_ and places it in the RAII_Samples folder.
+# sets up a sample executable reusing utils_<LINKAGE>; RAII prefixes the name and switches to RAII_Samples
+# CTEST registers the sample as a smoke test; only use it for samples that need nothing but the Vulkan loader (no device, no window)
+# REQUIRES_TO_STRING marks samples printing with vk::to_string outside of Debug-only code: their plain variants include
+# vulkan_to_string.hpp themselves, but their module variants can't, so these are skipped with VULKAN_HPP_NO_TO_STRING
 function( vulkan_hpp__setup_sample_variant )
-	set( options RAII )
+	set( options CTEST RAII REQUIRES_TO_STRING )
 	set( oneValueArgs NAME LINKAGE )
 	set( multiValueArgs HEADERS SOURCES )
 	cmake_parse_arguments( TARGET "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN} )
@@ -459,27 +523,46 @@ function( vulkan_hpp__setup_sample_variant )
 		set( TARGET_SOURCES ${TARGET_NAME}.cpp )
 	endif()
 
-	set( SAMPLE_LIBS utils_${TARGET_LINKAGE} )
+	if( TARGET_RAII )
+		set( SAMPLE_NAME   RAII_${TARGET_NAME} )
+		set( SAMPLE_FOLDER RAII_Samples )
+	else()
+		set( SAMPLE_NAME   ${TARGET_NAME} )
+		set( SAMPLE_FOLDER Samples )
+	endif()
+
+	if( VULKAN_HPP_BUILD_CXX_MODULE )
+		if( TARGET_REQUIRES_TO_STRING AND VULKAN_HPP_NO_TO_STRING )
+			message( STATUS "Skipping MODULE_${SAMPLE_NAME}: it needs vk::to_string, which VULKAN_HPP_NO_TO_STRING removes from the vulkan module" )
+			return()
+		endif()
+		set( SAMPLE_TARGET_NAME MODULE_${SAMPLE_NAME} )
+		if( TARGET_RAII )
+			set( SAMPLE_LIBS RAII_utils::module )
+		else()
+			set( SAMPLE_LIBS utils::module_${TARGET_LINKAGE} )
+		endif()
+	else()
+		set( SAMPLE_TARGET_NAME ${SAMPLE_NAME} )
+		set( SAMPLE_LIBS utils_${TARGET_LINKAGE} )
+		set( SAMPLE_PCH_REUSE utils_${TARGET_LINKAGE} )
+	endif()
 	if( TARGET_LINKAGE STREQUAL "static" )
 		find_package( Vulkan REQUIRED )
 		list( APPEND SAMPLE_LIBS ${Vulkan_LIBRARIES} )
 	endif()
 
-	if( TARGET_RAII )
-		set( SAMPLE_NAME RAII_${TARGET_NAME} )
-		set( SAMPLE_FOLDER RAII_Samples )
-	else()
-		set( SAMPLE_NAME ${TARGET_NAME} )
-		set( SAMPLE_FOLDER Samples )
-	endif()
-
 	vulkan_hpp__setup_sample(
-		NAME         ${SAMPLE_NAME}
-		FOLDER       ${SAMPLE_FOLDER}
-		PCH_REUSE    utils_${TARGET_LINKAGE}
-		HEADERS      ${TARGET_HEADERS}
-		SOURCES      ${TARGET_SOURCES}
-		LIBS         ${SAMPLE_LIBS} )
+		NAME      ${SAMPLE_TARGET_NAME}
+		FOLDER    ${SAMPLE_FOLDER}
+		PCH_REUSE ${SAMPLE_PCH_REUSE}
+		HEADERS   ${TARGET_HEADERS}
+		SOURCES   ${TARGET_SOURCES}
+		LIBS      ${SAMPLE_LIBS} )
+
+	if( TARGET_CTEST )
+		add_test( NAME ${SAMPLE_TARGET_NAME} COMMAND ${SAMPLE_TARGET_NAME} )
+	endif()
 endfunction()
 
 function( vulkan_hpp__setup_sample_raii )
@@ -587,9 +670,16 @@ vulkan_hpp__setup_vulkan_targets()
 
 if( VULKAN_HPP_SAMPLES_BUILD )
 	# external libraries
-	find_package( glm QUIET )
-	if( NOT glm_FOUND )
+	# glm's C++ named module (glm.cppm) only comes with the bundled glm/ submodule, so module builds always use that one
+	if( NOT VULKAN_HPP_BUILD_CXX_MODULE )
+		find_package( glm QUIET )
+	endif()
+	if( VULKAN_HPP_BUILD_CXX_MODULE OR NOT glm_FOUND )
 		add_subdirectory( glm )
+		if( VULKAN_HPP_BUILD_CXX_MODULE )
+			# build glm's C++ named module (glm.cppm), reused by utils::module_* below
+			vulkan_hpp__setup_glm_module()
+		endif()
 	endif()
 
 	find_package( glfw3 QUIET )
@@ -610,7 +700,8 @@ if( VULKAN_HPP_SAMPLES_BUILD )
 endif()
 
 if( VULKAN_HPP_SAMPLES_BUILD )
-	# samples
+	# samples, some of which register themselves as smoke tests (see vulkan_hpp__setup_sample_variant)
+	enable_testing()
 	add_subdirectory( samples )
 	add_subdirectory( RAII_Samples )
 endif()

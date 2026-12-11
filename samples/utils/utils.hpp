@@ -392,10 +392,13 @@ namespace vk
                                                    vk::Format           depthFormat,
                                                    vk::AttachmentLoadOp loadOp           = vk::AttachmentLoadOp::eClear,
                                                    vk::ImageLayout      colorFinalLayout = vk::ImageLayout::ePresentSrcKHR );
+#if !defined( NDEBUG )
+    // debug only: prints with vk::to_string, which isn't available in non-Debug module builds with VULKAN_HPP_NO_TO_STRING
     VKAPI_ATTR vk::Bool32 VKAPI_CALL debugUtilsMessengerCallback( vk::DebugUtilsMessageSeverityFlagBitsEXT       messageSeverity,
                                                                   vk::DebugUtilsMessageTypeFlagsEXT              messageTypes,
                                                                   vk::DebugUtilsMessengerCallbackDataEXT const * pCallbackData,
                                                                   VULKAN_HPP_MAYBE_UNUSED void * pUserData );
+#endif
     std::uint32_t                         findGraphicsQueueFamilyIndex( std::vector<vk::QueueFamilyProperties> const & queueFamilyProperties );
     std::pair<std::uint32_t, std::uint32_t>    findGraphicsAndPresentQueueFamilyIndex( vk::PhysicalDevice physicalDevice, vk::SurfaceKHR const & surface );
     std::uint32_t findMemoryType( vk::PhysicalDeviceMemoryProperties const & memoryProperties, std::uint32_t typeBits, vk::MemoryPropertyFlags requirementsMask );
@@ -413,7 +416,9 @@ namespace vk
     );
     std::vector<std::string>             getDeviceExtensions();
     std::vector<std::string>             getInstanceExtensions();
+#if !defined( NDEBUG )
     vk::DebugUtilsMessengerCreateInfoEXT makeDebugUtilsMessengerCreateInfoEXT();
+#endif
 #if defined( NDEBUG )
     vk::StructureChain<vk::InstanceCreateInfo>
 #else

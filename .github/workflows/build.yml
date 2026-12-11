@@ -189,6 +189,23 @@ jobs:
           done
         done
 
+    # Unlike the plain samples, the module samples see VULKAN_HPP_NO_TO_STRING through the `vulkan` module they import.
+    - name: Build Samples with C++ modules and VULKAN_HPP_NO_TO_STRING
+      if: matrix.env.modules
+      env:
+        LLVM_PREFIX: ${{ steps.get_llvm_prefix.outputs.prefix }}
+      run: |
+        for BUILD_TYPE in Debug Release; do
+          cmake -B build -G '${{matrix.env.gen}}' --fresh --preset samples           \
+            -D VULKAN_HPP_BUILD_CXX_MODULE=ON                                        \
+            -D VULKAN_HPP_NO_TO_STRING=ON                                            \
+            ${{ env.VAR_CMAKE_FLAGS }}                                               \
+            -D CMAKE_CXX_STANDARD=${{matrix.env.cxx_max}}                            \
+            -D CMAKE_BUILD_TYPE=$BUILD_TYPE                                           \
+            ${{ matrix.env.modules && contains(matrix.env.os, 'macos') && '-D CMAKE_C_COMPILER="$LLVM_PREFIX/bin/clang" -D CMAKE_CXX_COMPILER="$LLVM_PREFIX/bin/clang++" -D CMAKE_CXX_STDLIB_MODULES_JSON="$LLVM_PREFIX/lib/c++/libc++.modules.json"' || '' }}
+          cmake --build build --parallel --config $BUILD_TYPE --clean-first
+        done
+
     # Run all unit tests with C++11 to maximum support C++ version.
     # Module runners ignore all versions below C++20.
     - name: Build Tests with C++11 to C++${{matrix.env.cxx_max}}

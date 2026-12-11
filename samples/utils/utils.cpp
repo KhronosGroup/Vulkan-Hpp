@@ -339,13 +339,13 @@ namespace vk
       return device.createRenderPass( vk::RenderPassCreateInfo( vk::RenderPassCreateFlags(), attachmentDescriptions, subpassDescription ) );
     }
 
+#if !defined( NDEBUG )
     VKAPI_ATTR vk::Bool32 VKAPI_CALL debugUtilsMessengerCallback( vk::DebugUtilsMessageSeverityFlagBitsEXT       messageSeverity,
                                                                   vk::DebugUtilsMessageTypeFlagsEXT              messageTypes,
                                                                   const vk::DebugUtilsMessengerCallbackDataEXT * pCallbackData,
                                                                   VULKAN_HPP_MAYBE_UNUSED void * pUserData )
     {
       VULKAN_HPP_UNUSED( pUserData );
-#if !defined( NDEBUG )
       switch ( static_cast<std::uint32_t>( pCallbackData->messageIdNumber ) )
       {
         case 0:
@@ -359,7 +359,6 @@ namespace vk
           // Validation Performance Warning: Using debug builds of the validation layers *will* adversely affect performance.
           return vk::False;
       }
-#endif
 
       std::cerr << vk::to_string( messageSeverity ) << ": " << vk::to_string( messageTypes ) << ":\n";
       std::cerr << std::string( "\t" ) << "messageIDName   = <" << pCallbackData->pMessageIdName << ">\n";
@@ -397,6 +396,7 @@ namespace vk
       }
       return vk::False;
     }
+#endif
 
     std::uint32_t findGraphicsQueueFamilyIndex( std::vector<vk::QueueFamilyProperties> const & queueFamilyProperties )
     {
@@ -1021,6 +1021,7 @@ namespace vk
       return WindowData( window, windowName, extent );
     }
 
+#if !defined( NDEBUG )
     vk::DebugUtilsMessengerCreateInfoEXT makeDebugUtilsMessengerCreateInfoEXT()
     {
       return { {},
@@ -1029,6 +1030,7 @@ namespace vk
                  vk::DebugUtilsMessageTypeFlagBitsEXT::eValidation,
                &vk::su::debugUtilsMessengerCallback };
     }
+#endif
 
 #if defined( NDEBUG )
     vk::StructureChain<vk::InstanceCreateInfo>

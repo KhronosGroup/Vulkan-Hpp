@@ -39,7 +39,11 @@ else()
 		set( VULKAN_MODULE VulkanHppModule_samples_${LINKAGE} )
 		vulkan_hpp__setup_vulkan_module( NAME ${VULKAN_MODULE} )
 		vulkan_hpp__setup_vulkan_include_dirs( NAME ${VULKAN_MODULE} SCOPE PUBLIC )
-		vulkan_hpp__setup_vulkan_definitions( NAME ${VULKAN_MODULE} SCOPE PUBLIC )
+		# utils' Debug-only code prints with vk::to_string, so VULKAN_HPP_NO_TO_STRING only applies to non-Debug builds
+		vulkan_hpp__setup_vulkan_definitions( NAME ${VULKAN_MODULE} SCOPE PUBLIC EXCLUDE VULKAN_HPP_NO_TO_STRING )
+		if( VULKAN_HPP_NO_TO_STRING )
+			target_compile_definitions( ${VULKAN_MODULE} PUBLIC $<$<NOT:$<CONFIG:Debug>>:VULKAN_HPP_NO_TO_STRING> )
+		endif()
 		set_target_properties( ${VULKAN_MODULE} PROPERTIES FOLDER "Samples" )
 
 		vulkan_hpp__setup_cxx_module(

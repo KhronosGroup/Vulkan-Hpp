@@ -505,8 +505,10 @@ endfunction()
 
 # sets up a sample executable reusing utils_<LINKAGE>; RAII prefixes the name and switches to RAII_Samples
 # CTEST registers the sample as a smoke test; only use it for samples that need nothing but the Vulkan loader (no device, no window)
+# REQUIRES_TO_STRING marks samples printing with vk::to_string outside of Debug-only code: their plain variants include
+# vulkan_to_string.hpp themselves, but their module variants can't, so these are skipped with VULKAN_HPP_NO_TO_STRING
 function( vulkan_hpp__setup_sample_variant )
-	set( options CTEST RAII )
+	set( options CTEST RAII REQUIRES_TO_STRING )
 	set( oneValueArgs NAME LINKAGE )
 	set( multiValueArgs HEADERS SOURCES )
 	cmake_parse_arguments( TARGET "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN} )
@@ -530,6 +532,10 @@ function( vulkan_hpp__setup_sample_variant )
 	endif()
 
 	if( VULKAN_HPP_BUILD_CXX_MODULE )
+		if( TARGET_REQUIRES_TO_STRING AND VULKAN_HPP_NO_TO_STRING )
+			message( STATUS "Skipping MODULE_${SAMPLE_NAME}: it needs vk::to_string, which VULKAN_HPP_NO_TO_STRING removes from the vulkan module" )
+			return()
+		endif()
 		set( SAMPLE_TARGET_NAME MODULE_${SAMPLE_NAME} )
 		if( TARGET_RAII )
 			set( SAMPLE_LIBS RAII_utils::module )

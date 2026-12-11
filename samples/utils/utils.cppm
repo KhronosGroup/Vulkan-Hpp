@@ -23,7 +23,8 @@ module;
 
 export module utils;
 
-// vulkan_to_string.hpp (vk::to_string) is already transitively included by vulkan.hpp, and thus re-exported by `vulkan`.
+// vk::to_string comes from `vulkan`, which keeps it in Debug builds even with VULKAN_HPP_NO_TO_STRING (see CMakeLists.txt);
+// utils only uses it in its Debug-only code.
 import glm;
 import std;
 import vulkan;

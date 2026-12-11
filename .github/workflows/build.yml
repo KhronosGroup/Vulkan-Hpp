@@ -161,9 +161,11 @@ jobs:
             -D CMAKE_CXX_STANDARD=${{matrix.env.cxx_max}}                  \
             -D CMAKE_BUILD_TYPE=$BUILD_TYPE
           cmake --build build --parallel --config $BUILD_TYPE --clean-first
+          # smoke tests for the samples that only need the Vulkan loader (none are registered without a Vulkan SDK)
+          ctest --test-dir build -C $BUILD_TYPE --output-on-failure --timeout 60
         done
 
-    # Build samples and their utils::module / RAII_utils::module C++ named module variants.
+    # Build samples and their utils::module_{static,dynamic} / RAII_utils::module C++ named module variants.
     - name: Build Samples with C++ modules
       if: matrix.env.modules
       env:
@@ -182,6 +184,8 @@ jobs:
               -D CMAKE_BUILD_TYPE=$BUILD_TYPE                                           \
               ${{ matrix.env.modules && contains(matrix.env.os, 'macos') && '-D CMAKE_C_COMPILER="$LLVM_PREFIX/bin/clang" -D CMAKE_CXX_COMPILER="$LLVM_PREFIX/bin/clang++" -D CMAKE_CXX_STDLIB_MODULES_JSON="$LLVM_PREFIX/lib/c++/libc++.modules.json"' || '' }}
             cmake --build build --parallel --config $BUILD_TYPE --clean-first
+            # smoke tests for the samples that only need the Vulkan loader (none are registered without a Vulkan SDK)
+            ctest --test-dir build -C $BUILD_TYPE --output-on-failure --timeout 60
           done
         done
 

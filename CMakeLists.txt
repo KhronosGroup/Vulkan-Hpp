@@ -504,8 +504,9 @@ function( vulkan_hpp__setup_sample )
 endfunction()
 
 # sets up a sample executable reusing utils_<LINKAGE>; RAII prefixes the name and switches to RAII_Samples
+# CTEST registers the sample as a smoke test; only use it for samples that need nothing but the Vulkan loader (no device, no window)
 function( vulkan_hpp__setup_sample_variant )
-	set( options RAII )
+	set( options CTEST RAII )
 	set( oneValueArgs NAME LINKAGE )
 	set( multiValueArgs HEADERS SOURCES )
 	cmake_parse_arguments( TARGET "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN} )
@@ -533,16 +534,16 @@ function( vulkan_hpp__setup_sample_variant )
 		if( TARGET_RAII )
 			set( SAMPLE_LIBS RAII_utils::module )
 		else()
-			set( SAMPLE_LIBS utils::module )
+			set( SAMPLE_LIBS utils::module_${TARGET_LINKAGE} )
 		endif()
 	else()
 		set( SAMPLE_TARGET_NAME ${SAMPLE_NAME} )
 		set( SAMPLE_LIBS utils_${TARGET_LINKAGE} )
 		set( SAMPLE_PCH_REUSE utils_${TARGET_LINKAGE} )
-		if( TARGET_LINKAGE STREQUAL "static" )
-			find_package( Vulkan REQUIRED )
-			list( APPEND SAMPLE_LIBS ${Vulkan_LIBRARIES} )
-		endif()
+	endif()
+	if( TARGET_LINKAGE STREQUAL "static" )
+		find_package( Vulkan REQUIRED )
+		list( APPEND SAMPLE_LIBS ${Vulkan_LIBRARIES} )
 	endif()
 
 	vulkan_hpp__setup_sample(
@@ -552,6 +553,10 @@ function( vulkan_hpp__setup_sample_variant )
 		HEADERS   ${TARGET_HEADERS}
 		SOURCES   ${TARGET_SOURCES}
 		LIBS      ${SAMPLE_LIBS} )
+
+	if( TARGET_CTEST )
+		add_test( NAME ${SAMPLE_TARGET_NAME} COMMAND ${SAMPLE_TARGET_NAME} )
+	endif()
 endfunction()
 
 function( vulkan_hpp__setup_sample_raii )
@@ -666,7 +671,7 @@ if( VULKAN_HPP_SAMPLES_BUILD )
 	if( VULKAN_HPP_BUILD_CXX_MODULE OR NOT glm_FOUND )
 		add_subdirectory( glm )
 		if( VULKAN_HPP_BUILD_CXX_MODULE )
-			# build glm's C++ named module (glm.cppm), reused by utils::module below
+			# build glm's C++ named module (glm.cppm), reused by utils::module_* below
 			vulkan_hpp__setup_glm_module()
 		endif()
 	endif()
@@ -689,7 +694,8 @@ if( VULKAN_HPP_SAMPLES_BUILD )
 endif()
 
 if( VULKAN_HPP_SAMPLES_BUILD )
-	# samples
+	# samples, some of which register themselves as smoke tests (see vulkan_hpp__setup_sample_variant)
+	enable_testing()
 	add_subdirectory( samples )
 	add_subdirectory( RAII_Samples )
 endif()

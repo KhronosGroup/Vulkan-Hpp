@@ -282,8 +282,27 @@ function( vulkan_hpp__setup_cxx_module )
 	endif()
 endfunction()
 
+# declares a target providing VulkanHpp and VulkanVideoHpp as the C++ named modules `vulkan` and `vulkan_video`;
+# its include directories and compile definitions come from LINK_LIBRARIES (e.g. Vulkan::Hpp), or are set by the caller
 function( vulkan_hpp__setup_vulkan_module )
-	vulkan_hpp__setup_cxx_module( ${ARGN} LINK_LIBRARIES Vulkan::Hpp )
+	set( options )
+	set( oneValueArgs NAME )
+	set( multiValueArgs ALIAS LINK_LIBRARIES )
+	cmake_parse_arguments( TARGET "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN} )
+
+	vulkan_hpp__setup_cxx_module( NAME ${TARGET_NAME}
+		ALIAS ${TARGET_ALIAS}
+		FILE_SET_NAME vulkan_module_file
+		FILE_SET
+			"${CMAKE_CURRENT_FUNCTION_LIST_DIR}/vulkan/vulkan.cppm"
+			"${CMAKE_CURRENT_FUNCTION_LIST_DIR}/vulkan/vulkan_video.cppm"
+		LINK_LIBRARIES ${TARGET_LINK_LIBRARIES} )
+	# platform-conditional constants (e.g. KHRWin32SurfaceExtensionName) are baked into the module at
+	# build time, so the module needs the same VK_USE_PLATFORM_* macro as any other consuming target.
+	vulkan_hpp__setup_platform( NAME ${TARGET_NAME} )
+	if( VULKAN_HPP_RUN_GENERATOR )
+		add_dependencies( ${TARGET_NAME} build_vulkan_hpp build_video_hpp )
+	endif()
 endfunction()
 
 # builds glm's C++ named module (glm/glm/glm.cppm), reusing the header-only glm::glm target for its dependencies.
@@ -296,6 +315,43 @@ function( vulkan_hpp__setup_glm_module )
 		LINK_LIBRARIES glm::glm )
 	# without these, glm.cppm only exports lookAt/perspective/radians/... as glm::gtc::x / glm::ext::x
 	target_compile_definitions( glm_module PRIVATE GLM_GTC_INLINE_NAMESPACE GLM_EXT_INLINE_NAMESPACE )
+endfunction()
+
+# applies the compile definitions selected by the VULKAN_HPP_* options to target NAME, with the given SCOPE.
+# The dispatcher (VULKAN_HPP_DISPATCH_LOADER_DYNAMIC, VK_NO_PROTOTYPES) is left to the caller, as are the options in EXCLUDE.
+function( vulkan_hpp__setup_vulkan_definitions )
+	set( options )
+	set( oneValueArgs NAME SCOPE )
+	set( multiValueArgs EXCLUDE )
+	cmake_parse_arguments( TARGET "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN} )
+
+	# most options map 1:1 to an identically named compile definition
+	foreach( VULKAN_HPP_OPTION
+		VULKAN_HPP_DISABLE_ENHANCED_MODE
+		VULKAN_HPP_FLAGS_MASK_TYPE_AS_PUBLIC
+		VULKAN_HPP_HANDLE_ERROR_OUT_OF_DATE_AS_SUCCESS
+		VULKAN_HPP_HANDLES_MOVE_EXCHANGE
+		VULKAN_HPP_NO_CONSTRUCTORS
+		VULKAN_HPP_NO_DEFAULT_DISPATCHER
+		VULKAN_HPP_NO_EXCEPTIONS
+		VULKAN_HPP_NO_NODISCARD_WARNINGS
+		VULKAN_HPP_NO_SETTERS
+		VULKAN_HPP_NO_SMART_HANDLE
+		VULKAN_HPP_NO_SPACESHIP_OPERATOR
+		VULKAN_HPP_NO_TO_STRING
+		VULKAN_HPP_NO_WIN32_PROTOTYPES
+		VULKAN_HPP_RAII_NO_EXCEPTIONS
+		VULKAN_HPP_SMART_HANDLE_IMPLICIT_CAST
+		VULKAN_HPP_USE_REFLECT
+		VULKAN_HPP_USE_STD_EXPECTED )
+		if( ${VULKAN_HPP_OPTION} AND NOT VULKAN_HPP_OPTION IN_LIST TARGET_EXCLUDE )
+			target_compile_definitions( ${TARGET_NAME} ${TARGET_SCOPE} "${VULKAN_HPP_OPTION}" )
+		endif()
+	endforeach()
+	# VULKAN_HPP_TYPESAFE_CONVERSION is inverted and carries an explicit value when disabled
+	if( NOT VULKAN_HPP_TYPESAFE_CONVERSION AND NOT "VULKAN_HPP_TYPESAFE_CONVERSION" IN_LIST TARGET_EXCLUDE )
+		target_compile_definitions( ${TARGET_NAME} ${TARGET_SCOPE} "VULKAN_HPP_TYPESAFE_CONVERSION=0" )
+	endif()
 endfunction()
 
 function( vulkan_hpp__setup_vulkan_include_dirs )
@@ -325,30 +381,10 @@ function( vulkan_hpp__setup_vulkan_targets )
 	endif()
 
 	# set up compile definitions
-	# most options map 1:1 to an identically named compile definition
-	foreach( VULKAN_HPP_OPTION
-		VK_NO_PROTOTYPES
-		VULKAN_HPP_DISABLE_ENHANCED_MODE
-		VULKAN_HPP_FLAGS_MASK_TYPE_AS_PUBLIC
-		VULKAN_HPP_HANDLE_ERROR_OUT_OF_DATE_AS_SUCCESS
-		VULKAN_HPP_HANDLES_MOVE_EXCHANGE
-		VULKAN_HPP_NO_CONSTRUCTORS
-		VULKAN_HPP_NO_DEFAULT_DISPATCHER
-		VULKAN_HPP_NO_EXCEPTIONS
-		VULKAN_HPP_NO_NODISCARD_WARNINGS
-		VULKAN_HPP_NO_SETTERS
-		VULKAN_HPP_NO_SMART_HANDLE
-		VULKAN_HPP_NO_SPACESHIP_OPERATOR
-		VULKAN_HPP_NO_TO_STRING
-		VULKAN_HPP_NO_WIN32_PROTOTYPES
-		VULKAN_HPP_RAII_NO_EXCEPTIONS
-		VULKAN_HPP_SMART_HANDLE_IMPLICIT_CAST
-		VULKAN_HPP_USE_REFLECT
-		VULKAN_HPP_USE_STD_EXPECTED )
-		if( ${VULKAN_HPP_OPTION} )
-			target_compile_definitions( VulkanHpp INTERFACE "${VULKAN_HPP_OPTION}" )
-		endif()
-	endforeach()
+	vulkan_hpp__setup_vulkan_definitions( NAME VulkanHpp SCOPE INTERFACE )
+	if( VK_NO_PROTOTYPES )
+		target_compile_definitions( VulkanHpp INTERFACE "VK_NO_PROTOTYPES" )
+	endif()
 	if( VULKAN_HPP_DISPATCH_LOADER_DYNAMIC )
 		target_compile_definitions(VulkanHpp INTERFACE "VULKAN_HPP_DISPATCH_LOADER_DYNAMIC" )
 		if( UNIX )
@@ -362,23 +398,10 @@ function( vulkan_hpp__setup_vulkan_targets )
 			message(WARNING "Could not link to system Vulkan libraries, consider using VULKAN_HPP_DISPATCH_LOADER_DYNAMIC")
 		endif()
 	endif()
-	# VULKAN_HPP_TYPESAFE_CONVERSION is inverted and carries an explicit value when disabled
-	if( NOT VULKAN_HPP_TYPESAFE_CONVERSION )
-		target_compile_definitions(VulkanHpp INTERFACE "VULKAN_HPP_TYPESAFE_CONVERSION=0" )
-	endif()
 
 	# Build Vulkan-Hpp as a module
 	if( VULKAN_HPP_BUILD_CXX_MODULE )
-		# create target providing VulkanHpp and VulkanVideoHpp as C++ named modules
-		vulkan_hpp__setup_vulkan_module( NAME VulkanHppModule
-			FILE_SET_NAME vulkan_module_file
-			FILE_SET
-				"${CMAKE_CURRENT_FUNCTION_LIST_DIR}/vulkan/vulkan.cppm"
-				"${CMAKE_CURRENT_FUNCTION_LIST_DIR}/vulkan/vulkan_video.cppm"
-			ALIAS Vulkan::HppModule )
-		# platform-conditional constants (e.g. KHRWin32SurfaceExtensionName) are baked into the module at
-		# build time, so the module needs the same VK_USE_PLATFORM_* macro as any other consuming target.
-		vulkan_hpp__setup_platform( NAME VulkanHppModule )
+		vulkan_hpp__setup_vulkan_module( NAME VulkanHppModule ALIAS Vulkan::HppModule LINK_LIBRARIES Vulkan::Hpp )
 	endif()
 endfunction()
 

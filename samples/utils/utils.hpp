@@ -21,7 +21,7 @@ namespace vk
 {
   VULKAN_HPP_EXPORT namespace su
   {
-    inline const std::uint64_t FenceTimeout = 100000000;
+    VULKAN_HPP_CONSTEXPR_INLINE std::uint64_t FenceTimeout = 100000000;
 
     template <typename Func>
     void oneTimeSubmit( vk::Device const & device, vk::CommandPool const & commandPool, vk::Queue const & queue, Func const & func )

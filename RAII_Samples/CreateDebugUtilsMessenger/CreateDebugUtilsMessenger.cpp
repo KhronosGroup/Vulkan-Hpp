@@ -6,6 +6,7 @@
 
 #if defined( VULKAN_HPP_USE_CXX_MODULE )
 #include <vulkan/vulkan_core.h>
+#include <vulkan/vulkan_hpp_macros.hpp>  // VULKAN_HPP_MAYBE_UNUSED, VULKAN_HPP_UNUSED
 import RAII_utils;
 import std;
 import vulkan;
@@ -23,8 +24,9 @@ static char const * EngineName = "Vulkan.hpp";
 VKAPI_ATTR VkBool32 VKAPI_CALL debugMessageFunc( vk::DebugUtilsMessageSeverityFlagBitsEXT       messageSeverity,
                                                  vk::DebugUtilsMessageTypeFlagsEXT              messageTypes,
                                                  vk::DebugUtilsMessengerCallbackDataEXT const * pCallbackData,
-                                                 [[maybe_unused]] void * pUserData )
+                                                 VULKAN_HPP_MAYBE_UNUSED void * pUserData )
 {
+  VULKAN_HPP_UNUSED( pUserData );
   std::ostringstream message;
 
   message << vk::to_string( messageSeverity ) << ": " << vk::to_string( messageTypes ) << ":\n";

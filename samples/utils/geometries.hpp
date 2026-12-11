@@ -17,8 +17,7 @@ VULKAN_HPP_EXPORT struct VertexPT
   float u, v;         // texture u,v
 };
 
-
-VULKAN_HPP_EXPORT inline const VertexPC coloredCubeData[] =
+VULKAN_HPP_EXPORT VULKAN_HPP_CONSTEXPR_INLINE VertexPC coloredCubeData[] =
 {
   // red face
   { -1.0f, -1.0f,  1.0f, 1.0f,    1.0f, 0.0f, 0.0f, 1.0f },
@@ -64,7 +63,7 @@ VULKAN_HPP_EXPORT inline const VertexPC coloredCubeData[] =
   { -1.0f, -1.0f, -1.0f, 1.0f,    0.0f, 1.0f, 1.0f, 1.0f },
 };
 
-VULKAN_HPP_EXPORT inline const VertexPT texturedCubeData[] =
+VULKAN_HPP_EXPORT VULKAN_HPP_CONSTEXPR_INLINE VertexPT texturedCubeData[] =
 {
   // left face
   { -1.0f, -1.0f, -1.0f, 1.0f,    1.0f, 0.0f },

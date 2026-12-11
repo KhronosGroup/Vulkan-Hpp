@@ -41,6 +41,7 @@
 
 #if defined(VULKAN_HPP_USE_CXX_MODULE)
 #include <cstdlib>
+#include <vulkan/vulkan_hpp_macros.hpp>  // VULKAN_HPP_MAYBE_UNUSED, VULKAN_HPP_UNUSED
 import std;
 import RAII_utils;
 import vulkan;
@@ -579,8 +580,10 @@ static void framebufferSizeCallback( GLFWwindow * window, int w, int h )
   cameraManipulator.setWindowSize( glm::ivec2( w, h ) );
 }
 
-static void keyCallback( GLFWwindow * window, int key, [[maybe_unused]] int scancode, int action, [[maybe_unused]] int mods )
+static void keyCallback( GLFWwindow * window, int key, VULKAN_HPP_MAYBE_UNUSED int scancode, int action, VULKAN_HPP_MAYBE_UNUSED int mods )
 {
+  VULKAN_HPP_UNUSED( scancode );
+  VULKAN_HPP_UNUSED( mods );
   if ( action == GLFW_PRESS )
   {
     switch ( key )
@@ -597,8 +600,11 @@ static void keyCallback( GLFWwindow * window, int key, [[maybe_unused]] int scan
   }
 }
 
-static void mouseButtonCallback( GLFWwindow * window, [[maybe_unused]] int button, [[maybe_unused]] int action, [[maybe_unused]] int mods )
+static void mouseButtonCallback( GLFWwindow * window, VULKAN_HPP_MAYBE_UNUSED int button, VULKAN_HPP_MAYBE_UNUSED int action, VULKAN_HPP_MAYBE_UNUSED int mods )
 {
+  VULKAN_HPP_UNUSED( button );
+  VULKAN_HPP_UNUSED( action );
+  VULKAN_HPP_UNUSED( mods );
   double xpos, ypos;
   glfwGetCursorPos( window, &xpos, &ypos );
 
@@ -606,8 +612,9 @@ static void mouseButtonCallback( GLFWwindow * window, [[maybe_unused]] int butto
   cameraManipulator.setMousePosition( glm::ivec2( static_cast<int>( xpos ), static_cast<int>( ypos ) ) );
 }
 
-static void scrollCallback( GLFWwindow * window, [[maybe_unused]] double xoffset, double yoffset )
+static void scrollCallback( GLFWwindow * window, VULKAN_HPP_MAYBE_UNUSED double xoffset, double yoffset )
 {
+  VULKAN_HPP_UNUSED( xoffset );
   vk::su::CameraManipulator & cameraManipulator = reinterpret_cast<AppInfo *>( glfwGetWindowUserPointer( window ) )->cameraManipulator;
   cameraManipulator.wheel( static_cast<int>( yoffset ) );
 }

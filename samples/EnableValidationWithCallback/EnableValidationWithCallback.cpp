@@ -52,8 +52,9 @@ VKAPI_ATTR void VKAPI_CALL vkDestroyDebugUtilsMessengerEXT( VkInstance instance,
 VKAPI_ATTR VkBool32 VKAPI_CALL debugMessageFunc( vk::DebugUtilsMessageSeverityFlagBitsEXT       messageSeverity,
                                                  vk::DebugUtilsMessageTypeFlagsEXT              messageTypes,
                                                  vk::DebugUtilsMessengerCallbackDataEXT const * pCallbackData,
-                                                 [[maybe_unused]] void * pUserData )
+                                                 VULKAN_HPP_MAYBE_UNUSED void * pUserData )
 {
+  VULKAN_HPP_UNUSED( pUserData );
   std::string message;
 
   message += vk::to_string( messageSeverity ) + ": " + vk::to_string( messageTypes ) + ":\n";

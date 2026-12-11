@@ -5572,6 +5572,75 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
 #  endif /* VULKAN_HPP_DISABLE_ENHANCED_MODE */
 #endif   /*VK_USE_PLATFORM_SCREEN_QNX*/
 
+    //=== VK_NV_application_driver_state ===
+
+    // wrapper function for command vkGetApplicationDriverStateDataNV, see
+    // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetApplicationDriverStateDataNV.html
+#if VULKAN_HPP_CPP_VERSION < 20
+    template <typename Dispatch                                                                       = VULKAN_HPP_DEFAULT_DISPATCHER_TYPE,
+              typename std::enable_if<IS_DISPATCHED( vkGetApplicationDriverStateDataNV ), bool>::type = true>
+#else
+    template <typename Dispatch = VULKAN_HPP_DEFAULT_DISPATCHER_TYPE>
+    requires( IS_DISPATCHED( vkGetApplicationDriverStateDataNV ) )
+#endif
+    VULKAN_HPP_NODISCARD Result getApplicationDriverStateDataNV( size_t *           pDataSize,
+                                                                 void *             pData,
+                                                                 Dispatch const & d VULKAN_HPP_DEFAULT_DISPATCHER_ASSIGNMENT ) const VULKAN_HPP_NOEXCEPT;
+#ifndef VULKAN_HPP_DISABLE_ENHANCED_MODE
+    // wrapper function for command vkGetApplicationDriverStateDataNV, see
+    // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetApplicationDriverStateDataNV.html
+#  if VULKAN_HPP_CPP_VERSION < 20
+    template <typename Uint8_tAllocator                                                                               = std::allocator<uint8_t>,
+              typename Dispatch                                                                                       = VULKAN_HPP_DEFAULT_DISPATCHER_TYPE,
+              typename std::enable_if<std::is_same<typename Uint8_tAllocator::value_type, uint8_t>::value, int>::type = 0,
+              typename std::enable_if<IS_DISPATCHED( vkGetApplicationDriverStateDataNV ), bool>::type                 = true>
+#  else
+    template <IsAllocator<uint8_t> Uint8_tAllocator = std::allocator<uint8_t>, typename Dispatch = VULKAN_HPP_DEFAULT_DISPATCHER_TYPE>
+    requires( IS_DISPATCHED( vkGetApplicationDriverStateDataNV ) )
+#  endif
+    VULKAN_HPP_NODISCARD typename ResultValueType<std::vector<uint8_t, Uint8_tAllocator>>::type
+      getApplicationDriverStateDataNV( Dispatch const & d VULKAN_HPP_DEFAULT_DISPATCHER_ASSIGNMENT ) const;
+    // wrapper function for command vkGetApplicationDriverStateDataNV, see
+    // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetApplicationDriverStateDataNV.html
+#  if VULKAN_HPP_CPP_VERSION < 20
+    template <typename Uint8_tAllocator                                                                               = std::allocator<uint8_t>,
+              typename Dispatch                                                                                       = VULKAN_HPP_DEFAULT_DISPATCHER_TYPE,
+              typename std::enable_if<std::is_same<typename Uint8_tAllocator::value_type, uint8_t>::value, int>::type = 0,
+              typename std::enable_if<IS_DISPATCHED( vkGetApplicationDriverStateDataNV ), bool>::type                 = true>
+#  else
+    template <IsAllocator<uint8_t> Uint8_tAllocator = std::allocator<uint8_t>, typename Dispatch = VULKAN_HPP_DEFAULT_DISPATCHER_TYPE>
+    requires( IS_DISPATCHED( vkGetApplicationDriverStateDataNV ) )
+#  endif
+    VULKAN_HPP_NODISCARD typename ResultValueType<std::vector<uint8_t, Uint8_tAllocator>>::type
+      getApplicationDriverStateDataNV( Uint8_tAllocator const & uint8_tAllocator, Dispatch const & d VULKAN_HPP_DEFAULT_DISPATCHER_ASSIGNMENT ) const;
+#endif /* VULKAN_HPP_DISABLE_ENHANCED_MODE */
+
+    // wrapper function for command vkRestoreApplicationDriverStateNV, see
+    // https://registry.khronos.org/vulkan/specs/latest/man/html/vkRestoreApplicationDriverStateNV.html
+#if VULKAN_HPP_CPP_VERSION < 20
+    template <typename Dispatch                                                                       = VULKAN_HPP_DEFAULT_DISPATCHER_TYPE,
+              typename std::enable_if<IS_DISPATCHED( vkRestoreApplicationDriverStateNV ), bool>::type = true>
+#else
+    template <typename Dispatch = VULKAN_HPP_DEFAULT_DISPATCHER_TYPE>
+    requires( IS_DISPATCHED( vkRestoreApplicationDriverStateNV ) )
+#endif
+    VULKAN_HPP_NODISCARD Result restoreApplicationDriverStateNV( ApplicationDriverStateRestoreInfoNV const * pRestoreInfo,
+                                                                 Dispatch const & d VULKAN_HPP_DEFAULT_DISPATCHER_ASSIGNMENT ) const VULKAN_HPP_NOEXCEPT;
+#ifndef VULKAN_HPP_DISABLE_ENHANCED_MODE
+    // wrapper function for command vkRestoreApplicationDriverStateNV, see
+    // https://registry.khronos.org/vulkan/specs/latest/man/html/vkRestoreApplicationDriverStateNV.html
+#  if VULKAN_HPP_CPP_VERSION < 20
+    template <typename Dispatch                                                                       = VULKAN_HPP_DEFAULT_DISPATCHER_TYPE,
+              typename std::enable_if<IS_DISPATCHED( vkRestoreApplicationDriverStateNV ), bool>::type = true>
+#  else
+    template <typename Dispatch = VULKAN_HPP_DEFAULT_DISPATCHER_TYPE>
+    requires( IS_DISPATCHED( vkRestoreApplicationDriverStateNV ) )
+#  endif
+    VULKAN_HPP_NODISCARD_WHEN_NO_EXCEPTIONS
+      typename ResultValueType<void>::type restoreApplicationDriverStateNV( ApplicationDriverStateRestoreInfoNV const & restoreInfo,
+                                                                            Dispatch const & d VULKAN_HPP_DEFAULT_DISPATCHER_ASSIGNMENT ) const;
+#endif /* VULKAN_HPP_DISABLE_ENHANCED_MODE */
+
     //=== VK_ARM_tensors ===
 
     // wrapper function for command vkGetPhysicalDeviceExternalTensorPropertiesARM, see

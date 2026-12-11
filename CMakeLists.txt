@@ -659,15 +659,16 @@ vulkan_hpp__setup_vulkan_targets()
 
 if( VULKAN_HPP_SAMPLES_BUILD )
 	# external libraries
-	find_package( glm QUIET )
-	if( NOT glm_FOUND )
+	# glm's C++ named module (glm.cppm) only comes with the bundled glm/ submodule, so module builds always use that one
+	if( NOT VULKAN_HPP_BUILD_CXX_MODULE )
+		find_package( glm QUIET )
+	endif()
+	if( VULKAN_HPP_BUILD_CXX_MODULE OR NOT glm_FOUND )
 		add_subdirectory( glm )
 		if( VULKAN_HPP_BUILD_CXX_MODULE )
 			# build glm's C++ named module (glm.cppm), reused by utils::module below
 			vulkan_hpp__setup_glm_module()
 		endif()
-	elseif( VULKAN_HPP_BUILD_CXX_MODULE )
-		message( WARNING "Using system glm; glm::module (glm.cppm) is only available when building the bundled glm/ submodule." )
 	endif()
 
 	find_package( glfw3 QUIET )

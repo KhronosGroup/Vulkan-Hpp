@@ -2565,6 +2565,8 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
       result += " AllowEncodeEmphasisMap |";
     if ( value & VideoSessionCreateFlagBitsKHR::eInlineSessionParameters )
       result += " InlineSessionParameters |";
+    if ( value & VideoSessionCreateFlagBitsKHR::eAllowEncodeDownsampledPicturesNV )
+      result += " AllowEncodeDownsampledPicturesNV |";
 
     if ( result.size() > 1 )
       result.back() = '}';
@@ -4812,6 +4814,91 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
     return result;
   }
 
+  //=== VK_NV_video_encode_downsampled_pictures ===
+
+  VULKAN_HPP_INLINE std::string to_string( VideoEncodeDownsampledPicturesCapabilityFlagsNV value )
+  {
+    std::string result = "{";
+    if ( value & VideoEncodeDownsampledPicturesCapabilityFlagBitsNV::eDownsampledInput )
+      result += " DownsampledInput |";
+    if ( value & VideoEncodeDownsampledPicturesCapabilityFlagBitsNV::eImplementationDownsampling )
+      result += " ImplementationDownsampling |";
+    if ( value & VideoEncodeDownsampledPicturesCapabilityFlagBitsNV::eEncodeInputMarginRead )
+      result += " EncodeInputMarginRead |";
+    if ( value & VideoEncodeDownsampledPicturesCapabilityFlagBitsNV::eDownsampledMarginRead )
+      result += " DownsampledMarginRead |";
+
+    if ( result.size() > 1 )
+      result.back() = '}';
+    else
+      result = "{}";
+    return result;
+  }
+
+  VULKAN_HPP_INLINE std::string to_string( VideoEncodeDownsampledReferenceSourceFlagsNV value )
+  {
+    std::string result = "{";
+    if ( value & VideoEncodeDownsampledReferenceSourceFlagBitsNV::eImplementation )
+      result += " Implementation |";
+
+    if ( result.size() > 1 )
+      result.back() = '}';
+    else
+      result = "None";
+    return result;
+  }
+
+  VULKAN_HPP_INLINE std::string to_string( VideoEncodeDownsampleFactorFlagsNV value )
+  {
+    std::string result = "{";
+    if ( value & VideoEncodeDownsampleFactorFlagBitsNV::e2X2 )
+      result += " 2X2 |";
+    if ( value & VideoEncodeDownsampleFactorFlagBitsNV::e4X4 )
+      result += " 4X4 |";
+    if ( value & VideoEncodeDownsampleFactorFlagBitsNV::e8X8 )
+      result += " 8X8 |";
+    if ( value & VideoEncodeDownsampleFactorFlagBitsNV::e16X16 )
+      result += " 16X16 |";
+
+    if ( result.size() > 1 )
+      result.back() = '}';
+    else
+      result = "{}";
+    return result;
+  }
+
+  VULKAN_HPP_INLINE std::string to_string( VideoEncodeDownsampledPictureComponentFlagsNV value )
+  {
+    std::string result = "{";
+    if ( value & VideoEncodeDownsampledPictureComponentFlagBitsNV::eLuma )
+      result += " Luma |";
+    if ( value & VideoEncodeDownsampledPictureComponentFlagBitsNV::eChroma )
+      result += " Chroma |";
+
+    if ( result.size() > 1 )
+      result.back() = '}';
+    else
+      result = "{}";
+    return result;
+  }
+
+  //=== VK_NV_video_encode_rate_limited_quantization_map ===
+
+  VULKAN_HPP_INLINE std::string to_string( VideoEncodeRateLimitedQuantizationMapFlagsNV value )
+  {
+    std::string result = "{";
+    if ( value & VideoEncodeRateLimitedQuantizationMapFlagBitsNV::eLimitNegativeDeltas )
+      result += " LimitNegativeDeltas |";
+    if ( value & VideoEncodeRateLimitedQuantizationMapFlagBitsNV::eLimitPositiveDeltas )
+      result += " LimitPositiveDeltas |";
+
+    if ( result.size() > 1 )
+      result.back() = '}';
+    else
+      result = "{}";
+    return result;
+  }
+
   //=======================
   //=== ENUMs to_string ===
   //=======================
@@ -4876,16 +4963,17 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
 #if defined( VK_USE_PLATFORM_WIN32_KHR )
       case Result::eErrorFullScreenExclusiveModeLostEXT: return "ErrorFullScreenExclusiveModeLostEXT";
 #endif /*VK_USE_PLATFORM_WIN32_KHR*/
-      case Result::eThreadIdleKHR                    : return "ThreadIdleKHR";
-      case Result::eThreadDoneKHR                    : return "ThreadDoneKHR";
-      case Result::eOperationDeferredKHR             : return "OperationDeferredKHR";
-      case Result::eOperationNotDeferredKHR          : return "OperationNotDeferredKHR";
-      case Result::eErrorInvalidVideoStdParametersKHR: return "ErrorInvalidVideoStdParametersKHR";
-      case Result::eErrorCompressionExhaustedEXT     : return "ErrorCompressionExhaustedEXT";
-      case Result::eIncompatibleShaderBinaryEXT      : return "IncompatibleShaderBinaryEXT";
-      case Result::ePipelineBinaryMissingKHR         : return "PipelineBinaryMissingKHR";
-      case Result::eErrorNotEnoughSpaceKHR           : return "ErrorNotEnoughSpaceKHR";
-      default                                        : return "invalid ( " + toHexString( static_cast<uint32_t>( value ) ) + " )";
+      case Result::eThreadIdleKHR                            : return "ThreadIdleKHR";
+      case Result::eThreadDoneKHR                            : return "ThreadDoneKHR";
+      case Result::eOperationDeferredKHR                     : return "OperationDeferredKHR";
+      case Result::eOperationNotDeferredKHR                  : return "OperationNotDeferredKHR";
+      case Result::eErrorInvalidVideoStdParametersKHR        : return "ErrorInvalidVideoStdParametersKHR";
+      case Result::eErrorCompressionExhaustedEXT             : return "ErrorCompressionExhaustedEXT";
+      case Result::eErrorIncompatibleApplicationDriverStateNV: return "ErrorIncompatibleApplicationDriverStateNV";
+      case Result::eIncompatibleShaderBinaryEXT              : return "IncompatibleShaderBinaryEXT";
+      case Result::ePipelineBinaryMissingKHR                 : return "PipelineBinaryMissingKHR";
+      case Result::eErrorNotEnoughSpaceKHR                   : return "ErrorNotEnoughSpaceKHR";
+      default                                                : return "invalid ( " + toHexString( static_cast<uint32_t>( value ) ) + " )";
     }
   }
 
@@ -5803,6 +5891,9 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
       case StructureType::eAccelerationStructureGeometryLinearSweptSpheresDataNV    : return "AccelerationStructureGeometryLinearSweptSpheresDataNV";
       case StructureType::eAccelerationStructureGeometrySpheresDataNV               : return "AccelerationStructureGeometrySpheresDataNV";
       case StructureType::ePhysicalDeviceLinearColorAttachmentFeaturesNV            : return "PhysicalDeviceLinearColorAttachmentFeaturesNV";
+      case StructureType::ePhysicalDeviceApplicationDriverStateFeaturesNV           : return "PhysicalDeviceApplicationDriverStateFeaturesNV";
+      case StructureType::ePhysicalDeviceApplicationDriverStatePropertiesNV         : return "PhysicalDeviceApplicationDriverStatePropertiesNV";
+      case StructureType::eApplicationDriverStateRestoreInfoNV                      : return "ApplicationDriverStateRestoreInfoNV";
       case StructureType::ePhysicalDeviceShaderMaximalReconvergenceFeaturesKHR      : return "PhysicalDeviceShaderMaximalReconvergenceFeaturesKHR";
       case StructureType::ePhysicalDeviceImageCompressionControlSwapchainFeaturesEXT: return "PhysicalDeviceImageCompressionControlSwapchainFeaturesEXT";
       case StructureType::ePhysicalDeviceImageProcessingFeaturesQCOM                : return "PhysicalDeviceImageProcessingFeaturesQCOM";
@@ -6228,13 +6319,23 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
         return "PhysicalDeviceBufferDeviceAddressAllocationAlignmentFeaturesVALVE";
       case StructureType::ePhysicalDeviceBufferDeviceAddressAllocationAlignmentPropertiesVALVE:
         return "PhysicalDeviceBufferDeviceAddressAllocationAlignmentPropertiesVALVE";
-      case StructureType::eBufferDeviceAddressAlignmentAllocateInfoVALVE: return "BufferDeviceAddressAlignmentAllocateInfoVALVE";
-      case StructureType::ePhysicalDeviceYcbcrImageMipmapsFeaturesNV    : return "PhysicalDeviceYcbcrImageMipmapsFeaturesNV";
-      case StructureType::eYcbcrImageMipmapsImageFormatPropertiesNV     : return "YcbcrImageMipmapsImageFormatPropertiesNV";
-      case StructureType::ePhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE : return "PhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE";
-      case StructureType::eHdrSmpteSt209450GOOGLE                       : return "HdrSmpteSt209450GOOGLE";
-      case StructureType::eSurfaceCapabilitiesHdrSmpteSt209450GOOGLE    : return "SurfaceCapabilitiesHdrSmpteSt209450GOOGLE";
-      default                                                           : return "invalid ( " + toHexString( static_cast<uint32_t>( value ) ) + " )";
+      case StructureType::eBufferDeviceAddressAlignmentAllocateInfoVALVE         : return "BufferDeviceAddressAlignmentAllocateInfoVALVE";
+      case StructureType::ePhysicalDeviceYcbcrImageMipmapsFeaturesNV             : return "PhysicalDeviceYcbcrImageMipmapsFeaturesNV";
+      case StructureType::eYcbcrImageMipmapsImageFormatPropertiesNV              : return "YcbcrImageMipmapsImageFormatPropertiesNV";
+      case StructureType::ePhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV: return "PhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV";
+      case StructureType::eVideoEncodeDownsampledPicturesCapabilitiesNV          : return "VideoEncodeDownsampledPicturesCapabilitiesNV";
+      case StructureType::eVideoEncodeQualityLevelDownsampledPicturesPropertiesNV: return "VideoEncodeQualityLevelDownsampledPicturesPropertiesNV";
+      case StructureType::eVideoEncodeDownsampledPicturesInfoNV                  : return "VideoEncodeDownsampledPicturesInfoNV";
+      case StructureType::eVideoEncodeDownsampledPicturesSessionCreateInfoNV     : return "VideoEncodeDownsampledPicturesSessionCreateInfoNV";
+      case StructureType::eVideoEncodeDownsampledPictureImageCreateInfoNV        : return "VideoEncodeDownsampledPictureImageCreateInfoNV";
+      case StructureType::ePhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV:
+        return "PhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV";
+      case StructureType::eVideoEncodeRateLimitedQuantizationMapCapabilitiesNV: return "VideoEncodeRateLimitedQuantizationMapCapabilitiesNV";
+      case StructureType::eVideoEncodeRateLimitedQuantizationMapInfoNV        : return "VideoEncodeRateLimitedQuantizationMapInfoNV";
+      case StructureType::ePhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE       : return "PhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE";
+      case StructureType::eHdrSmpteSt209450GOOGLE                             : return "HdrSmpteSt209450GOOGLE";
+      case StructureType::eSurfaceCapabilitiesHdrSmpteSt209450GOOGLE          : return "SurfaceCapabilitiesHdrSmpteSt209450GOOGLE";
+      default                                                                 : return "invalid ( " + toHexString( static_cast<uint32_t>( value ) ) + " )";
     }
   }
 
@@ -8293,6 +8394,7 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
       case DriverId::eNikki                    : return "Nikki";
       case DriverId::eMomoten                  : return "Momoten";
       case DriverId::eAuroraBorealis           : return "AuroraBorealis";
+      case DriverId::eMesaDoraji               : return "MesaDoraji";
       default                                  : return "invalid ( " + toHexString( static_cast<uint32_t>( value ) ) + " )";
     }
   }
@@ -9093,6 +9195,7 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
       case VideoSessionCreateFlagBitsKHR::eAllowEncodeQuantizationDeltaMap  : return "AllowEncodeQuantizationDeltaMap";
       case VideoSessionCreateFlagBitsKHR::eAllowEncodeEmphasisMap           : return "AllowEncodeEmphasisMap";
       case VideoSessionCreateFlagBitsKHR::eInlineSessionParameters          : return "InlineSessionParameters";
+      case VideoSessionCreateFlagBitsKHR::eAllowEncodeDownsampledPicturesNV : return "AllowEncodeDownsampledPicturesNV";
       default                                                               : return "invalid ( " + toHexString( static_cast<uint32_t>( value ) ) + " )";
     }
   }
@@ -12109,6 +12212,74 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
       case CooperativeVectorMatrixLayoutEXT::eInferencingOptimal: return "InferencingOptimal";
       case CooperativeVectorMatrixLayoutEXT::eTrainingOptimal   : return "TrainingOptimal";
       default                                                   : return "invalid ( " + toHexString( static_cast<uint32_t>( value ) ) + " )";
+    }
+  }
+
+  //=== VK_NV_video_encode_downsampled_pictures ===
+
+  VULKAN_HPP_INLINE VULKAN_HPP_CONSTEXPR_20 std::string to_string( VideoEncodeDownsampledPicturesCapabilityFlagBitsNV value )
+  {
+    switch ( value )
+    {
+      case VideoEncodeDownsampledPicturesCapabilityFlagBitsNV::eDownsampledInput          : return "DownsampledInput";
+      case VideoEncodeDownsampledPicturesCapabilityFlagBitsNV::eImplementationDownsampling: return "ImplementationDownsampling";
+      case VideoEncodeDownsampledPicturesCapabilityFlagBitsNV::eEncodeInputMarginRead     : return "EncodeInputMarginRead";
+      case VideoEncodeDownsampledPicturesCapabilityFlagBitsNV::eDownsampledMarginRead     : return "DownsampledMarginRead";
+      default: return "invalid ( " + toHexString( static_cast<uint32_t>( value ) ) + " )";
+    }
+  }
+
+  VULKAN_HPP_INLINE VULKAN_HPP_CONSTEXPR_20 std::string to_string( VideoEncodeDownsampledReferenceSourceFlagBitsNV value )
+  {
+    switch ( value )
+    {
+      case VideoEncodeDownsampledReferenceSourceFlagBitsNV::eNone          : return "None";
+      case VideoEncodeDownsampledReferenceSourceFlagBitsNV::eImplementation: return "Implementation";
+      default                                                              : return "invalid ( " + toHexString( static_cast<uint32_t>( value ) ) + " )";
+    }
+  }
+
+  VULKAN_HPP_INLINE VULKAN_HPP_CONSTEXPR_20 std::string to_string( VideoEncodeDownsamplingFilterClassNV value )
+  {
+    switch ( value )
+    {
+      case VideoEncodeDownsamplingFilterClassNV::eLowPass     : return "LowPass";
+      case VideoEncodeDownsamplingFilterClassNV::ePointSampled: return "PointSampled";
+      default                                                 : return "invalid ( " + toHexString( static_cast<uint32_t>( value ) ) + " )";
+    }
+  }
+
+  VULKAN_HPP_INLINE VULKAN_HPP_CONSTEXPR_20 std::string to_string( VideoEncodeDownsampleFactorFlagBitsNV value )
+  {
+    switch ( value )
+    {
+      case VideoEncodeDownsampleFactorFlagBitsNV::e2X2  : return "2X2";
+      case VideoEncodeDownsampleFactorFlagBitsNV::e4X4  : return "4X4";
+      case VideoEncodeDownsampleFactorFlagBitsNV::e8X8  : return "8X8";
+      case VideoEncodeDownsampleFactorFlagBitsNV::e16X16: return "16X16";
+      default                                           : return "invalid ( " + toHexString( static_cast<uint32_t>( value ) ) + " )";
+    }
+  }
+
+  VULKAN_HPP_INLINE VULKAN_HPP_CONSTEXPR_20 std::string to_string( VideoEncodeDownsampledPictureComponentFlagBitsNV value )
+  {
+    switch ( value )
+    {
+      case VideoEncodeDownsampledPictureComponentFlagBitsNV::eLuma  : return "Luma";
+      case VideoEncodeDownsampledPictureComponentFlagBitsNV::eChroma: return "Chroma";
+      default                                                       : return "invalid ( " + toHexString( static_cast<uint32_t>( value ) ) + " )";
+    }
+  }
+
+  //=== VK_NV_video_encode_rate_limited_quantization_map ===
+
+  VULKAN_HPP_INLINE VULKAN_HPP_CONSTEXPR_20 std::string to_string( VideoEncodeRateLimitedQuantizationMapFlagBitsNV value )
+  {
+    switch ( value )
+    {
+      case VideoEncodeRateLimitedQuantizationMapFlagBitsNV::eLimitNegativeDeltas: return "LimitNegativeDeltas";
+      case VideoEncodeRateLimitedQuantizationMapFlagBitsNV::eLimitPositiveDeltas: return "LimitPositiveDeltas";
+      default                                                                   : return "invalid ( " + toHexString( static_cast<uint32_t>( value ) ) + " )";
     }
   }
 

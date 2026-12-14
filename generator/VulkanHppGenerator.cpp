@@ -11028,7 +11028,10 @@ ${hashes}
         }
       }
     }
-    hashes += addTitleAndProtection( extension.name, byExtensionHashes );
+    if ( !byExtensionHashes.empty() )
+    {
+      hashes += "\n  //=== " + extension.name + " ===\n" + byExtensionHashes;
+    }
   }
   return replaceWithMap( hashesTemplate, { { "hashes", hashes } } );
 }

@@ -35937,6 +35937,148 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
   }
 #endif /* VULKAN_HPP_DISABLE_ENHANCED_MODE */
 
+  //=== VK_NV_application_driver_state ===
+
+  // wrapper function for command vkGetApplicationDriverStateDataNV, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetApplicationDriverStateDataNV.html
+#if VULKAN_HPP_CPP_VERSION < 20
+  template <typename Dispatch, typename std::enable_if<IS_DISPATCHED( vkGetApplicationDriverStateDataNV ), bool>::type>
+#else
+  template <typename Dispatch>
+  requires( IS_DISPATCHED( vkGetApplicationDriverStateDataNV ) )
+#endif
+  VULKAN_HPP_NODISCARD VULKAN_HPP_INLINE Result PhysicalDevice::getApplicationDriverStateDataNV( size_t * pDataSize, void * pData, Dispatch const & d )
+    const VULKAN_HPP_NOEXCEPT
+  {
+    VULKAN_HPP_ASSERT( d.getVkHeaderVersion() == VK_HEADER_VERSION );
+    return static_cast<Result>( d.vkGetApplicationDriverStateDataNV( static_cast<VkPhysicalDevice>( m_physicalDevice ), pDataSize, pData ) );
+  }
+
+#ifndef VULKAN_HPP_DISABLE_ENHANCED_MODE
+  // wrapper function for command vkGetApplicationDriverStateDataNV, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetApplicationDriverStateDataNV.html
+#  if VULKAN_HPP_CPP_VERSION < 20
+  template <typename Uint8_tAllocator,
+            typename Dispatch,
+            typename std::enable_if<std::is_same<typename Uint8_tAllocator::value_type, uint8_t>::value, int>::type,
+            typename std::enable_if<IS_DISPATCHED( vkGetApplicationDriverStateDataNV ), bool>::type>
+#  else
+  template <IsAllocator<uint8_t> Uint8_tAllocator, typename Dispatch>
+  requires( IS_DISPATCHED( vkGetApplicationDriverStateDataNV ) )
+#  endif
+  VULKAN_HPP_NODISCARD                                                     VULKAN_HPP_INLINE
+    typename ResultValueType<std::vector<uint8_t, Uint8_tAllocator>>::type PhysicalDevice::getApplicationDriverStateDataNV( Dispatch const & d ) const
+  {
+    VULKAN_HPP_ASSERT( d.getVkHeaderVersion() == VK_HEADER_VERSION );
+#  if ( VULKAN_HPP_DISPATCH_LOADER_DYNAMIC == 1 )
+    VULKAN_HPP_ASSERT( d.vkGetApplicationDriverStateDataNV && "Function <vkGetApplicationDriverStateDataNV> requires <VK_NV_application_driver_state>" );
+#  endif
+
+    std::vector<uint8_t, Uint8_tAllocator> data;
+    size_t                                 dataSize;
+    Result                                 result_;
+    do
+    {
+      result_ = static_cast<Result>( d.vkGetApplicationDriverStateDataNV( static_cast<VkPhysicalDevice>( m_physicalDevice ), &dataSize, nullptr ) );
+      if ( ( result_ == Result::eSuccess ) && dataSize )
+      {
+        data.resize( dataSize );
+        result_ = static_cast<Result>(
+          d.vkGetApplicationDriverStateDataNV( static_cast<VkPhysicalDevice>( m_physicalDevice ), &dataSize, reinterpret_cast<void *>( data.data() ) ) );
+      }
+    } while ( result_ == Result::eIncomplete );
+    detail::resultCheck( result_, VULKAN_HPP_NAMESPACE_STRING "::PhysicalDevice::getApplicationDriverStateDataNV" );
+    VULKAN_HPP_ASSERT( dataSize <= data.size() );
+    if ( dataSize < data.size() )
+    {
+      data.resize( dataSize );
+    }
+    return detail::createResultValueType( result_, std::move( data ) );
+  }
+
+  // wrapper function for command vkGetApplicationDriverStateDataNV, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetApplicationDriverStateDataNV.html
+#  if VULKAN_HPP_CPP_VERSION < 20
+  template <typename Uint8_tAllocator,
+            typename Dispatch,
+            typename std::enable_if<std::is_same<typename Uint8_tAllocator::value_type, uint8_t>::value, int>::type,
+            typename std::enable_if<IS_DISPATCHED( vkGetApplicationDriverStateDataNV ), bool>::type>
+#  else
+  template <IsAllocator<uint8_t> Uint8_tAllocator, typename Dispatch>
+  requires( IS_DISPATCHED( vkGetApplicationDriverStateDataNV ) )
+#  endif
+  VULKAN_HPP_NODISCARD VULKAN_HPP_INLINE typename ResultValueType<std::vector<uint8_t, Uint8_tAllocator>>::type PhysicalDevice::getApplicationDriverStateDataNV(
+    Uint8_tAllocator const & uint8_tAllocator, Dispatch const & d ) const
+  {
+    VULKAN_HPP_ASSERT( d.getVkHeaderVersion() == VK_HEADER_VERSION );
+#  if ( VULKAN_HPP_DISPATCH_LOADER_DYNAMIC == 1 )
+    VULKAN_HPP_ASSERT( d.vkGetApplicationDriverStateDataNV && "Function <vkGetApplicationDriverStateDataNV> requires <VK_NV_application_driver_state>" );
+#  endif
+
+    std::vector<uint8_t, Uint8_tAllocator> data( uint8_tAllocator );
+    size_t                                 dataSize;
+    Result                                 result_;
+    do
+    {
+      result_ = static_cast<Result>( d.vkGetApplicationDriverStateDataNV( static_cast<VkPhysicalDevice>( m_physicalDevice ), &dataSize, nullptr ) );
+      if ( ( result_ == Result::eSuccess ) && dataSize )
+      {
+        data.resize( dataSize );
+        result_ = static_cast<Result>(
+          d.vkGetApplicationDriverStateDataNV( static_cast<VkPhysicalDevice>( m_physicalDevice ), &dataSize, reinterpret_cast<void *>( data.data() ) ) );
+      }
+    } while ( result_ == Result::eIncomplete );
+    detail::resultCheck( result_, VULKAN_HPP_NAMESPACE_STRING "::PhysicalDevice::getApplicationDriverStateDataNV" );
+    VULKAN_HPP_ASSERT( dataSize <= data.size() );
+    if ( dataSize < data.size() )
+    {
+      data.resize( dataSize );
+    }
+    return detail::createResultValueType( result_, std::move( data ) );
+  }
+#endif /* VULKAN_HPP_DISABLE_ENHANCED_MODE */
+
+  // wrapper function for command vkRestoreApplicationDriverStateNV, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/vkRestoreApplicationDriverStateNV.html
+#if VULKAN_HPP_CPP_VERSION < 20
+  template <typename Dispatch, typename std::enable_if<IS_DISPATCHED( vkRestoreApplicationDriverStateNV ), bool>::type>
+#else
+  template <typename Dispatch>
+  requires( IS_DISPATCHED( vkRestoreApplicationDriverStateNV ) )
+#endif
+  VULKAN_HPP_NODISCARD VULKAN_HPP_INLINE Result PhysicalDevice::restoreApplicationDriverStateNV( ApplicationDriverStateRestoreInfoNV const * pRestoreInfo,
+                                                                                                 Dispatch const & d ) const VULKAN_HPP_NOEXCEPT
+  {
+    VULKAN_HPP_ASSERT( d.getVkHeaderVersion() == VK_HEADER_VERSION );
+    return static_cast<Result>( d.vkRestoreApplicationDriverStateNV( static_cast<VkPhysicalDevice>( m_physicalDevice ),
+                                                                     reinterpret_cast<VkApplicationDriverStateRestoreInfoNV const *>( pRestoreInfo ) ) );
+  }
+
+#ifndef VULKAN_HPP_DISABLE_ENHANCED_MODE
+  // wrapper function for command vkRestoreApplicationDriverStateNV, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/vkRestoreApplicationDriverStateNV.html
+#  if VULKAN_HPP_CPP_VERSION < 20
+  template <typename Dispatch, typename std::enable_if<IS_DISPATCHED( vkRestoreApplicationDriverStateNV ), bool>::type>
+#  else
+  template <typename Dispatch>
+  requires( IS_DISPATCHED( vkRestoreApplicationDriverStateNV ) )
+#  endif
+  VULKAN_HPP_NODISCARD_WHEN_NO_EXCEPTIONS VULKAN_HPP_INLINE typename ResultValueType<void>::type PhysicalDevice::restoreApplicationDriverStateNV(
+    ApplicationDriverStateRestoreInfoNV const & restoreInfo, Dispatch const & d ) const
+  {
+    VULKAN_HPP_ASSERT( d.getVkHeaderVersion() == VK_HEADER_VERSION );
+#  if ( VULKAN_HPP_DISPATCH_LOADER_DYNAMIC == 1 )
+    VULKAN_HPP_ASSERT( d.vkRestoreApplicationDriverStateNV && "Function <vkRestoreApplicationDriverStateNV> requires <VK_NV_application_driver_state>" );
+#  endif
+
+    Result result_ = static_cast<Result>( d.vkRestoreApplicationDriverStateNV(
+      static_cast<VkPhysicalDevice>( m_physicalDevice ), reinterpret_cast<VkApplicationDriverStateRestoreInfoNV const *>( &restoreInfo ) ) );
+    detail::resultCheck( result_, VULKAN_HPP_NAMESPACE_STRING "::PhysicalDevice::restoreApplicationDriverStateNV" );
+
+    return detail::createResultValueType( result_ );
+  }
+#endif /* VULKAN_HPP_DISABLE_ENHANCED_MODE */
+
 #if defined( VK_USE_PLATFORM_OHOS )
   //=== VK_OHOS_external_memory ===
 

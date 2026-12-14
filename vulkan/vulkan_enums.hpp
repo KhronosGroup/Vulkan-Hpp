@@ -306,16 +306,17 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
 #if defined( VK_USE_PLATFORM_WIN32_KHR )
     eErrorFullScreenExclusiveModeLostEXT = VK_ERROR_FULL_SCREEN_EXCLUSIVE_MODE_LOST_EXT,
 #endif /*VK_USE_PLATFORM_WIN32_KHR*/
-    eThreadIdleKHR                     = VK_THREAD_IDLE_KHR,
-    eThreadDoneKHR                     = VK_THREAD_DONE_KHR,
-    eOperationDeferredKHR              = VK_OPERATION_DEFERRED_KHR,
-    eOperationNotDeferredKHR           = VK_OPERATION_NOT_DEFERRED_KHR,
-    eErrorInvalidVideoStdParametersKHR = VK_ERROR_INVALID_VIDEO_STD_PARAMETERS_KHR,
-    eErrorCompressionExhaustedEXT      = VK_ERROR_COMPRESSION_EXHAUSTED_EXT,
-    eIncompatibleShaderBinaryEXT       = VK_INCOMPATIBLE_SHADER_BINARY_EXT,
-    eErrorIncompatibleShaderBinaryEXT  = VK_ERROR_INCOMPATIBLE_SHADER_BINARY_EXT,
-    ePipelineBinaryMissingKHR          = VK_PIPELINE_BINARY_MISSING_KHR,
-    eErrorNotEnoughSpaceKHR            = VK_ERROR_NOT_ENOUGH_SPACE_KHR
+    eThreadIdleKHR                             = VK_THREAD_IDLE_KHR,
+    eThreadDoneKHR                             = VK_THREAD_DONE_KHR,
+    eOperationDeferredKHR                      = VK_OPERATION_DEFERRED_KHR,
+    eOperationNotDeferredKHR                   = VK_OPERATION_NOT_DEFERRED_KHR,
+    eErrorInvalidVideoStdParametersKHR         = VK_ERROR_INVALID_VIDEO_STD_PARAMETERS_KHR,
+    eErrorCompressionExhaustedEXT              = VK_ERROR_COMPRESSION_EXHAUSTED_EXT,
+    eErrorIncompatibleApplicationDriverStateNV = VK_ERROR_INCOMPATIBLE_APPLICATION_DRIVER_STATE_NV,
+    eIncompatibleShaderBinaryEXT               = VK_INCOMPATIBLE_SHADER_BINARY_EXT,
+    eErrorIncompatibleShaderBinaryEXT          = VK_ERROR_INCOMPATIBLE_SHADER_BINARY_EXT,
+    ePipelineBinaryMissingKHR                  = VK_PIPELINE_BINARY_MISSING_KHR,
+    eErrorNotEnoughSpaceKHR                    = VK_ERROR_NOT_ENOUGH_SPACE_KHR
   };
 
   // wrapper class for enum VkStructureType, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkStructureType.html
@@ -1456,6 +1457,9 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
     eAccelerationStructureGeometryLinearSweptSpheresDataNV           = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_LINEAR_SWEPT_SPHERES_DATA_NV,
     eAccelerationStructureGeometrySpheresDataNV                      = VK_STRUCTURE_TYPE_ACCELERATION_STRUCTURE_GEOMETRY_SPHERES_DATA_NV,
     ePhysicalDeviceLinearColorAttachmentFeaturesNV                   = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_LINEAR_COLOR_ATTACHMENT_FEATURES_NV,
+    ePhysicalDeviceApplicationDriverStateFeaturesNV                  = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_APPLICATION_DRIVER_STATE_FEATURES_NV,
+    ePhysicalDeviceApplicationDriverStatePropertiesNV                = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_APPLICATION_DRIVER_STATE_PROPERTIES_NV,
+    eApplicationDriverStateRestoreInfoNV                             = VK_STRUCTURE_TYPE_APPLICATION_DRIVER_STATE_RESTORE_INFO_NV,
     ePhysicalDeviceShaderMaximalReconvergenceFeaturesKHR             = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_MAXIMAL_RECONVERGENCE_FEATURES_KHR,
     ePhysicalDeviceImageCompressionControlSwapchainFeaturesEXT       = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_COMPRESSION_CONTROL_SWAPCHAIN_FEATURES_EXT,
     ePhysicalDeviceImageProcessingFeaturesQCOM                       = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_IMAGE_PROCESSING_FEATURES_QCOM,
@@ -1909,12 +1913,21 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
       VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_BUFFER_DEVICE_ADDRESS_ALLOCATION_ALIGNMENT_FEATURES_VALVE,
     ePhysicalDeviceBufferDeviceAddressAllocationAlignmentPropertiesVALVE =
       VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_BUFFER_DEVICE_ADDRESS_ALLOCATION_ALIGNMENT_PROPERTIES_VALVE,
-    eBufferDeviceAddressAlignmentAllocateInfoVALVE = VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_ALIGNMENT_ALLOCATE_INFO_VALVE,
-    ePhysicalDeviceYcbcrImageMipmapsFeaturesNV     = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_YCBCR_IMAGE_MIPMAPS_FEATURES_NV,
-    eYcbcrImageMipmapsImageFormatPropertiesNV      = VK_STRUCTURE_TYPE_YCBCR_IMAGE_MIPMAPS_IMAGE_FORMAT_PROPERTIES_NV,
-    ePhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE  = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_HDR_SMPTE_ST_209450_FEATURES_GOOGLE,
-    eHdrSmpteSt209450GOOGLE                        = VK_STRUCTURE_TYPE_HDR_SMPTE_ST_209450_GOOGLE,
-    eSurfaceCapabilitiesHdrSmpteSt209450GOOGLE     = VK_STRUCTURE_TYPE_SURFACE_CAPABILITIES_HDR_SMPTE_ST_209450_GOOGLE
+    eBufferDeviceAddressAlignmentAllocateInfoVALVE                 = VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_ALIGNMENT_ALLOCATE_INFO_VALVE,
+    ePhysicalDeviceYcbcrImageMipmapsFeaturesNV                     = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_YCBCR_IMAGE_MIPMAPS_FEATURES_NV,
+    eYcbcrImageMipmapsImageFormatPropertiesNV                      = VK_STRUCTURE_TYPE_YCBCR_IMAGE_MIPMAPS_IMAGE_FORMAT_PROPERTIES_NV,
+    ePhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV        = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VIDEO_ENCODE_DOWNSAMPLED_PICTURES_FEATURES_NV,
+    eVideoEncodeDownsampledPicturesCapabilitiesNV                  = VK_STRUCTURE_TYPE_VIDEO_ENCODE_DOWNSAMPLED_PICTURES_CAPABILITIES_NV,
+    eVideoEncodeQualityLevelDownsampledPicturesPropertiesNV        = VK_STRUCTURE_TYPE_VIDEO_ENCODE_QUALITY_LEVEL_DOWNSAMPLED_PICTURES_PROPERTIES_NV,
+    eVideoEncodeDownsampledPicturesInfoNV                          = VK_STRUCTURE_TYPE_VIDEO_ENCODE_DOWNSAMPLED_PICTURES_INFO_NV,
+    eVideoEncodeDownsampledPicturesSessionCreateInfoNV             = VK_STRUCTURE_TYPE_VIDEO_ENCODE_DOWNSAMPLED_PICTURES_SESSION_CREATE_INFO_NV,
+    eVideoEncodeDownsampledPictureImageCreateInfoNV                = VK_STRUCTURE_TYPE_VIDEO_ENCODE_DOWNSAMPLED_PICTURE_IMAGE_CREATE_INFO_NV,
+    ePhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VIDEO_ENCODE_RATE_LIMITED_QUANTIZATION_MAP_FEATURES_NV,
+    eVideoEncodeRateLimitedQuantizationMapCapabilitiesNV           = VK_STRUCTURE_TYPE_VIDEO_ENCODE_RATE_LIMITED_QUANTIZATION_MAP_CAPABILITIES_NV,
+    eVideoEncodeRateLimitedQuantizationMapInfoNV                   = VK_STRUCTURE_TYPE_VIDEO_ENCODE_RATE_LIMITED_QUANTIZATION_MAP_INFO_NV,
+    ePhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE                  = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_HDR_SMPTE_ST_209450_FEATURES_GOOGLE,
+    eHdrSmpteSt209450GOOGLE                                        = VK_STRUCTURE_TYPE_HDR_SMPTE_ST_209450_GOOGLE,
+    eSurfaceCapabilitiesHdrSmpteSt209450GOOGLE                     = VK_STRUCTURE_TYPE_SURFACE_CAPABILITIES_HDR_SMPTE_ST_209450_GOOGLE
   };
 
   // wrapper class for enum VkObjectType, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkObjectType.html
@@ -4960,7 +4973,8 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
     eAPEX                       = VK_DRIVER_ID_APEX,
     eNikki                      = VK_DRIVER_ID_NIKKI,
     eMomoten                    = VK_DRIVER_ID_MOMOTEN,
-    eAuroraBorealis             = VK_DRIVER_ID_AURORA_BOREALIS
+    eAuroraBorealis             = VK_DRIVER_ID_AURORA_BOREALIS,
+    eMesaDoraji                 = VK_DRIVER_ID_MESA_DORAJI
   };
 
   using DriverIdKHR = DriverId;
@@ -6374,7 +6388,8 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
     eInlineQueries                     = VK_VIDEO_SESSION_CREATE_INLINE_QUERIES_BIT_KHR,
     eAllowEncodeQuantizationDeltaMap   = VK_VIDEO_SESSION_CREATE_ALLOW_ENCODE_QUANTIZATION_DELTA_MAP_BIT_KHR,
     eAllowEncodeEmphasisMap            = VK_VIDEO_SESSION_CREATE_ALLOW_ENCODE_EMPHASIS_MAP_BIT_KHR,
-    eInlineSessionParameters           = VK_VIDEO_SESSION_CREATE_INLINE_SESSION_PARAMETERS_BIT_KHR
+    eInlineSessionParameters           = VK_VIDEO_SESSION_CREATE_INLINE_SESSION_PARAMETERS_BIT_KHR,
+    eAllowEncodeDownsampledPicturesNV  = VK_VIDEO_SESSION_CREATE_ALLOW_ENCODE_DOWNSAMPLED_PICTURES_BIT_NV
   };
 
   // wrapper using for bitmask VkVideoSessionCreateFlagsKHR, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkVideoSessionCreateFlagsKHR.html
@@ -6388,7 +6403,8 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
     static VULKAN_HPP_CONST_OR_CONSTEXPR VideoSessionCreateFlagsKHR allFlags =
       VideoSessionCreateFlagBitsKHR::eProtectedContent | VideoSessionCreateFlagBitsKHR::eAllowEncodeParameterOptimizations |
       VideoSessionCreateFlagBitsKHR::eInlineQueries | VideoSessionCreateFlagBitsKHR::eAllowEncodeQuantizationDeltaMap |
-      VideoSessionCreateFlagBitsKHR::eAllowEncodeEmphasisMap | VideoSessionCreateFlagBitsKHR::eInlineSessionParameters;
+      VideoSessionCreateFlagBitsKHR::eAllowEncodeEmphasisMap | VideoSessionCreateFlagBitsKHR::eInlineSessionParameters |
+      VideoSessionCreateFlagBitsKHR::eAllowEncodeDownsampledPicturesNV;
   };
 
   // wrapper class for enum VkVideoCodingControlFlagBitsKHR, see https://registry.khronos.org/vulkan/specs/latest/man/html/VkVideoCodingControlFlagBitsKHR.html
@@ -10742,6 +10758,129 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
   };
 
   using CooperativeVectorMatrixLayoutNV = CooperativeVectorMatrixLayoutEXT;
+
+  //=== VK_NV_video_encode_downsampled_pictures ===
+
+  // wrapper class for enum VkVideoEncodeDownsampledPicturesCapabilityFlagBitsNV, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkVideoEncodeDownsampledPicturesCapabilityFlagBitsNV.html
+  enum class VideoEncodeDownsampledPicturesCapabilityFlagBitsNV : VkVideoEncodeDownsampledPicturesCapabilityFlagsNV
+  {
+    eDownsampledInput           = VK_VIDEO_ENCODE_DOWNSAMPLED_PICTURES_CAPABILITY_DOWNSAMPLED_INPUT_BIT_NV,
+    eImplementationDownsampling = VK_VIDEO_ENCODE_DOWNSAMPLED_PICTURES_CAPABILITY_IMPLEMENTATION_DOWNSAMPLING_BIT_NV,
+    eEncodeInputMarginRead      = VK_VIDEO_ENCODE_DOWNSAMPLED_PICTURES_CAPABILITY_ENCODE_INPUT_MARGIN_READ_BIT_NV,
+    eDownsampledMarginRead      = VK_VIDEO_ENCODE_DOWNSAMPLED_PICTURES_CAPABILITY_DOWNSAMPLED_MARGIN_READ_BIT_NV
+  };
+
+  // wrapper using for bitmask VkVideoEncodeDownsampledPicturesCapabilityFlagsNV, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkVideoEncodeDownsampledPicturesCapabilityFlagsNV.html
+  using VideoEncodeDownsampledPicturesCapabilityFlagsNV = Flags<VideoEncodeDownsampledPicturesCapabilityFlagBitsNV>;
+
+  template <>
+  struct FlagTraits<VideoEncodeDownsampledPicturesCapabilityFlagBitsNV>
+  {
+    using WrappedType                                                                              = VkVideoEncodeDownsampledPicturesCapabilityFlagBitsNV;
+    static VULKAN_HPP_CONST_OR_CONSTEXPR bool                                            isBitmask = true;
+    static VULKAN_HPP_CONST_OR_CONSTEXPR VideoEncodeDownsampledPicturesCapabilityFlagsNV allFlags =
+      VideoEncodeDownsampledPicturesCapabilityFlagBitsNV::eDownsampledInput | VideoEncodeDownsampledPicturesCapabilityFlagBitsNV::eImplementationDownsampling |
+      VideoEncodeDownsampledPicturesCapabilityFlagBitsNV::eEncodeInputMarginRead | VideoEncodeDownsampledPicturesCapabilityFlagBitsNV::eDownsampledMarginRead;
+  };
+
+  // wrapper class for enum VkVideoEncodeDownsampledReferenceSourceFlagBitsNV, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkVideoEncodeDownsampledReferenceSourceFlagBitsNV.html
+  enum class VideoEncodeDownsampledReferenceSourceFlagBitsNV : VkVideoEncodeDownsampledReferenceSourceFlagsNV
+  {
+    eNone           = VK_VIDEO_ENCODE_DOWNSAMPLED_REFERENCE_SOURCE_NONE_NV,
+    eImplementation = VK_VIDEO_ENCODE_DOWNSAMPLED_REFERENCE_SOURCE_IMPLEMENTATION_BIT_NV
+  };
+
+  // wrapper using for bitmask VkVideoEncodeDownsampledReferenceSourceFlagsNV, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkVideoEncodeDownsampledReferenceSourceFlagsNV.html
+  using VideoEncodeDownsampledReferenceSourceFlagsNV = Flags<VideoEncodeDownsampledReferenceSourceFlagBitsNV>;
+
+  template <>
+  struct FlagTraits<VideoEncodeDownsampledReferenceSourceFlagBitsNV>
+  {
+    using WrappedType                                                                           = VkVideoEncodeDownsampledReferenceSourceFlagBitsNV;
+    static VULKAN_HPP_CONST_OR_CONSTEXPR bool                                         isBitmask = true;
+    static VULKAN_HPP_CONST_OR_CONSTEXPR VideoEncodeDownsampledReferenceSourceFlagsNV allFlags =
+      VideoEncodeDownsampledReferenceSourceFlagBitsNV::eNone | VideoEncodeDownsampledReferenceSourceFlagBitsNV::eImplementation;
+  };
+
+  // wrapper class for enum VkVideoEncodeDownsamplingFilterClassNV, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkVideoEncodeDownsamplingFilterClassNV.html
+  enum class VideoEncodeDownsamplingFilterClassNV
+  {
+    eLowPass      = VK_VIDEO_ENCODE_DOWNSAMPLING_FILTER_CLASS_LOW_PASS_NV,
+    ePointSampled = VK_VIDEO_ENCODE_DOWNSAMPLING_FILTER_CLASS_POINT_SAMPLED_NV
+  };
+
+  // wrapper class for enum VkVideoEncodeDownsampleFactorFlagBitsNV, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkVideoEncodeDownsampleFactorFlagBitsNV.html
+  enum class VideoEncodeDownsampleFactorFlagBitsNV : VkVideoEncodeDownsampleFactorFlagsNV
+  {
+    e2X2   = VK_VIDEO_ENCODE_DOWNSAMPLE_FACTOR_2X2_BIT_NV,
+    e4X4   = VK_VIDEO_ENCODE_DOWNSAMPLE_FACTOR_4X4_BIT_NV,
+    e8X8   = VK_VIDEO_ENCODE_DOWNSAMPLE_FACTOR_8X8_BIT_NV,
+    e16X16 = VK_VIDEO_ENCODE_DOWNSAMPLE_FACTOR_16X16_BIT_NV
+  };
+
+  // wrapper using for bitmask VkVideoEncodeDownsampleFactorFlagsNV, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkVideoEncodeDownsampleFactorFlagsNV.html
+  using VideoEncodeDownsampleFactorFlagsNV = Flags<VideoEncodeDownsampleFactorFlagBitsNV>;
+
+  template <>
+  struct FlagTraits<VideoEncodeDownsampleFactorFlagBitsNV>
+  {
+    using WrappedType                                                                 = VkVideoEncodeDownsampleFactorFlagBitsNV;
+    static VULKAN_HPP_CONST_OR_CONSTEXPR bool                               isBitmask = true;
+    static VULKAN_HPP_CONST_OR_CONSTEXPR VideoEncodeDownsampleFactorFlagsNV allFlags =
+      VideoEncodeDownsampleFactorFlagBitsNV::e2X2 | VideoEncodeDownsampleFactorFlagBitsNV::e4X4 | VideoEncodeDownsampleFactorFlagBitsNV::e8X8 |
+      VideoEncodeDownsampleFactorFlagBitsNV::e16X16;
+  };
+
+  // wrapper class for enum VkVideoEncodeDownsampledPictureComponentFlagBitsNV, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkVideoEncodeDownsampledPictureComponentFlagBitsNV.html
+  enum class VideoEncodeDownsampledPictureComponentFlagBitsNV : VkVideoEncodeDownsampledPictureComponentFlagsNV
+  {
+    eLuma   = VK_VIDEO_ENCODE_DOWNSAMPLED_PICTURE_COMPONENT_LUMA_BIT_NV,
+    eChroma = VK_VIDEO_ENCODE_DOWNSAMPLED_PICTURE_COMPONENT_CHROMA_BIT_NV
+  };
+
+  // wrapper using for bitmask VkVideoEncodeDownsampledPictureComponentFlagsNV, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkVideoEncodeDownsampledPictureComponentFlagsNV.html
+  using VideoEncodeDownsampledPictureComponentFlagsNV = Flags<VideoEncodeDownsampledPictureComponentFlagBitsNV>;
+
+  template <>
+  struct FlagTraits<VideoEncodeDownsampledPictureComponentFlagBitsNV>
+  {
+    using WrappedType                                                                            = VkVideoEncodeDownsampledPictureComponentFlagBitsNV;
+    static VULKAN_HPP_CONST_OR_CONSTEXPR bool                                          isBitmask = true;
+    static VULKAN_HPP_CONST_OR_CONSTEXPR VideoEncodeDownsampledPictureComponentFlagsNV allFlags =
+      VideoEncodeDownsampledPictureComponentFlagBitsNV::eLuma | VideoEncodeDownsampledPictureComponentFlagBitsNV::eChroma;
+  };
+
+  //=== VK_NV_video_encode_rate_limited_quantization_map ===
+
+  // wrapper class for enum VkVideoEncodeRateLimitedQuantizationMapFlagBitsNV, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkVideoEncodeRateLimitedQuantizationMapFlagBitsNV.html
+  enum class VideoEncodeRateLimitedQuantizationMapFlagBitsNV : VkVideoEncodeRateLimitedQuantizationMapFlagsNV
+  {
+    eLimitNegativeDeltas = VK_VIDEO_ENCODE_RATE_LIMITED_QUANTIZATION_MAP_LIMIT_NEGATIVE_DELTAS_BIT_NV,
+    eLimitPositiveDeltas = VK_VIDEO_ENCODE_RATE_LIMITED_QUANTIZATION_MAP_LIMIT_POSITIVE_DELTAS_BIT_NV
+  };
+
+  // wrapper using for bitmask VkVideoEncodeRateLimitedQuantizationMapFlagsNV, see
+  // https://registry.khronos.org/vulkan/specs/latest/man/html/VkVideoEncodeRateLimitedQuantizationMapFlagsNV.html
+  using VideoEncodeRateLimitedQuantizationMapFlagsNV = Flags<VideoEncodeRateLimitedQuantizationMapFlagBitsNV>;
+
+  template <>
+  struct FlagTraits<VideoEncodeRateLimitedQuantizationMapFlagBitsNV>
+  {
+    using WrappedType                                                                           = VkVideoEncodeRateLimitedQuantizationMapFlagBitsNV;
+    static VULKAN_HPP_CONST_OR_CONSTEXPR bool                                         isBitmask = true;
+    static VULKAN_HPP_CONST_OR_CONSTEXPR VideoEncodeRateLimitedQuantizationMapFlagsNV allFlags =
+      VideoEncodeRateLimitedQuantizationMapFlagBitsNV::eLimitNegativeDeltas | VideoEncodeRateLimitedQuantizationMapFlagBitsNV::eLimitPositiveDeltas;
+  };
 
   //=== VK_GOOGLE_hdr_smpte_st_209450_metadata ===
 

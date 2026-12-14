@@ -42,7 +42,7 @@
 #  endif
 #endif
 
-VULKAN_HPP_STATIC_ASSERT( VK_HEADER_VERSION == 370, "Wrong VK_HEADER_VERSION!" );
+VULKAN_HPP_STATIC_ASSERT( VK_HEADER_VERSION == 371, "Wrong VK_HEADER_VERSION!" );
 
 VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
 {
@@ -1525,6 +1525,8 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
     DECLARE_IS_DISPATCHED( vkDestroyValidationCacheEXT )
     DECLARE_IS_DISPATCHED( vkGetValidationCacheDataEXT )
     DECLARE_IS_DISPATCHED( vkMergeValidationCachesEXT )
+    DECLARE_IS_DISPATCHED( vkGetApplicationDriverStateDataNV )
+    DECLARE_IS_DISPATCHED( vkRestoreApplicationDriverStateNV )
     DECLARE_IS_DISPATCHED( vkGetDescriptorSetLayoutSupport )
     DECLARE_IS_DISPATCHED( vkGetDescriptorSetLayoutSupportKHR )
     DECLARE_IS_DISPATCHED( vkGetSwapchainGrallocUsageANDROID )
@@ -7251,6 +7253,21 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
         return ::vkGetPipelineIndirectDeviceAddressNV( device, pInfo );
       }
 
+      //=== VK_NV_application_driver_state ===
+
+      VULKAN_HPP_INLINE VkResult vkGetApplicationDriverStateDataNV( VkPhysicalDevice physicalDevice,
+                                                                    size_t *         pDataSize,
+                                                                    void *           pData ) const VULKAN_HPP_NOEXCEPT
+      {
+        return ::vkGetApplicationDriverStateDataNV( physicalDevice, pDataSize, pData );
+      }
+
+      VULKAN_HPP_INLINE VkResult vkRestoreApplicationDriverStateNV( VkPhysicalDevice                              physicalDevice,
+                                                                    VkApplicationDriverStateRestoreInfoNV const * pRestoreInfo ) const VULKAN_HPP_NOEXCEPT
+      {
+        return ::vkRestoreApplicationDriverStateNV( physicalDevice, pRestoreInfo );
+      }
+
 #    if defined( VK_USE_PLATFORM_OHOS )
       //=== VK_OHOS_external_memory ===
 
@@ -9100,6 +9117,20 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
     CompressionExhaustedEXTError( char const * message ) : SystemError( make_error_code( Result::eErrorCompressionExhaustedEXT ), message ) {}
   };
 
+  class IncompatibleApplicationDriverStateNVError : public SystemError
+  {
+  public:
+    IncompatibleApplicationDriverStateNVError( std::string const & message )
+      : SystemError( make_error_code( Result::eErrorIncompatibleApplicationDriverStateNV ), message )
+    {
+    }
+
+    IncompatibleApplicationDriverStateNVError( char const * message )
+      : SystemError( make_error_code( Result::eErrorIncompatibleApplicationDriverStateNV ), message )
+    {
+    }
+  };
+
   class NotEnoughSpaceKHRError : public SystemError
   {
   public:
@@ -9150,10 +9181,11 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
 #  if defined( VK_USE_PLATFORM_WIN32_KHR )
         case Result::eErrorFullScreenExclusiveModeLostEXT: throw FullScreenExclusiveModeLostEXTError( message );
 #  endif /*VK_USE_PLATFORM_WIN32_KHR*/
-        case Result::eErrorInvalidVideoStdParametersKHR: throw InvalidVideoStdParametersKHRError( message );
-        case Result::eErrorCompressionExhaustedEXT     : throw CompressionExhaustedEXTError( message );
-        case Result::eErrorNotEnoughSpaceKHR           : throw NotEnoughSpaceKHRError( message );
-        default                                        : throw SystemError( make_error_code( result ), message );
+        case Result::eErrorInvalidVideoStdParametersKHR        : throw InvalidVideoStdParametersKHRError( message );
+        case Result::eErrorCompressionExhaustedEXT             : throw CompressionExhaustedEXTError( message );
+        case Result::eErrorIncompatibleApplicationDriverStateNV: throw IncompatibleApplicationDriverStateNVError( message );
+        case Result::eErrorNotEnoughSpaceKHR                   : throw NotEnoughSpaceKHRError( message );
+        default                                                : throw SystemError( make_error_code( result ), message );
       }
     }
   }  // namespace detail
@@ -11035,6 +11067,10 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
   VULKAN_HPP_CONSTEXPR_INLINE auto NVLinearColorAttachmentSpecVersion   = VK_NV_LINEAR_COLOR_ATTACHMENT_SPEC_VERSION;
   VULKAN_HPP_CONSTEXPR_INLINE auto NVLinearColorAttachmentExtensionName = VK_NV_LINEAR_COLOR_ATTACHMENT_EXTENSION_NAME;
 
+  //=== VK_NV_application_driver_state ===
+  VULKAN_HPP_CONSTEXPR_INLINE auto NVApplicationDriverStateSpecVersion   = VK_NV_APPLICATION_DRIVER_STATE_SPEC_VERSION;
+  VULKAN_HPP_CONSTEXPR_INLINE auto NVApplicationDriverStateExtensionName = VK_NV_APPLICATION_DRIVER_STATE_EXTENSION_NAME;
+
   //=== VK_GOOGLE_surfaceless_query ===
   VULKAN_HPP_CONSTEXPR_INLINE auto GOOGLESurfacelessQuerySpecVersion   = VK_GOOGLE_SURFACELESS_QUERY_SPEC_VERSION;
   VULKAN_HPP_CONSTEXPR_INLINE auto GOOGLESurfacelessQueryExtensionName = VK_GOOGLE_SURFACELESS_QUERY_EXTENSION_NAME;
@@ -11653,6 +11689,14 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
   //=== VK_NV_ycbcr_image_mipmaps ===
   VULKAN_HPP_CONSTEXPR_INLINE auto NVYcbcrImageMipmapsSpecVersion   = VK_NV_YCBCR_IMAGE_MIPMAPS_SPEC_VERSION;
   VULKAN_HPP_CONSTEXPR_INLINE auto NVYcbcrImageMipmapsExtensionName = VK_NV_YCBCR_IMAGE_MIPMAPS_EXTENSION_NAME;
+
+  //=== VK_NV_video_encode_downsampled_pictures ===
+  VULKAN_HPP_CONSTEXPR_INLINE auto NVVideoEncodeDownsampledPicturesSpecVersion   = VK_NV_VIDEO_ENCODE_DOWNSAMPLED_PICTURES_SPEC_VERSION;
+  VULKAN_HPP_CONSTEXPR_INLINE auto NVVideoEncodeDownsampledPicturesExtensionName = VK_NV_VIDEO_ENCODE_DOWNSAMPLED_PICTURES_EXTENSION_NAME;
+
+  //=== VK_NV_video_encode_rate_limited_quantization_map ===
+  VULKAN_HPP_CONSTEXPR_INLINE auto NVVideoEncodeRateLimitedQuantizationMapSpecVersion   = VK_NV_VIDEO_ENCODE_RATE_LIMITED_QUANTIZATION_MAP_SPEC_VERSION;
+  VULKAN_HPP_CONSTEXPR_INLINE auto NVVideoEncodeRateLimitedQuantizationMapExtensionName = VK_NV_VIDEO_ENCODE_RATE_LIMITED_QUANTIZATION_MAP_EXTENSION_NAME;
 
   //=== VK_GOOGLE_hdr_smpte_st_209450_metadata ===
   VULKAN_HPP_CONSTEXPR_INLINE auto GOOGLEHdrSmpteSt209450MetadataSpecVersion   = VK_GOOGLE_HDR_SMPTE_ST_209450_METADATA_SPEC_VERSION;
@@ -13391,6 +13435,11 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
   //=== VK_NV_linear_color_attachment ===
   struct PhysicalDeviceLinearColorAttachmentFeaturesNV;
 
+  //=== VK_NV_application_driver_state ===
+  struct PhysicalDeviceApplicationDriverStateFeaturesNV;
+  struct PhysicalDeviceApplicationDriverStatePropertiesNV;
+  struct ApplicationDriverStateRestoreInfoNV;
+
   //=== VK_KHR_shader_maximal_reconvergence ===
   struct PhysicalDeviceShaderMaximalReconvergenceFeaturesKHR;
 
@@ -14172,6 +14221,19 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
   //=== VK_NV_ycbcr_image_mipmaps ===
   struct PhysicalDeviceYcbcrImageMipmapsFeaturesNV;
   struct YcbcrImageMipmapsImageFormatPropertiesNV;
+
+  //=== VK_NV_video_encode_downsampled_pictures ===
+  struct PhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV;
+  struct VideoEncodeDownsampledPicturesCapabilitiesNV;
+  struct VideoEncodeQualityLevelDownsampledPicturesPropertiesNV;
+  struct VideoEncodeDownsampledPicturesInfoNV;
+  struct VideoEncodeDownsampledPicturesSessionCreateInfoNV;
+  struct VideoEncodeDownsampledPictureImageCreateInfoNV;
+
+  //=== VK_NV_video_encode_rate_limited_quantization_map ===
+  struct PhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV;
+  struct VideoEncodeRateLimitedQuantizationMapCapabilitiesNV;
+  struct VideoEncodeRateLimitedQuantizationMapInfoNV;
 
   //=== VK_GOOGLE_hdr_smpte_st_209450_metadata ===
   struct PhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE;
@@ -21746,6 +21808,34 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
     };
   };
 
+  //=== VK_NV_application_driver_state ===
+  template <>
+  struct StructExtends<PhysicalDeviceApplicationDriverStateFeaturesNV, PhysicalDeviceFeatures2>
+  {
+    enum
+    {
+      value = true
+    };
+  };
+
+  template <>
+  struct StructExtends<PhysicalDeviceApplicationDriverStateFeaturesNV, DeviceCreateInfo>
+  {
+    enum
+    {
+      value = true
+    };
+  };
+
+  template <>
+  struct StructExtends<PhysicalDeviceApplicationDriverStatePropertiesNV, PhysicalDeviceProperties2>
+  {
+    enum
+    {
+      value = true
+    };
+  };
+
   //=== VK_KHR_shader_maximal_reconvergence ===
   template <>
   struct StructExtends<PhysicalDeviceShaderMaximalReconvergenceFeaturesKHR, PhysicalDeviceFeatures2>
@@ -26257,6 +26347,116 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
     };
   };
 
+  //=== VK_NV_video_encode_downsampled_pictures ===
+  template <>
+  struct StructExtends<PhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV, PhysicalDeviceFeatures2>
+  {
+    enum
+    {
+      value = true
+    };
+  };
+
+  template <>
+  struct StructExtends<PhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV, DeviceCreateInfo>
+  {
+    enum
+    {
+      value = true
+    };
+  };
+
+  template <>
+  struct StructExtends<VideoEncodeDownsampledPicturesCapabilitiesNV, VideoCapabilitiesKHR>
+  {
+    enum
+    {
+      value = true
+    };
+  };
+
+  template <>
+  struct StructExtends<VideoEncodeQualityLevelDownsampledPicturesPropertiesNV, VideoEncodeQualityLevelPropertiesKHR>
+  {
+    enum
+    {
+      value = true
+    };
+  };
+
+  template <>
+  struct StructExtends<VideoEncodeDownsampledPicturesInfoNV, VideoEncodeInfoKHR>
+  {
+    enum
+    {
+      value = true
+    };
+  };
+
+  template <>
+  struct StructExtends<VideoEncodeDownsampledPicturesSessionCreateInfoNV, VideoSessionCreateInfoKHR>
+  {
+    enum
+    {
+      value = true
+    };
+  };
+
+  template <>
+  struct StructExtends<VideoEncodeDownsampledPictureImageCreateInfoNV, ImageCreateInfo>
+  {
+    enum
+    {
+      value = true
+    };
+  };
+
+  template <>
+  struct StructExtends<VideoEncodeDownsampledPictureImageCreateInfoNV, PhysicalDeviceImageFormatInfo2>
+  {
+    enum
+    {
+      value = true
+    };
+  };
+
+  //=== VK_NV_video_encode_rate_limited_quantization_map ===
+  template <>
+  struct StructExtends<PhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV, PhysicalDeviceFeatures2>
+  {
+    enum
+    {
+      value = true
+    };
+  };
+
+  template <>
+  struct StructExtends<PhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV, DeviceCreateInfo>
+  {
+    enum
+    {
+      value = true
+    };
+  };
+
+  template <>
+  struct StructExtends<VideoEncodeRateLimitedQuantizationMapCapabilitiesNV, VideoCapabilitiesKHR>
+  {
+    enum
+    {
+      value = true
+    };
+  };
+
+  template <>
+  struct StructExtends<VideoEncodeRateLimitedQuantizationMapInfoNV, VideoEncodeInfoKHR>
+  {
+    enum
+    {
+      value = true
+    };
+  };
+
   //=== VK_GOOGLE_hdr_smpte_st_209450_metadata ===
   template <>
   struct StructExtends<PhysicalDeviceHdrSmpteSt209450FeaturesGOOGLE, PhysicalDeviceFeatures2>
@@ -27564,6 +27764,10 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
       PFN_vkGetPipelineIndirectMemoryRequirementsNV vkGetPipelineIndirectMemoryRequirementsNV = 0;
       PFN_vkCmdUpdatePipelineIndirectBufferNV       vkCmdUpdatePipelineIndirectBufferNV       = 0;
       PFN_vkGetPipelineIndirectDeviceAddressNV      vkGetPipelineIndirectDeviceAddressNV      = 0;
+
+      //=== VK_NV_application_driver_state ===
+      PFN_vkGetApplicationDriverStateDataNV vkGetApplicationDriverStateDataNV = 0;
+      PFN_vkRestoreApplicationDriverStateNV vkRestoreApplicationDriverStateNV = 0;
 
 #if defined( VK_USE_PLATFORM_OHOS )
       //=== VK_OHOS_external_memory ===
@@ -29283,6 +29487,10 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
           PFN_vkCmdUpdatePipelineIndirectBufferNV( vkGetInstanceProcAddr( instance, "vkCmdUpdatePipelineIndirectBufferNV" ) );
         vkGetPipelineIndirectDeviceAddressNV =
           PFN_vkGetPipelineIndirectDeviceAddressNV( vkGetInstanceProcAddr( instance, "vkGetPipelineIndirectDeviceAddressNV" ) );
+
+        //=== VK_NV_application_driver_state ===
+        vkGetApplicationDriverStateDataNV = PFN_vkGetApplicationDriverStateDataNV( vkGetInstanceProcAddr( instance, "vkGetApplicationDriverStateDataNV" ) );
+        vkRestoreApplicationDriverStateNV = PFN_vkRestoreApplicationDriverStateNV( vkGetInstanceProcAddr( instance, "vkRestoreApplicationDriverStateNV" ) );
 
 #if defined( VK_USE_PLATFORM_OHOS )
         //=== VK_OHOS_external_memory ===

@@ -17,7 +17,7 @@ export module vulkan;
 
 import std;
 
-VULKAN_HPP_STATIC_ASSERT( VK_HEADER_VERSION == 370, "Wrong VK_HEADER_VERSION!" );
+VULKAN_HPP_STATIC_ASSERT( VK_HEADER_VERSION == 371, "Wrong VK_HEADER_VERSION!" );
 
 #include "vulkan/vulkan.hpp"
 #include "vulkan/vulkan_extension_inspection.hpp"
@@ -1078,6 +1078,10 @@ export {
   using ::PFN_vkCmdUpdatePipelineIndirectBufferNV;
   using ::PFN_vkGetPipelineIndirectDeviceAddressNV;
   using ::PFN_vkGetPipelineIndirectMemoryRequirementsNV;
+
+  //=== VK_NV_application_driver_state ===
+  using ::PFN_vkGetApplicationDriverStateDataNV;
+  using ::PFN_vkRestoreApplicationDriverStateNV;
 
 #if defined( VK_USE_PLATFORM_OHOS )
   //=== VK_OHOS_external_memory ===

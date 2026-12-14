@@ -565,6 +565,8 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
                                                             "VK_INTEL_device_info",
                                                             "VK_VALVE_buffer_device_address_allocation_alignment",
                                                             "VK_NV_ycbcr_image_mipmaps",
+                                                            "VK_NV_video_encode_downsampled_pictures",
+                                                            "VK_NV_video_encode_rate_limited_quantization_map",
                                                             "VK_GOOGLE_hdr_smpte_st_209450_metadata" };
     return deviceExtensions;
   }
@@ -635,6 +637,7 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
                                                               "VK_QNX_screen_surface",
 #endif /*VK_USE_PLATFORM_SCREEN_QNX*/
                                                               "VK_KHR_portability_enumeration",
+                                                              "VK_NV_application_driver_state",
                                                               "VK_GOOGLE_surfaceless_query",
                                                               "VK_LUNARG_direct_driver_loading",
                                                               "VK_KHR_surface_maintenance1",
@@ -2443,6 +2446,7 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
               "VK_KHR_get_physical_device_properties2",
             } } },
           { "VK_VERSION_1_1", { {} } } } },
+      { "VK_NV_application_driver_state", { { "VK_VERSION_1_2", { {} } } } },
       { "VK_GOOGLE_surfaceless_query",
         { { "VK_VERSION_1_0",
             { {
@@ -3398,6 +3402,16 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
               "VK_KHR_sampler_ycbcr_conversion",
             } } },
           { "VK_VERSION_1_1", { {} } } } },
+      { "VK_NV_video_encode_downsampled_pictures",
+        { { "VK_VERSION_1_0",
+            { {
+              "VK_KHR_video_encode_queue",
+            } } } } },
+      { "VK_NV_video_encode_rate_limited_quantization_map",
+        { { "VK_VERSION_1_0",
+            { {
+              "VK_KHR_video_encode_quantization_map",
+            } } } } },
       { "VK_GOOGLE_hdr_smpte_st_209450_metadata",
         { { "VK_VERSION_1_0",
             { {
@@ -4416,6 +4430,7 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
            ( extension == "VK_EXT_cooperative_vector" ) || ( extension == "VK_EXT_shader_early_and_late_fragment_tests" ) ||
            ( extension == "VK_NV_private_data_base_handle" ) || ( extension == "VK_INTEL_device_info" ) ||
            ( extension == "VK_VALVE_buffer_device_address_allocation_alignment" ) || ( extension == "VK_NV_ycbcr_image_mipmaps" ) ||
+           ( extension == "VK_NV_video_encode_downsampled_pictures" ) || ( extension == "VK_NV_video_encode_rate_limited_quantization_map" ) ||
            ( extension == "VK_GOOGLE_hdr_smpte_st_209450_metadata" );
   }
 
@@ -4475,9 +4490,9 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
 #if defined( VK_USE_PLATFORM_SCREEN_QNX )
         || ( extension == "VK_QNX_screen_surface" )
 #endif /*VK_USE_PLATFORM_SCREEN_QNX*/
-        || ( extension == "VK_KHR_portability_enumeration" ) || ( extension == "VK_GOOGLE_surfaceless_query" ) ||
-           ( extension == "VK_LUNARG_direct_driver_loading" ) || ( extension == "VK_KHR_surface_maintenance1" ) || ( extension == "VK_EXT_layer_settings" ) ||
-           ( extension == "VK_NV_display_stereo" )
+        || ( extension == "VK_KHR_portability_enumeration" ) || ( extension == "VK_NV_application_driver_state" ) ||
+           ( extension == "VK_GOOGLE_surfaceless_query" ) || ( extension == "VK_LUNARG_direct_driver_loading" ) ||
+           ( extension == "VK_KHR_surface_maintenance1" ) || ( extension == "VK_EXT_layer_settings" ) || ( extension == "VK_NV_display_stereo" )
 #if defined( VK_USE_PLATFORM_OHOS )
         || ( extension == "VK_OHOS_surface" )
 #endif /*VK_USE_PLATFORM_OHOS*/

@@ -363,6 +363,10 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
             PFN_vkGetPhysicalDeviceScreenPresentationSupportQNX( vkGetInstanceProcAddr( instance, "vkGetPhysicalDeviceScreenPresentationSupportQNX" ) );
 #  endif /*VK_USE_PLATFORM_SCREEN_QNX*/
 
+          //=== VK_NV_application_driver_state ===
+          vkGetApplicationDriverStateDataNV = PFN_vkGetApplicationDriverStateDataNV( vkGetInstanceProcAddr( instance, "vkGetApplicationDriverStateDataNV" ) );
+          vkRestoreApplicationDriverStateNV = PFN_vkRestoreApplicationDriverStateNV( vkGetInstanceProcAddr( instance, "vkRestoreApplicationDriverStateNV" ) );
+
           //=== VK_ARM_tensors ===
           vkGetPhysicalDeviceExternalTensorPropertiesARM =
             PFN_vkGetPhysicalDeviceExternalTensorPropertiesARM( vkGetInstanceProcAddr( instance, "vkGetPhysicalDeviceExternalTensorPropertiesARM" ) );
@@ -705,6 +709,10 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
         PFN_dummy vkCreateScreenSurfaceQNX_placeholder                        = 0;
         PFN_dummy vkGetPhysicalDeviceScreenPresentationSupportQNX_placeholder = 0;
 #  endif /*VK_USE_PLATFORM_SCREEN_QNX*/
+
+        //=== VK_NV_application_driver_state ===
+        PFN_vkGetApplicationDriverStateDataNV vkGetApplicationDriverStateDataNV = 0;
+        PFN_vkRestoreApplicationDriverStateNV vkRestoreApplicationDriverStateNV = 0;
 
         //=== VK_ARM_tensors ===
         PFN_vkGetPhysicalDeviceExternalTensorPropertiesARM vkGetPhysicalDeviceExternalTensorPropertiesARM = 0;
@@ -4379,6 +4387,16 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
       // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetPhysicalDeviceScreenPresentationSupportQNX.html
       VULKAN_HPP_NODISCARD Bool32 getScreenPresentationSupportQNX( uint32_t queueFamilyIndex, struct _screen_window & window ) const VULKAN_HPP_NOEXCEPT;
 #  endif /*VK_USE_PLATFORM_SCREEN_QNX*/
+
+      //=== VK_NV_application_driver_state ===
+
+      // wrapper function for command vkGetApplicationDriverStateDataNV, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetApplicationDriverStateDataNV.html
+      VULKAN_HPP_NODISCARD typename ResultValueType<std::vector<uint8_t>>::type getApplicationDriverStateDataNV() const;
+
+      // wrapper function for command vkRestoreApplicationDriverStateNV, see
+      // https://registry.khronos.org/vulkan/specs/latest/man/html/vkRestoreApplicationDriverStateNV.html
+      typename ResultValueType<void>::type restoreApplicationDriverStateNV( ApplicationDriverStateRestoreInfoNV const & restoreInfo ) const;
 
       //=== VK_ARM_tensors ===
 
@@ -27745,6 +27763,53 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
         static_cast<VkDevice>( m_device ), reinterpret_cast<VkPipelineIndirectDeviceAddressInfoNV const *>( &info ) );
 
       return static_cast<DeviceAddress>( result_ );
+    }
+
+    //=== VK_NV_application_driver_state ===
+
+    // wrapper function for command vkGetApplicationDriverStateDataNV, see
+    // https://registry.khronos.org/vulkan/specs/latest/man/html/vkGetApplicationDriverStateDataNV.html
+    VULKAN_HPP_NODISCARD VULKAN_HPP_INLINE typename ResultValueType<std::vector<uint8_t>>::type PhysicalDevice::getApplicationDriverStateDataNV() const
+    {
+      VULKAN_HPP_ASSERT( getDispatcher()->vkGetApplicationDriverStateDataNV &&
+                         "Function <vkGetApplicationDriverStateDataNV> requires <VK_NV_application_driver_state>" );
+
+      std::vector<uint8_t> data;
+      size_t               dataSize;
+      Result               result_;
+      do
+      {
+        result_ =
+          static_cast<Result>( getDispatcher()->vkGetApplicationDriverStateDataNV( static_cast<VkPhysicalDevice>( m_physicalDevice ), &dataSize, nullptr ) );
+        if ( ( result_ == Result::eSuccess ) && dataSize )
+        {
+          data.resize( dataSize );
+          result_ = static_cast<Result>( getDispatcher()->vkGetApplicationDriverStateDataNV(
+            static_cast<VkPhysicalDevice>( m_physicalDevice ), &dataSize, reinterpret_cast<void *>( data.data() ) ) );
+        }
+      } while ( result_ == Result::eIncomplete );
+      VULKAN_HPP_NAMESPACE::detail::resultCheck( result_, VULKAN_HPP_RAII_NAMESPACE_STRING "::PhysicalDevice::getApplicationDriverStateDataNV" );
+      VULKAN_HPP_ASSERT( dataSize <= data.size() );
+      if ( dataSize < data.size() )
+      {
+        data.resize( dataSize );
+      }
+      return VULKAN_HPP_NAMESPACE::detail::createResultValueType( result_, std::move( data ) );
+    }
+
+    // wrapper function for command vkRestoreApplicationDriverStateNV, see
+    // https://registry.khronos.org/vulkan/specs/latest/man/html/vkRestoreApplicationDriverStateNV.html
+    VULKAN_HPP_INLINE typename ResultValueType<void>::type
+      PhysicalDevice::restoreApplicationDriverStateNV( ApplicationDriverStateRestoreInfoNV const & restoreInfo ) const
+    {
+      VULKAN_HPP_ASSERT( getDispatcher()->vkRestoreApplicationDriverStateNV &&
+                         "Function <vkRestoreApplicationDriverStateNV> requires <VK_NV_application_driver_state>" );
+
+      Result result_ = static_cast<Result>( getDispatcher()->vkRestoreApplicationDriverStateNV(
+        static_cast<VkPhysicalDevice>( m_physicalDevice ), reinterpret_cast<VkApplicationDriverStateRestoreInfoNV const *>( &restoreInfo ) ) );
+      VULKAN_HPP_NAMESPACE::detail::resultCheck( result_, VULKAN_HPP_RAII_NAMESPACE_STRING "::PhysicalDevice::restoreApplicationDriverStateNV" );
+
+      return VULKAN_HPP_NAMESPACE::detail::createResultValueType( result_ );
     }
 
 #  if defined( VK_USE_PLATFORM_OHOS )

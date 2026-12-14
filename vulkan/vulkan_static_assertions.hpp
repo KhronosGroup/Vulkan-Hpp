@@ -7200,6 +7200,31 @@ VULKAN_HPP_STATIC_ASSERT( std::is_standard_layout<VULKAN_HPP_NAMESPACE::Physical
 VULKAN_HPP_STATIC_ASSERT( std::is_nothrow_move_constructible<VULKAN_HPP_NAMESPACE::PhysicalDeviceLinearColorAttachmentFeaturesNV>::value,
                           "PhysicalDeviceLinearColorAttachmentFeaturesNV is not nothrow_move_constructible!" );
 
+//=== VK_NV_application_driver_state ===
+
+VULKAN_HPP_STATIC_ASSERT( sizeof( VULKAN_HPP_NAMESPACE::PhysicalDeviceApplicationDriverStateFeaturesNV ) ==
+                            sizeof( VkPhysicalDeviceApplicationDriverStateFeaturesNV ),
+                          "struct and wrapper have different size!" );
+VULKAN_HPP_STATIC_ASSERT( std::is_standard_layout<VULKAN_HPP_NAMESPACE::PhysicalDeviceApplicationDriverStateFeaturesNV>::value,
+                          "struct wrapper is not a standard layout!" );
+VULKAN_HPP_STATIC_ASSERT( std::is_nothrow_move_constructible<VULKAN_HPP_NAMESPACE::PhysicalDeviceApplicationDriverStateFeaturesNV>::value,
+                          "PhysicalDeviceApplicationDriverStateFeaturesNV is not nothrow_move_constructible!" );
+
+VULKAN_HPP_STATIC_ASSERT( sizeof( VULKAN_HPP_NAMESPACE::PhysicalDeviceApplicationDriverStatePropertiesNV ) ==
+                            sizeof( VkPhysicalDeviceApplicationDriverStatePropertiesNV ),
+                          "struct and wrapper have different size!" );
+VULKAN_HPP_STATIC_ASSERT( std::is_standard_layout<VULKAN_HPP_NAMESPACE::PhysicalDeviceApplicationDriverStatePropertiesNV>::value,
+                          "struct wrapper is not a standard layout!" );
+VULKAN_HPP_STATIC_ASSERT( std::is_nothrow_move_constructible<VULKAN_HPP_NAMESPACE::PhysicalDeviceApplicationDriverStatePropertiesNV>::value,
+                          "PhysicalDeviceApplicationDriverStatePropertiesNV is not nothrow_move_constructible!" );
+
+VULKAN_HPP_STATIC_ASSERT( sizeof( VULKAN_HPP_NAMESPACE::ApplicationDriverStateRestoreInfoNV ) == sizeof( VkApplicationDriverStateRestoreInfoNV ),
+                          "struct and wrapper have different size!" );
+VULKAN_HPP_STATIC_ASSERT( std::is_standard_layout<VULKAN_HPP_NAMESPACE::ApplicationDriverStateRestoreInfoNV>::value,
+                          "struct wrapper is not a standard layout!" );
+VULKAN_HPP_STATIC_ASSERT( std::is_nothrow_move_constructible<VULKAN_HPP_NAMESPACE::ApplicationDriverStateRestoreInfoNV>::value,
+                          "ApplicationDriverStateRestoreInfoNV is not nothrow_move_constructible!" );
+
 //=== VK_KHR_shader_maximal_reconvergence ===
 
 VULKAN_HPP_STATIC_ASSERT( sizeof( VULKAN_HPP_NAMESPACE::PhysicalDeviceShaderMaximalReconvergenceFeaturesKHR ) ==
@@ -10701,6 +10726,81 @@ VULKAN_HPP_STATIC_ASSERT( std::is_standard_layout<VULKAN_HPP_NAMESPACE::YcbcrIma
                           "struct wrapper is not a standard layout!" );
 VULKAN_HPP_STATIC_ASSERT( std::is_nothrow_move_constructible<VULKAN_HPP_NAMESPACE::YcbcrImageMipmapsImageFormatPropertiesNV>::value,
                           "YcbcrImageMipmapsImageFormatPropertiesNV is not nothrow_move_constructible!" );
+
+//=== VK_NV_video_encode_downsampled_pictures ===
+
+VULKAN_HPP_STATIC_ASSERT( sizeof( VULKAN_HPP_NAMESPACE::PhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV ) ==
+                            sizeof( VkPhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV ),
+                          "struct and wrapper have different size!" );
+VULKAN_HPP_STATIC_ASSERT( std::is_standard_layout<VULKAN_HPP_NAMESPACE::PhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV>::value,
+                          "struct wrapper is not a standard layout!" );
+VULKAN_HPP_STATIC_ASSERT( std::is_nothrow_move_constructible<VULKAN_HPP_NAMESPACE::PhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV>::value,
+                          "PhysicalDeviceVideoEncodeDownsampledPicturesFeaturesNV is not nothrow_move_constructible!" );
+
+VULKAN_HPP_STATIC_ASSERT( sizeof( VULKAN_HPP_NAMESPACE::VideoEncodeDownsampledPicturesCapabilitiesNV ) ==
+                            sizeof( VkVideoEncodeDownsampledPicturesCapabilitiesNV ),
+                          "struct and wrapper have different size!" );
+VULKAN_HPP_STATIC_ASSERT( std::is_standard_layout<VULKAN_HPP_NAMESPACE::VideoEncodeDownsampledPicturesCapabilitiesNV>::value,
+                          "struct wrapper is not a standard layout!" );
+VULKAN_HPP_STATIC_ASSERT( std::is_nothrow_move_constructible<VULKAN_HPP_NAMESPACE::VideoEncodeDownsampledPicturesCapabilitiesNV>::value,
+                          "VideoEncodeDownsampledPicturesCapabilitiesNV is not nothrow_move_constructible!" );
+
+VULKAN_HPP_STATIC_ASSERT( sizeof( VULKAN_HPP_NAMESPACE::VideoEncodeQualityLevelDownsampledPicturesPropertiesNV ) ==
+                            sizeof( VkVideoEncodeQualityLevelDownsampledPicturesPropertiesNV ),
+                          "struct and wrapper have different size!" );
+VULKAN_HPP_STATIC_ASSERT( std::is_standard_layout<VULKAN_HPP_NAMESPACE::VideoEncodeQualityLevelDownsampledPicturesPropertiesNV>::value,
+                          "struct wrapper is not a standard layout!" );
+VULKAN_HPP_STATIC_ASSERT( std::is_nothrow_move_constructible<VULKAN_HPP_NAMESPACE::VideoEncodeQualityLevelDownsampledPicturesPropertiesNV>::value,
+                          "VideoEncodeQualityLevelDownsampledPicturesPropertiesNV is not nothrow_move_constructible!" );
+
+VULKAN_HPP_STATIC_ASSERT( sizeof( VULKAN_HPP_NAMESPACE::VideoEncodeDownsampledPicturesInfoNV ) == sizeof( VkVideoEncodeDownsampledPicturesInfoNV ),
+                          "struct and wrapper have different size!" );
+VULKAN_HPP_STATIC_ASSERT( std::is_standard_layout<VULKAN_HPP_NAMESPACE::VideoEncodeDownsampledPicturesInfoNV>::value,
+                          "struct wrapper is not a standard layout!" );
+VULKAN_HPP_STATIC_ASSERT( std::is_nothrow_move_constructible<VULKAN_HPP_NAMESPACE::VideoEncodeDownsampledPicturesInfoNV>::value,
+                          "VideoEncodeDownsampledPicturesInfoNV is not nothrow_move_constructible!" );
+
+VULKAN_HPP_STATIC_ASSERT( sizeof( VULKAN_HPP_NAMESPACE::VideoEncodeDownsampledPicturesSessionCreateInfoNV ) ==
+                            sizeof( VkVideoEncodeDownsampledPicturesSessionCreateInfoNV ),
+                          "struct and wrapper have different size!" );
+VULKAN_HPP_STATIC_ASSERT( std::is_standard_layout<VULKAN_HPP_NAMESPACE::VideoEncodeDownsampledPicturesSessionCreateInfoNV>::value,
+                          "struct wrapper is not a standard layout!" );
+VULKAN_HPP_STATIC_ASSERT( std::is_nothrow_move_constructible<VULKAN_HPP_NAMESPACE::VideoEncodeDownsampledPicturesSessionCreateInfoNV>::value,
+                          "VideoEncodeDownsampledPicturesSessionCreateInfoNV is not nothrow_move_constructible!" );
+
+VULKAN_HPP_STATIC_ASSERT( sizeof( VULKAN_HPP_NAMESPACE::VideoEncodeDownsampledPictureImageCreateInfoNV ) ==
+                            sizeof( VkVideoEncodeDownsampledPictureImageCreateInfoNV ),
+                          "struct and wrapper have different size!" );
+VULKAN_HPP_STATIC_ASSERT( std::is_standard_layout<VULKAN_HPP_NAMESPACE::VideoEncodeDownsampledPictureImageCreateInfoNV>::value,
+                          "struct wrapper is not a standard layout!" );
+VULKAN_HPP_STATIC_ASSERT( std::is_nothrow_move_constructible<VULKAN_HPP_NAMESPACE::VideoEncodeDownsampledPictureImageCreateInfoNV>::value,
+                          "VideoEncodeDownsampledPictureImageCreateInfoNV is not nothrow_move_constructible!" );
+
+//=== VK_NV_video_encode_rate_limited_quantization_map ===
+
+VULKAN_HPP_STATIC_ASSERT( sizeof( VULKAN_HPP_NAMESPACE::PhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV ) ==
+                            sizeof( VkPhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV ),
+                          "struct and wrapper have different size!" );
+VULKAN_HPP_STATIC_ASSERT( std::is_standard_layout<VULKAN_HPP_NAMESPACE::PhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV>::value,
+                          "struct wrapper is not a standard layout!" );
+VULKAN_HPP_STATIC_ASSERT( std::is_nothrow_move_constructible<VULKAN_HPP_NAMESPACE::PhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV>::value,
+                          "PhysicalDeviceVideoEncodeRateLimitedQuantizationMapFeaturesNV is not nothrow_move_constructible!" );
+
+VULKAN_HPP_STATIC_ASSERT( sizeof( VULKAN_HPP_NAMESPACE::VideoEncodeRateLimitedQuantizationMapCapabilitiesNV ) ==
+                            sizeof( VkVideoEncodeRateLimitedQuantizationMapCapabilitiesNV ),
+                          "struct and wrapper have different size!" );
+VULKAN_HPP_STATIC_ASSERT( std::is_standard_layout<VULKAN_HPP_NAMESPACE::VideoEncodeRateLimitedQuantizationMapCapabilitiesNV>::value,
+                          "struct wrapper is not a standard layout!" );
+VULKAN_HPP_STATIC_ASSERT( std::is_nothrow_move_constructible<VULKAN_HPP_NAMESPACE::VideoEncodeRateLimitedQuantizationMapCapabilitiesNV>::value,
+                          "VideoEncodeRateLimitedQuantizationMapCapabilitiesNV is not nothrow_move_constructible!" );
+
+VULKAN_HPP_STATIC_ASSERT( sizeof( VULKAN_HPP_NAMESPACE::VideoEncodeRateLimitedQuantizationMapInfoNV ) ==
+                            sizeof( VkVideoEncodeRateLimitedQuantizationMapInfoNV ),
+                          "struct and wrapper have different size!" );
+VULKAN_HPP_STATIC_ASSERT( std::is_standard_layout<VULKAN_HPP_NAMESPACE::VideoEncodeRateLimitedQuantizationMapInfoNV>::value,
+                          "struct wrapper is not a standard layout!" );
+VULKAN_HPP_STATIC_ASSERT( std::is_nothrow_move_constructible<VULKAN_HPP_NAMESPACE::VideoEncodeRateLimitedQuantizationMapInfoNV>::value,
+                          "VideoEncodeRateLimitedQuantizationMapInfoNV is not nothrow_move_constructible!" );
 
 //=== VK_GOOGLE_hdr_smpte_st_209450_metadata ===
 

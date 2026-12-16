@@ -5,6 +5,7 @@
 
 #if !defined( VULKAN_HPP_USE_CXX_MODULE )
 #include <cassert>
+#include <cstdint>
 #include <vulkan/vulkan.hpp>
 #endif
 

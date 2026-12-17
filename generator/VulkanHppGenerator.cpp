@@ -13685,6 +13685,10 @@ int main( int argc, char const ** argv )
     // this modifies the generator data and needs to be done after all the other generations are done
     generator.distributeSecondLevelCommands();
     generator.generateRAIIHppFile();
+
+#if !defined(NDEBUG )
+    std::cout << '\7';
+#endif
   }
   catch ( std::exception const & e )
   {

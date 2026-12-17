@@ -3,5 +3,5 @@
 
 # Win32 exclusive vk::SurfaceCapabilitiesFullScreenExclusiveEXT is used
 if(WIN32)
-  vulkan_hpp__setup_sample_raii( NAME SurfaceCapabilities )
+  vulkan_hpp__setup_sample_raii( NAME SurfaceCapabilities REQUIRES_TO_STRING )
 endif()

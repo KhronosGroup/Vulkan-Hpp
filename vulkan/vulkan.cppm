@@ -17,7 +17,7 @@ export module vulkan;
 
 import std;
 
-VULKAN_HPP_STATIC_ASSERT( VK_HEADER_VERSION == 371, "Wrong VK_HEADER_VERSION!" );
+VULKAN_HPP_STATIC_ASSERT( VK_HEADER_VERSION == 372, "Wrong VK_HEADER_VERSION!" );
 
 #include "vulkan/vulkan.hpp"
 #include "vulkan/vulkan_extension_inspection.hpp"

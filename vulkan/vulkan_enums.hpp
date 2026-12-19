@@ -4974,7 +4974,8 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
     eNikki                      = VK_DRIVER_ID_NIKKI,
     eMomoten                    = VK_DRIVER_ID_MOMOTEN,
     eAuroraBorealis             = VK_DRIVER_ID_AURORA_BOREALIS,
-    eMesaDoraji                 = VK_DRIVER_ID_MESA_DORAJI
+    eMesaDoraji                 = VK_DRIVER_ID_MESA_DORAJI,
+    eMesaEtnavk                 = VK_DRIVER_ID_MESA_ETNAVK
   };
 
   using DriverIdKHR = DriverId;

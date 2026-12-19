@@ -8395,6 +8395,7 @@ VULKAN_HPP_EXPORT namespace VULKAN_HPP_NAMESPACE
       case DriverId::eMomoten                  : return "Momoten";
       case DriverId::eAuroraBorealis           : return "AuroraBorealis";
       case DriverId::eMesaDoraji               : return "MesaDoraji";
+      case DriverId::eMesaEtnavk               : return "MesaEtnavk";
       default                                  : return "invalid ( " + toHexString( static_cast<uint32_t>( value ) ) + " )";
     }
   }

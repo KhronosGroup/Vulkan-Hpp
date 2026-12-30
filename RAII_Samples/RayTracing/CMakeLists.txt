@@ -3,6 +3,7 @@
 
 vulkan_hpp__setup_sample_raii(
     NAME RayTracing
+    REQUIRES_TO_STRING
     HEADERS
         CameraManipulator.hpp
     SOURCES

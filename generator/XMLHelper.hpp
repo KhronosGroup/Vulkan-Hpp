@@ -465,7 +465,7 @@ bool isFloatNumber( std::string const & number )
 inline
 bool isHexNumber( std::string const & number ) noexcept
 {
-  return number.starts_with( "0x" ) && ( number.find_first_not_of( "0123456789ABCDEF", 2 ) == std::string::npos );
+  return ( 2 < number.size() ) && number.starts_with( "0x" ) && ( number.find_first_not_of( "0123456789ABCDEFabcdef", 2 ) == std::string::npos );
 }
 
 inline

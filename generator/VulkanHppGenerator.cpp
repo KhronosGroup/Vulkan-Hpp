@@ -5961,13 +5961,12 @@ std::string VulkanHppGenerator::generateEnum( std::pair<std::string, EnumData> c
           std::string enumName = enumData.first;
           for ( auto aliasIt = enumData.second.aliases.begin(); ( aliasIt != enumData.second.aliases.end() ) && ( enumName == enumData.first ); ++aliasIt )
           {
-            auto        enumAliasIt = enumData.second.aliases.begin();
             std::string enumTag     = findTag( enumData.first, m_vkxml.tags.tags );
-            std::string aliasTag    = findTag( enumAliasIt->first, m_vkxml.tags.tags );
+            std::string aliasTag    = findTag( aliasIt->first, m_vkxml.tags.tags );
             std::string valueTag    = findTag( valueAlias.name, m_vkxml.tags.tags );
-            if ( ( stripPostfix( enumData.first, enumTag ) == stripPostfix( enumAliasIt->first, aliasTag ) ) && ( aliasTag == valueTag ) )
+            if ( ( stripPostfix( enumData.first, enumTag ) == stripPostfix( aliasIt->first, aliasTag ) ) && ( aliasTag == valueTag ) )
             {
-              enumName = enumAliasIt->first;
+              enumName = aliasIt->first;
             }
           }
 
@@ -13561,7 +13560,7 @@ namespace
     assert( !sizes.empty() );
 
     std::string arrayString = "std::array<" + type + "," + sizes.back() + ">";
-    for ( auto it = std::prev( sizes.rend() ); it != sizes.rbegin(); --it )
+    for ( auto it = std::next( sizes.rbegin() ); it != sizes.rend(); ++it )
     {
       arrayString = "std::array<" + arrayString + "," + *it + ">";
     }
